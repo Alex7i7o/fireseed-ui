@@ -31,6 +31,7 @@ export * from './Tabs';
 export * from './Accordion';
 export * from './StatCard';
 export * from './EmptyState';
+export * from './PrivacySpoiler';
 export * from './Calendar';
 export * from './DatePicker';
 export * from './DropdownMenu';

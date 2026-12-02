@@ -45,6 +45,7 @@ import { StarRatingDocs } from './docs/StarRatingDocs';
 import { AccordionDocs } from './docs/AccordionDocs';
 import { StatCardDocs } from './docs/StatCardDocs';
 import { EmptyStateDocs } from './docs/EmptyStateDocs';
+import { PrivacySpoilerDocs } from './docs/PrivacySpoilerDocs';
 
 // Organismos
 import { ChatDocs } from './docs/ChatDocs';
@@ -112,6 +113,7 @@ function App() {
                 <Route path="accordion" element={<AccordionDocs />} />
                 <Route path="stat-card" element={<StatCardDocs />} />
                 <Route path="empty-state" element={<EmptyStateDocs />} />
+                <Route path="privacy-spoiler" element={<PrivacySpoilerDocs />} />
 
                 {/* Organismos */}
                 <Route path="chat" element={<ChatDocs />} />
