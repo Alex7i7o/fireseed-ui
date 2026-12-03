@@ -4,7 +4,11 @@ import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 import { useOptionalPrivacyContext } from './PrivacyContext';
-import type { PrivacySpoilerProps } from './PrivacySpoiler.types';
+import type {
+  PrivacySpoilerParticleSize,
+  PrivacySpoilerProps,
+  PrivacySpoilerVariant
+} from './PrivacySpoiler.types';
 
 interface Particle {
   x: number;
@@ -21,34 +25,77 @@ interface Particle {
 
 type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
 
-const MIN_PARTICLES = 16;
-const MAX_PARTICLES = 260;
+const MIN_PARTICLES = 28;
+const MAX_PARTICLES = 320;
 const DISPERSE_DURATION_MS = 300;
 const CONDENSE_DURATION_MS = 220;
+const EDGE_FADE_PX = 5;
 
-function createParticles(width: number, height: number, density: number, speed: number): Particle[] {
+function resolveSizeMultiplier(size: PrivacySpoilerParticleSize): number {
+  if (typeof size === 'number' && Number.isFinite(size)) {
+    return Math.max(0.4, Math.min(3, size));
+  }
+  switch (size) {
+    case 'sm':
+      return 0.78;
+    case 'lg':
+      return 1.32;
+    case 'md':
+    default:
+      return 1;
+  }
+}
+
+/**
+ * Distribución estratificada (Jittered Grid) que garantiza cobertura uniforme
+ * en toda la superficie del spoiler, evitando huecos vacíos o líneas en los bordes.
+ */
+function createParticles(
+  width: number,
+  height: number,
+  density: number,
+  speed: number,
+  sizeMultiplier: number
+): Particle[] {
   const area = Math.max(1, width * height);
   const target = Math.round((area / 100) * density);
   const count = Math.max(MIN_PARTICLES, Math.min(MAX_PARTICLES, target));
+
+  const aspect = Math.max(0.25, width / Math.max(1, height));
+  const cols = Math.max(4, Math.round(Math.sqrt(count * aspect)));
+  const rows = Math.max(2, Math.ceil(count / cols));
+  const cellW = width / cols;
+  const cellH = height / rows;
+
   const particles: Particle[] = [];
 
-  for (let i = 0; i < count; i++) {
-    const isForeground = Math.random() > 0.42;
-    const angle = Math.random() * Math.PI * 2;
-    const velocity = (0.35 + Math.random() * 0.85) * speed;
+  for (let r = 0; r < rows && particles.length < count; r++) {
+    for (let c = 0; c < cols && particles.length < count; c++) {
+      const isForeground = Math.random() > 0.38;
+      const angle = Math.random() * Math.PI * 2;
+      const velocity = (0.3 + Math.random() * 0.75) * speed;
 
-    particles.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      vx: Math.cos(angle) * velocity,
-      vy: Math.sin(angle) * velocity,
-      burstVx: 0,
-      burstVy: 0,
-      radius: isForeground ? 1.05 + Math.random() * 0.6 : 0.75 + Math.random() * 0.45,
-      baseAlpha: isForeground ? 0.5 + Math.random() * 0.28 : 0.25 + Math.random() * 0.2,
-      phase: Math.random() * Math.PI * 2,
-      twinkleSpeed: 0.0018 + Math.random() * 0.0024
-    });
+      // Posición aleatoria dentro de su celda con margen suave para evitar concentración en bordes
+      const x = (c + 0.15 + Math.random() * 0.7) * cellW;
+      const y = (r + 0.15 + Math.random() * 0.7) * cellH;
+
+      const baseRadius = isForeground
+        ? 0.95 + Math.random() * 0.55
+        : 0.65 + Math.random() * 0.4;
+
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * velocity,
+        vy: Math.sin(angle) * velocity,
+        burstVx: 0,
+        burstVy: 0,
+        radius: baseRadius * sizeMultiplier,
+        baseAlpha: isForeground ? 0.62 + Math.random() * 0.3 : 0.34 + Math.random() * 0.24,
+        phase: Math.random() * Math.PI * 2,
+        twinkleSpeed: 0.002 + Math.random() * 0.0026
+      });
+    }
   }
 
   return particles;
@@ -58,13 +105,51 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
+function getVariantPreset(variant: PrivacySpoilerVariant): {
+  defaultParticleColor?: string;
+  backdropStyle: React.CSSProperties;
+  backdropClassName: string;
+} {
+  switch (variant) {
+    case 'gold':
+      return {
+        defaultParticleColor: '#FBBF24',
+        backdropStyle: {
+          backgroundColor: 'rgba(251, 191, 36, 0.12)',
+          boxShadow: 'inset 0 0 0 1px rgba(251, 191, 36, 0.28)'
+        },
+        backdropClassName: ''
+      };
+    case 'frost':
+      return {
+        defaultParticleColor: undefined,
+        backdropStyle: {
+          backgroundColor: 'color-mix(in srgb, currentColor 13%, transparent)',
+          boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent)'
+        },
+        backdropClassName: 'backdrop-blur-[3px]'
+      };
+    case 'subtle':
+    default:
+      return {
+        defaultParticleColor: undefined,
+        backdropStyle: {
+          backgroundColor: 'color-mix(in srgb, currentColor 11%, transparent)',
+          boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent)'
+        },
+        backdropClassName: ''
+      };
+  }
+}
+
 /**
  * Envoltorio de privacidad estilo Telegram Spoiler / Apple Invisible Ink.
- * Combina HTML5 Canvas 2D (nube orgánica + dispersión física radial desde el clic)
+ * Combina HTML5 Canvas 2D (distribución uniforme sin líneas en bordes + dispersión radial física)
  * con Framer Motion springs (feedback táctil, reveal/hide elástico interrumpible).
  */
 export function PrivacySpoiler({
   children,
+  variant = 'subtle',
   revealed,
   defaultRevealed = false,
   onRevealChange,
@@ -73,8 +158,11 @@ export function PrivacySpoiler({
   strictMask = true,
   maskedWidth,
   particleColor,
-  density = 0.18,
+  backgroundColor,
+  particleSize = 'md',
+  density = 0.85,
   speed = 0.35,
+  burstStrength = 1,
   fps = 30,
   borderRadius = '0.5rem',
   className,
@@ -84,16 +172,15 @@ export function PrivacySpoiler({
   const isControlled = revealed !== undefined;
   const prefersReducedMotion = Boolean(useReducedMotion());
 
-  // Estado local para uso standalone (sin PrivacyProvider)
-  const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
+  const variantPreset = getVariantPreset(variant);
+  const effectiveParticleColor = particleColor ?? variantPreset.defaultParticleColor;
+  const sizeMultiplier = resolveSizeMultiplier(particleSize);
 
-  // Override individual cuando se usa dentro de PrivacyProvider (se resetea automáticamente al cambiar revision global)
+  const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
   const [localOverride, setLocalOverride] = useState<{
     value: boolean;
     revision: number;
   } | null>(null);
-
-  // Estado temporal para revealOn="hover"
   const [isHovered, setIsHovered] = useState(false);
 
   const hasValidOverride =
@@ -117,10 +204,13 @@ export function PrivacySpoiler({
   const containerRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const sizeRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
+  const sizeRef = useRef<{ width: number; height: number; dpr: number }>({
+    width: 0,
+    height: 0,
+    dpr: 1
+  });
   const colorRef = useRef<string>('#FFF6DF');
 
-  // Estado interno de física del canvas (dispersión/condensación sin re-renders)
   const phaseRef = useRef<CanvasPhase>(isRevealed ? 'revealed' : 'hidden');
   const transitionStartRef = useRef<number>(0);
   const burstOriginRef = useRef<{ x: number; y: number } | null>(null);
@@ -178,14 +268,14 @@ export function PrivacySpoiler({
     }
   };
 
-  // Resolver color efectivo de las partículas (hereda currentColor o usa particleColor)
+  // Resolver color efectivo de las partículas (prop > variante > currentColor del contenedor)
   const resolveColor = useCallback(() => {
     if (typeof window === 'undefined') return;
     const el = canvasRef.current ?? containerRef.current;
     if (!el) return;
 
-    if (particleColor && !particleColor.trim().startsWith('var(')) {
-      colorRef.current = particleColor;
+    if (effectiveParticleColor && !effectiveParticleColor.trim().startsWith('var(')) {
+      colorRef.current = effectiveParticleColor;
       return;
     }
 
@@ -193,7 +283,7 @@ export function PrivacySpoiler({
     if (computed) {
       colorRef.current = computed;
     }
-  }, [particleColor]);
+  }, [effectiveParticleColor]);
 
   // Pausar animación en pestañas en segundo plano
   useEffect(() => {
@@ -219,7 +309,7 @@ export function PrivacySpoiler({
     return () => observer.disconnect();
   }, []);
 
-  // Sincronizar color cuando cambia el tema (claro/oscuro o data-theme)
+  // Sincronizar color cuando cambia el tema o las props de color/variante
   useEffect(() => {
     resolveColor();
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
@@ -248,16 +338,15 @@ export function PrivacySpoiler({
     const particles = particlesRef.current;
 
     if (isRevealed) {
-      // Impulso radial físico desde el punto del clic (o centro)
+      const strength = Math.max(0, burstStrength);
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         const dx = p.x - origin.x;
         const dy = p.y - origin.y;
         const dist = Math.hypot(dx, dy) || 1;
         const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.55;
-        // Partículas más cercanas al toque reciben un poco más de empuje inicial
-        const proximityBoost = Math.max(0.55, 1.5 - dist / Math.max(width, 60));
-        const impulse = (1.6 + Math.random() * 2.4) * proximityBoost;
+        const proximityBoost = Math.max(0.55, 1.45 - dist / Math.max(width, 60));
+        const impulse = (1.5 + Math.random() * 2.2) * proximityBoost * strength;
         p.burstVx = Math.cos(angle) * impulse;
         p.burstVy = Math.sin(angle) * impulse;
       }
@@ -265,9 +354,8 @@ export function PrivacySpoiler({
       transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
       setIsAnimatingBurst(true);
     } else {
-      // Re-generar suavemente si venían dispersas y condensar hacia adentro
       if (width > 0 && height > 0) {
-        particlesRef.current = createParticles(width, height, density, speed);
+        particlesRef.current = createParticles(width, height, density, speed, sizeMultiplier);
       }
       phaseRef.current = 'condensing';
       transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -275,17 +363,19 @@ export function PrivacySpoiler({
     }
 
     burstOriginRef.current = null;
-  }, [isRevealed, prefersReducedMotion, density, speed]);
+  }, [isRevealed, prefersReducedMotion, density, speed, sizeMultiplier, burstStrength]);
 
-  // Dibujar un frame en el canvas (soporta reposo, dispersión física y condensación)
+  // Dibujar un frame en el canvas (con edgeFade suave para eliminar cualquier línea en bordes)
   const drawFrame = useCallback((now: number, advance: boolean): boolean => {
     const canvas = canvasRef.current;
     if (!canvas) return false;
     const ctx = canvas.getContext('2d');
     if (!ctx) return false;
 
-    const { width, height } = sizeRef.current;
+    const { width, height, dpr } = sizeRef.current;
     if (width <= 0 || height <= 0) return false;
+
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
     const phase = phaseRef.current;
     ctx.clearRect(0, 0, width, height);
@@ -298,7 +388,6 @@ export function PrivacySpoiler({
     const particles = particlesRef.current;
 
     let globalFade = 1;
-    let keepRunning = true;
 
     if (phase === 'dispersing') {
       const elapsed = Math.max(0, now - transitionStartRef.current);
@@ -319,6 +408,8 @@ export function PrivacySpoiler({
       }
     }
 
+    const fadeMargin = Math.min(EDGE_FADE_PX, width * 0.2, height * 0.25);
+
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
 
@@ -326,26 +417,45 @@ export function PrivacySpoiler({
         if (phase === 'dispersing') {
           p.x += p.burstVx;
           p.y += p.burstVy;
-          // Fricción orgánica (desaceleración tipo polvo en el aire)
           p.burstVx *= 0.91;
           p.burstVy *= 0.91;
         } else {
           p.x += p.vx;
           p.y += p.vy;
 
-          if (p.x < -2) p.x = width + 2;
-          else if (p.x > width + 2) p.x = -2;
+          // Reingreso suave por el lado opuesto con leve variación perpendicular para evitar filas
+          if (p.x < 0) {
+            p.x = width;
+            p.y = Math.random() * height;
+          } else if (p.x > width) {
+            p.x = 0;
+            p.y = Math.random() * height;
+          }
 
-          if (p.y < -2) p.y = height + 2;
-          else if (p.y > height + 2) p.y = -2;
+          if (p.y < 0) {
+            p.y = height;
+            p.x = Math.random() * width;
+          } else if (p.y > height) {
+            p.y = 0;
+            p.x = Math.random() * width;
+          }
         }
       }
 
+      // Atenuación progresiva cerca de los 4 bordes para que ninguna partícula se vea "pegada" al límite
+      const distEdge = Math.min(p.x, width - p.x, p.y, height - p.y);
+      const edgeFade =
+        phase === 'dispersing'
+          ? 1
+          : fadeMargin > 0
+            ? Math.max(0, Math.min(1, distEdge / fadeMargin))
+            : 1;
+
       const shimmer = advance
-        ? 0.45 + 0.55 * Math.sin(now * p.twinkleSpeed + p.phase)
-        : 0.72;
-      const alpha = Math.max(0, Math.min(0.9, p.baseAlpha * shimmer * globalFade));
-      if (alpha <= 0.01) continue;
+        ? 0.48 + 0.52 * Math.sin(now * p.twinkleSpeed + p.phase)
+        : 0.78;
+      const alpha = Math.max(0, Math.min(0.95, p.baseAlpha * shimmer * globalFade * edgeFade));
+      if (alpha <= 0.015) continue;
 
       ctx.globalAlpha = alpha;
       const radius = phase === 'dispersing' ? p.radius * (0.75 + 0.25 * globalFade) : p.radius;
@@ -355,10 +465,10 @@ export function PrivacySpoiler({
     }
 
     ctx.globalAlpha = 1;
-    return keepRunning;
+    return true;
   }, []);
 
-  // Dimensionar canvas HiDPI/Retina y regenerar partículas ante cambios de tamaño
+  // Dimensionar canvas HiDPI/Retina usando tamaño sin escala transform (offsetWidth/offsetHeight)
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -366,24 +476,31 @@ export function PrivacySpoiler({
 
     const syncSize = () => {
       const rect = container.getBoundingClientRect();
-      const width = Math.max(1, Math.round(rect.width));
-      const height = Math.max(1, Math.round(rect.height));
+      const width = Math.max(1, Math.round(container.offsetWidth || rect.width));
+      const height = Math.max(1, Math.round(container.offsetHeight || rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-      sizeRef.current = { width, height };
-      canvas.width = Math.round(width * dpr);
-      canvas.height = Math.round(height * dpr);
+      const sizeChanged =
+        sizeRef.current.width !== width ||
+        sizeRef.current.height !== height ||
+        sizeRef.current.dpr !== dpr;
 
-      const ctx = canvas.getContext('2d');
-      if (ctx) {
-        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      sizeRef.current = { width, height, dpr };
+
+      if (sizeChanged || particlesRef.current.length === 0) {
+        canvas.width = Math.round(width * dpr);
+        canvas.height = Math.round(height * dpr);
+        resolveColor();
+        particlesRef.current = createParticles(width, height, density, speed, sizeMultiplier);
+      } else {
+        resolveColor();
       }
 
-      resolveColor();
-      particlesRef.current = createParticles(width, height, density, speed);
       drawFrame(typeof performance !== 'undefined' ? performance.now() : 0, false);
     };
 
+    // Regenerar partículas siempre que cambien densidad, velocidad o tamaño de partícula
+    particlesRef.current = [];
     syncSize();
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -392,9 +509,9 @@ export function PrivacySpoiler({
       return () => ro.disconnect();
     }
     return undefined;
-  }, [density, speed, drawFrame, resolveColor]);
+  }, [density, speed, sizeMultiplier, drawFrame, resolveColor]);
 
-  // Loop de animación: 60fps durante la dispersión breve (300ms), throttle a `fps` en reposo, 0% CPU al revelar
+  // Loop de animación: 60fps en dispersión (300ms), throttle `fps` en reposo, 0% CPU al revelar
   useEffect(() => {
     if (isRevealed && !isAnimatingBurst) return;
 
@@ -414,7 +531,6 @@ export function PrivacySpoiler({
     let lastFrameTime = 0;
 
     const tick = (now: number) => {
-      // Durante la dispersión/condensación (220-300ms) corre a tasa nativa 60fps para máxima fluidez táctil
       const isTransitioning =
         phaseRef.current === 'dispersing' || phaseRef.current === 'condensing';
       const interval = isTransitioning ? 14 : idleInterval;
@@ -447,6 +563,12 @@ export function PrivacySpoiler({
   const backdropTransition = prefersReducedMotion
     ? { duration: 0.18, ease: 'easeOut' as const }
     : { type: 'spring' as const, duration: 0.3, bounce: 0.1 };
+
+  const resolvedBackdropStyle: React.CSSProperties = {
+    borderRadius,
+    ...variantPreset.backdropStyle,
+    ...(backgroundColor ? { backgroundColor } : undefined)
+  };
 
   return (
     <motion.span
@@ -529,7 +651,7 @@ export function PrivacySpoiler({
         {children}
       </motion.span>
 
-      {/* Fondo tintado sutil (se disuelve con spring al revelar) */}
+      {/* Cápsula de fondo de la variante (se disuelve con spring al revelar) */}
       <motion.span
         aria-hidden="true"
         initial={false}
@@ -538,11 +660,8 @@ export function PrivacySpoiler({
           scale: isRevealed && !prefersReducedMotion ? 1.04 : 1
         }}
         transition={backdropTransition}
-        style={{
-          borderRadius,
-          backgroundColor: 'color-mix(in srgb, currentColor 8%, transparent)'
-        }}
-        className="pointer-events-none absolute inset-0"
+        style={resolvedBackdropStyle}
+        className={cn('pointer-events-none absolute inset-0', variantPreset.backdropClassName)}
       />
 
       {/* Capa de nube de partículas (permanece activa 300ms durante la dispersión radial física) */}
@@ -556,7 +675,7 @@ export function PrivacySpoiler({
       >
         <canvas
           ref={canvasRef}
-          style={particleColor ? { color: particleColor } : undefined}
+          style={effectiveParticleColor ? { color: effectiveParticleColor } : undefined}
           className="block h-full w-full"
         />
       </span>

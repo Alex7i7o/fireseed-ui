@@ -1,5 +1,5 @@
 /* Developed by FireSeed - Fueling Innovation */
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Eye, Code2 } from 'lucide-react';
 import { cn } from '../utils/cn';
@@ -26,6 +26,8 @@ export function ComponentPlayground({
   filename = 'Ejemplo.tsx'
 }: ComponentPlaygroundProps) {
   const [tab, setTab] = useState<'preview' | 'code'>('preview');
+  const uniqueId = useId();
+  const tabLayoutId = `active-tab-${uniqueId}`;
 
   return (
     <div className={cn('space-y-3', className)}>
@@ -63,7 +65,7 @@ export function ComponentPlayground({
               <span>Vista Previa</span>
               {tab === 'preview' && (
                 <motion.div
-                  layoutId={`active-tab-${title || 'playground'}`}
+                  layoutId={tabLayoutId}
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   className="absolute inset-0 bg-[#FBBF24] rounded-lg -z-10 shadow-sm"
                 />
@@ -84,7 +86,7 @@ export function ComponentPlayground({
               <span>Código</span>
               {tab === 'code' && (
                 <motion.div
-                  layoutId={`active-tab-${title || 'playground'}`}
+                  layoutId={tabLayoutId}
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
                   className="absolute inset-0 bg-[#FBBF24] rounded-lg -z-10 shadow-sm"
                 />

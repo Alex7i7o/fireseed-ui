@@ -1,9 +1,20 @@
 /* Developed by FireSeed - Fueling Innovation */
 import type React from 'react';
 
+export type PrivacySpoilerVariant = 'subtle' | 'gold' | 'frost';
+export type PrivacySpoilerParticleSize = 'sm' | 'md' | 'lg' | number;
+
 export interface PrivacySpoilerProps {
   /** Contenido sensible a proteger (ej: "$ 1.450.000") */
   children: React.ReactNode;
+
+  /**
+   * Variante visual preconfigurada (default: 'subtle'):
+   * - 'subtle': Hereda automáticamente `currentColor` con cápsula suave adaptativa (claro/oscuro).
+   * - 'gold': Estética FireSeed con partículas doradas solares y cápsula ámbar sutil.
+   * - 'frost': Cápsula de cristal esmerilado de alto contraste (ideal para fondos claros o dashboards corporativos).
+   */
+  variant?: PrivacySpoilerVariant;
 
   /** Modo controlado: true = visible, false = oculto. Si se omite, lee PrivacyProvider o estado interno. */
   revealed?: boolean;
@@ -28,21 +39,30 @@ export interface PrivacySpoilerProps {
   strictMask?: boolean;
 
   /**
-   * Ancho mínimo o fijo cuando está oculto (ej: "7ch" o "110px").
+   * Ancho mínimo o fijo cuando está oculto (ej: "10ch" o "110px").
    * Útil para que ni siquiera el largo del bloque delate si facturaste $100k o $10M.
    */
   maskedWidth?: string;
 
-  /** Color de las partículas. Si no se pasa, hereda `currentColor` o el token primario del tema. */
+  /** Color CSS personalizado de las partículas (sobrescribe el color de la variante). */
   particleColor?: string;
 
-  /** Densidad de partículas por cada 100px² (default: 0.18 — equilibrio entre lujo y legibilidad) */
+  /** Color CSS personalizado del fondo traslúcido de la cápsula (sobrescribe el de la variante). */
+  backgroundColor?: string;
+
+  /** Tamaño de las partículas: 'sm' | 'md' | 'lg' o multiplicador numérico (default: 'md') */
+  particleSize?: PrivacySpoilerParticleSize;
+
+  /** Densidad de partículas por cada 100px² (default: 0.85 — textura orgánica tipo Telegram / Apple) */
   density?: number;
 
-  /** Velocidad base de deriva orgánica (default: 0.35) */
+  /** Velocidad base de deriva orgánica en reposo (default: 0.35) */
   speed?: number;
 
-  /** FPS objetivo de la animación (default: 30 — súper fluido con la mitad de gasto de batería) */
+  /** Fuerza de la dispersión radial física al hacer clic (default: 1 — 0 desactiva el impulso radial) */
+  burstStrength?: number;
+
+  /** FPS objetivo de la animación en reposo (default: 30 — fluido con mínimo consumo de batería) */
   fps?: number;
 
   /** Radio de borde del contenedor de partículas (default: '0.5rem') */

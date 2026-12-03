@@ -4,6 +4,8 @@ export { PrivacyProvider, usePrivacyMode } from './PrivacyContext';
 export { PrivacyToggle } from './PrivacyToggle';
 export type {
   PrivacySpoilerProps,
+  PrivacySpoilerVariant,
+  PrivacySpoilerParticleSize,
   PrivacyProviderProps,
   PrivacyContextValue,
   PrivacyToggleProps

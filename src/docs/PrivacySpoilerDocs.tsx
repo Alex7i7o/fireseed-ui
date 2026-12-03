@@ -1,10 +1,11 @@
 /* Developed by FireSeed - Fueling Innovation */
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   PrivacyProvider,
   PrivacySpoiler,
   PrivacyToggle,
-  usePrivacyMode
+  usePrivacyMode,
+  type PrivacySpoilerVariant
 } from '../components/PrivacySpoiler';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
 import { Badge } from '../components/Badge';
@@ -12,11 +13,11 @@ import { ComponentPlayground } from './ComponentPlayground';
 import {
   CheckCircle2,
   XCircle,
-  Eye,
   Keyboard,
   Layers,
   Lock,
   Moon,
+  Palette,
   Rocket,
   ShieldAlert,
   SlidersHorizontal,
@@ -42,7 +43,9 @@ export function TarjetaFacturacion() {
       <span className="text-xs text-[#9EA2E2] block">Facturación del Mes</span>
       <strong className="text-2xl font-extrabold">
         {/* Por defecto nace oculto; el usuario hace clic para revelar/ocultar */}
-        <PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+        <PrivacySpoiler variant="gold" maskedWidth="10ch">
+          $ 1.840.000
+        </PrivacySpoiler>
       </strong>
     </div>
   );
@@ -61,10 +64,37 @@ const codigoAnatomia = `import {
   </Header>
 
   <Main>
-    <PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
-    <PrivacySpoiler maskedWidth="8ch">$ 55.000</PrivacySpoiler>
+    <PrivacySpoiler variant="gold" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+    <PrivacySpoiler variant="subtle" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
   </Main>
 </PrivacyProvider>`;
+
+const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
+
+{/* 1. subtle (default): hereda el color del texto (currentColor) */}
+<PrivacySpoiler variant="subtle" maskedWidth="10ch">
+  $ 1.840.000
+</PrivacySpoiler>
+
+{/* 2. gold: firma FireSeed con partículas doradas y cápsula ámbar */}
+<PrivacySpoiler variant="gold" maskedWidth="10ch">
+  $ 1.840.000
+</PrivacySpoiler>
+
+{/* 3. frost: cristal esmerilado de alto contraste (ideal en modo claro y oscuro) */}
+<PrivacySpoiler variant="frost" maskedWidth="10ch">
+  $ 1.840.000
+</PrivacySpoiler>
+
+{/* Extra: personalización total de colores en modo claro u oscuro */}
+<PrivacySpoiler
+  variant="frost"
+  particleColor="#4F46E5"
+  backgroundColor="rgba(79, 70, 229, 0.12)"
+  maskedWidth="11ch"
+>
+  $ 14.850.000
+</PrivacySpoiler>`;
 
 const codigoControlado = `import { useState } from 'react';
 import { PrivacySpoiler } from 'fireseed-ui';
@@ -75,9 +105,10 @@ export function SaldoControlado() {
   return (
     <div className="flex items-center gap-4">
       <PrivacySpoiler
+        variant="gold"
         revealed={visible}
         onRevealChange={setVisible}
-        maskedWidth="9ch"
+        maskedWidth="10ch"
       >
         $ 945.200
       </PrivacySpoiler>
@@ -137,47 +168,29 @@ export function EstadisticasDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard
           title="Facturación del Mes"
-          value={<PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="gold" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
         />
         <KpiCard
           title="Ticket Promedio"
-          value={<PrivacySpoiler maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="frost" maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
         />
         <KpiCard
           title="Margen Neto"
-          value={<PrivacySpoiler maskedWidth="7ch">68,4 %</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="subtle" maskedWidth="7ch">68,4 %</PrivacySpoiler>}
         />
       </div>
     </PrivacyProvider>
   );
 }`;
 
-const codigoTemas = `import { PrivacySpoiler } from 'fireseed-ui';
-
-{/* Modo claro: sin particleColor hereda automáticamente el color del texto */}
-<div className="bg-white text-slate-900 p-4 rounded-xl">
-  <PrivacySpoiler maskedWidth="11ch">$ 14.850.000</PrivacySpoiler>
-</div>
-
-{/* Modo oscuro con color de partículas personalizado */}
-<div className="bg-[#120524] text-[#FBBF24] p-4 rounded-xl">
-  <PrivacySpoiler maskedWidth="11ch" particleColor="#FBBF24">
-    $ 85.000
-  </PrivacySpoiler>
-</div>`;
-
-const codigoInteracciones = `import { PrivacySpoiler } from 'fireseed-ui';
-
-{/* 1. Clic individual con dispersión radial desde el cursor (default) */}
-<PrivacySpoiler revealOn="click">$ 420.000</PrivacySpoiler>
-
-{/* 2. Revelar al pasar el mouse o enfocar con teclado */}
-<PrivacySpoiler revealOn="hover">VIOLETT.PILATES.MP</PrivacySpoiler>
-
-{/* 3. Bloqueado al clic individual (solo control externo o PrivacyProvider) */}
-<PrivacySpoiler revealOn="none" revealed={false}>
-  Solo control externo
-</PrivacySpoiler>`;
+const COLOR_PRESETS = [
+  { label: 'Auto', value: '' },
+  { label: 'Oro', value: '#FBBF24' },
+  { label: 'Esmeralda', value: '#34D399' },
+  { label: 'Celeste', value: '#38BDF8' },
+  { label: 'Violeta', value: '#A78BFA' },
+  { label: 'Rosa', value: '#F472B6' }
+] as const;
 
 const SAMPLE_TRANSACTIONS = [
   { id: 'TX-901', client: 'Camila Rossi', service: 'Pack 8 Clases Reformer', amount: '$ 68.000', phone: '+54 9 11 4820-1192' },
@@ -238,7 +251,7 @@ function DashboardLiveDemo() {
               Facturación Mes
             </span>
             <div className="text-xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler maskedWidth="10ch" className="px-1.5 py-0.5">
+              <PrivacySpoiler variant="gold" maskedWidth="10ch" className="px-2 py-0.5">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -249,7 +262,7 @@ function DashboardLiveDemo() {
               Ticket Promedio
             </span>
             <div className="text-xl font-extrabold text-[#FFF6DF]">
-              <PrivacySpoiler maskedWidth="8ch" className="px-1.5 py-0.5">
+              <PrivacySpoiler variant="frost" maskedWidth="8ch" className="px-2 py-0.5">
                 $ 55.000
               </PrivacySpoiler>
             </div>
@@ -260,7 +273,7 @@ function DashboardLiveDemo() {
               Señas Mercado Pago
             </span>
             <div className="text-xl font-extrabold text-sky-300">
-              <PrivacySpoiler maskedWidth="9ch" className="px-1.5 py-0.5">
+              <PrivacySpoiler variant="subtle" maskedWidth="9ch" className="px-2 py-0.5">
                 $ 492.000
               </PrivacySpoiler>
             </div>
@@ -271,7 +284,7 @@ function DashboardLiveDemo() {
               Margen Neto
             </span>
             <div className="text-xl font-extrabold text-emerald-400">
-              <PrivacySpoiler maskedWidth="7ch" className="px-1.5 py-0.5">
+              <PrivacySpoiler variant="subtle" maskedWidth="7ch" className="px-2 py-0.5">
                 68,4 %
               </PrivacySpoiler>
             </div>
@@ -298,12 +311,12 @@ function DashboardLiveDemo() {
                     <div className="text-[10px] text-[#9EA2E2]/65">{tx.service}</div>
                   </td>
                   <td className="px-3.5 py-2.5 hidden sm:table-cell font-mono text-[#9EA2E2]">
-                    <PrivacySpoiler maskedWidth="15ch" className="px-1.5 py-0.5">
+                    <PrivacySpoiler variant="subtle" maskedWidth="15ch" className="px-2 py-0.5">
                       {tx.phone}
                     </PrivacySpoiler>
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-mono font-bold text-[#FBBF24]">
-                    <PrivacySpoiler maskedWidth="9ch" className="px-1.5 py-0.5 justify-end">
+                    <PrivacySpoiler variant="gold" maskedWidth="9ch" className="px-2 py-0.5 justify-end">
                       {tx.amount}
                     </PrivacySpoiler>
                   </td>
@@ -322,16 +335,17 @@ function ControlledDemo() {
 
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
-      <div className="px-4 py-3 rounded-xl bg-[#1A0B2E] border border-[#FBBF24]/25">
+      <div className="px-5 py-3.5 rounded-2xl bg-[#1A0B2E] border border-[#FBBF24]/25">
         <span className="text-[10px] font-mono uppercase text-[#9EA2E2]/70 block mb-1">
           Saldo en cuenta
         </span>
         <strong className="text-xl font-extrabold text-[#FBBF24]">
           <PrivacySpoiler
+            variant="gold"
             revealed={visible}
             onRevealChange={setVisible}
             maskedWidth="10ch"
-            className="px-1.5 py-0.5"
+            className="px-2 py-0.5"
           >
             $ 945.200
           </PrivacySpoiler>
@@ -350,10 +364,42 @@ function ControlledDemo() {
 }
 
 export function PrivacySpoilerDocs() {
-  const [density, setDensity] = useState(0.18);
+  // Estado del Laboratorio Interactivo con Generador de Código en Vivo
+  const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('gold');
+  const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
+  const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
+  const [labColor, setLabColor] = useState<string>('');
+  const [density, setDensity] = useState(0.85);
   const [speed, setSpeed] = useState(0.35);
+  const [burstStrength, setBurstStrength] = useState(1.0);
   const [fps, setFps] = useState(30);
   const [strictMask, setStrictMask] = useState(true);
+
+  const generatedLabCode = useMemo(() => {
+    const props: string[] = [];
+    if (labVariant !== 'subtle') props.push(`  variant="${labVariant}"`);
+    if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
+    if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
+    if (labColor) props.push(`  particleColor="${labColor}"`);
+    if (density !== 0.85) props.push(`  density={${density.toFixed(2)}}`);
+    if (speed !== 0.35) props.push(`  speed={${speed.toFixed(2)}}`);
+    if (burstStrength !== 1.0) props.push(`  burstStrength={${burstStrength.toFixed(1)}}`);
+    if (fps !== 30) props.push(`  fps={${fps}}`);
+    if (!strictMask) props.push(`  strictMask={false}`);
+    props.push(`  maskedWidth="10ch"`);
+
+    return `import { PrivacySpoiler } from 'fireseed-ui';
+
+export function MiMontoProtegido() {
+  return (
+    <PrivacySpoiler
+${props.join('\n')}
+    >
+      $ 1.840.000
+    </PrivacySpoiler>
+  );
+}`;
+  }, [labVariant, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
 
   return (
     <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
@@ -375,7 +421,7 @@ export function PrivacySpoilerDocs() {
           PrivacySpoiler
         </h1>
         <p className="text-lg text-[#FFF6DF]/75 leading-relaxed font-sans">
-          Envoltorio de privacidad estilo <em>Telegram Spoiler</em> / <em>Apple Invisible Ink</em> para ocultar montos, KPIs y datos sensibles durante demos o capturas de pantalla. Combina <strong>HTML5 Canvas 2D</strong> (dispersión radial física desde el clic, HiDPI Retina y 0% CPU ocioso) con <strong>Framer Motion springs</strong>.
+          Envoltorio de privacidad estilo <em>Telegram Spoiler</em> / <em>Apple Invisible Ink</em> para ocultar montos, KPIs y datos sensibles durante demos o capturas de pantalla. Combina <strong>HTML5 Canvas 2D</strong> (nube estratificada uniforme + dispersión radial física desde el clic + 0% CPU ocioso) con <strong>Framer Motion springs</strong>.
         </p>
       </div>
 
@@ -387,17 +433,17 @@ export function PrivacySpoilerDocs() {
       <div className="space-y-4">
         <ComponentPlayground
           title="Probalo ahora — Hacé clic sobre el monto"
-          description="Observá cómo las partículas se dispersan físicamente desde el punto exacto donde hacés clic y el número entra con física de resorte."
+          description="Observá cómo las partículas cubren de forma uniforme toda la cápsula y se dispersan físicamente desde el punto donde hacés clic."
           code={codigoQuickStart}
           filename="TarjetaFacturacion.tsx"
           previewClassName="p-8 sm:p-12 flex flex-col items-center justify-center gap-3 bg-[#0B0217]"
         >
-          <div className="p-5 rounded-2xl bg-[#1A0B2E] border border-[#FBBF24]/30 text-center space-y-1.5 min-w-[230px] shadow-xl">
+          <div className="p-5 rounded-2xl bg-[#1A0B2E] border border-[#FBBF24]/30 text-center space-y-1.5 min-w-[240px] shadow-xl">
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/80 block">
               Facturación del Mes
             </span>
             <div className="text-3xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler maskedWidth="10ch" className="px-2 py-0.5 justify-center">
+              <PrivacySpoiler variant="gold" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -418,20 +464,20 @@ export function PrivacySpoilerDocs() {
             Instalación y Uso en 10 Segundos
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Si recién descargaste <code className="text-[#FBBF24]">fireseed-ui</code> en tu proyecto React, solo necesitás estos dos pasos para empezar a proteger datos:
+            Si recién descargaste <code className="text-[#FBBF24]">fireseed-ui</code> en tu proyecto React, seguí estos dos pasos y ya queda funcionando:
           </p>
         </div>
 
         <div className="space-y-3">
           <p className="text-xs font-mono uppercase tracking-wider text-[#9EA2E2]">
-            Paso 1 — Instalá la librería (si todavía no la tenés)
+            Paso 1 — Instalá el paquete en tu proyecto
           </p>
           <CodeBlock code={codigoInstalacion} language="bash" filename="Terminal" />
         </div>
 
         <div className="space-y-3">
           <p className="text-xs font-mono uppercase tracking-wider text-[#9EA2E2]">
-            Paso 2 — Importá los estilos y envolvé cualquier dato con PrivacySpoiler
+            Paso 2 — Importá los estilos globales y envolvé el dato sensible
           </p>
           <CodeBlock code={codigoQuickStart} language="tsx" filename="TarjetaFacturacion.tsx" />
         </div>
@@ -447,7 +493,7 @@ export function PrivacySpoilerDocs() {
             Anatomía: Cómo Encajan las 4 Piezas
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Podés usar <code className="text-[#FBBF24]">PrivacySpoiler</code> solo (sin Provider) para un dato aislado, o combinar las 4 exportaciones para sincronizar un dashboard entero con un solo botón:
+            Podés usar <code className="text-[#FBBF24]">PrivacySpoiler</code> solo (sin Provider) para un dato aislado, o combinar las 4 piezas para sincronizar una pantalla entera con un solo botón:
           </p>
         </div>
 
@@ -463,13 +509,13 @@ export function PrivacySpoilerDocs() {
           <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
             <code className="text-[#FBBF24] font-bold">&lt;PrivacyProvider /&gt;</code>
             <p className="text-[#FFF6DF]/75 leading-relaxed">
-              Contexto global opcional con persistencia en <code className="text-[#9EA2E2]">localStorage</code> (<code className="text-[#9EA2E2]">storageKey</code>). Al alternar globalmente, resetea cualquier spoiler que hayas destapado individualmente.
+              Contexto global opcional con persistencia en <code className="text-[#9EA2E2]">localStorage</code> (<code className="text-[#9EA2E2]">storageKey</code>). Al alternar globalmente, resetea cualquier spoiler destapado a mano.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
             <code className="text-[#FBBF24] font-bold">&lt;PrivacyToggle /&gt;</code>
             <p className="text-[#FFF6DF]/75 leading-relaxed">
-              Botón ojito (<code className="text-[#9EA2E2]">Eye / EyeOff</code>) con variantes <code className="text-[#9EA2E2]">pill</code>, <code className="text-[#9EA2E2]">icon</code> y <code className="text-[#9EA2E2]">ghost</code>. Se engancha solo al Provider o acepta props manuales.
+              Botón ojito (<code className="text-[#9EA2E2]">Eye / EyeOff</code>) con variantes <code className="text-[#9EA2E2]">pill</code>, <code className="text-[#9EA2E2]">icon</code> y <code className="text-[#9EA2E2]">ghost</code>. Se conecta solo al Provider o acepta props manuales.
             </p>
           </div>
           <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
@@ -482,7 +528,118 @@ export function PrivacySpoilerDocs() {
       </section>
 
       {/* ==================================================================== */}
-      {/* 5. GUÍA DE INTEGRACIÓN & RECETAS DEL MUNDO REAL                      */}
+      {/* 5. LAS 3 VARIANTES VISUALES + MODO CLARO / OSCURO                    */}
+      {/* ==================================================================== */}
+      <section className="space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+            <Palette className="w-5 h-5 text-[#FBBF24]" />
+            Las 3 Variantes Visuales (Modo Claro y Modo Oscuro)
+          </h2>
+          <p className="text-sm text-[#FFF6DF]/75">
+            Igual que el resto de <code className="text-[#FBBF24]">fireseed-ui</code>, <code className="text-[#FBBF24]">PrivacySpoiler</code> ofrece <strong>3 variantes listas para usar</strong> (<code className="text-[#FBBF24]">subtle</code>, <code className="text-[#FBBF24]">gold</code> y <code className="text-[#FBBF24]">frost</code>) más sobrescritura total por <code className="text-[#9EA2E2]">particleColor</code> y <code className="text-[#9EA2E2]">backgroundColor</code>.
+          </p>
+        </div>
+
+        <ComponentPlayground
+          title="Comparativa de Variantes & maskedWidth Anti-Filtración"
+          description="Observá cómo las 3 variantes se ven nítidas tanto en fondos oscuros como claros, y cómo maskedWidth='11ch' iguala el ancho de $ 85.000 y $ 14.850.000."
+          code={codigoVariantes}
+          filename="PrivacyVariantes.tsx"
+          previewClassName="p-5 sm:p-7 bg-[#0B0217]"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+            {/* Superficie Modo Oscuro */}
+            <div className="rounded-2xl bg-[#120524] text-[#FFF6DF] p-5 border border-[#FBBF24]/25 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between border-b border-white/10 pb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
+                  <Moon className="w-3.5 h-3.5" /> Modo Oscuro
+                </span>
+                <span className="text-[10px] font-mono text-[#9EA2E2]/70">subtle · gold · frost</span>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-[#9EA2E2] font-mono">variant=&quot;subtle&quot;</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-[#FFF6DF]">
+                    <PrivacySpoiler variant="subtle" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                      $ 14.850.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-[#9EA2E2] font-mono">variant=&quot;gold&quot;</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
+                    <PrivacySpoiler variant="gold" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                      $ 1.840.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-[#9EA2E2] font-mono">variant=&quot;frost&quot;</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-sky-300">
+                    <PrivacySpoiler variant="frost" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                      $ 85.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+              </div>
+            </div>
+
+            {/* Superficie Modo Claro (Alto Contraste) */}
+            <div className="rounded-2xl bg-[#FFFFFF] text-[#1E1033] p-5 border border-slate-200 space-y-4 shadow-lg">
+              <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-indigo-700">
+                  <Sun className="w-3.5 h-3.5" /> Modo Claro
+                </span>
+                <span className="text-[10px] font-mono text-slate-500">contraste calibrado</span>
+              </div>
+              <div className="space-y-3">
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-slate-600 font-mono">variant=&quot;subtle&quot;</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-slate-900">
+                    <PrivacySpoiler variant="subtle" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                      $ 14.850.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-slate-600 font-mono">variant=&quot;frost&quot;</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-indigo-700">
+                    <PrivacySpoiler
+                      variant="frost"
+                      particleColor="#4338CA"
+                      backgroundColor="rgba(67, 56, 202, 0.11)"
+                      maskedWidth="11ch"
+                      className="px-2.5 py-0.5 justify-end"
+                    >
+                      $ 1.840.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+                <div className="flex items-center justify-between text-xs sm:text-sm">
+                  <span className="text-slate-600 font-mono">custom ámbar</span>
+                  <strong className="text-base sm:text-lg font-extrabold text-amber-800">
+                    <PrivacySpoiler
+                      variant="frost"
+                      particleColor="#B45309"
+                      backgroundColor="rgba(180, 83, 9, 0.12)"
+                      maskedWidth="11ch"
+                      className="px-2.5 py-0.5 justify-end"
+                    >
+                      $ 85.000
+                    </PrivacySpoiler>
+                  </strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ComponentPlayground>
+
+        <CodeBlock code={codigoVariantes} language="tsx" filename="PrivacyVariantes.tsx" />
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 6. GUÍA DE INTEGRACIÓN & RECETAS DEL MUNDO REAL                      */}
       {/* ==================================================================== */}
       <section className="space-y-10">
         <div className="space-y-1.5">
@@ -501,10 +658,11 @@ export function PrivacySpoilerDocs() {
               A. Modo Controlado (conectado a tu propio <code className="text-[#FBBF24]">useState</code>)
             </h3>
             <p className="text-xs text-[#FFF6DF]/70">
-              Pasá <code className="text-[#FBBF24]">revealed</code> y <code className="text-[#FBBF24]">onRevealChange</code> cuando querés que otro botón, un permiso o el estado de tu componente controle la visibilidad.
+              Pasá <code className="text-[#FBBF24]">revealed</code> y <code className="text-[#FBBF24]">onRevealChange</code> cuando querés controlar la visibilidad desde tu propio botón o lógica de estado.
             </p>
           </div>
           <ComponentPlayground
+            title="Ejemplo Controlado con useState"
             code={codigoControlado}
             filename="SaldoControlado.tsx"
             previewClassName="p-6 sm:p-8 bg-[#0B0217]"
@@ -521,7 +679,7 @@ export function PrivacySpoilerDocs() {
               B. Dashboard Completo con Modo Privacidad Global + Persistencia
             </h3>
             <p className="text-xs text-[#FFF6DF]/70">
-              Envolvé la vista con <code className="text-[#FBBF24]">&lt;PrivacyProvider storageKey=&quot;...&quot;&gt;</code>. Todos los KPIs y celdas de tabla se sincronizan con <code className="text-[#FBBF24]">&lt;PrivacyToggle /&gt;</code> y recuerdan la preferencia al recargar.
+              Envolvé la vista con <code className="text-[#FBBF24]">&lt;PrivacyProvider storageKey=&quot;...&quot;&gt;</code>. Todos los KPIs y celdas se sincronizan con <code className="text-[#FBBF24]">&lt;PrivacyToggle /&gt;</code> y recuerdan la preferencia al recargar.
             </p>
           </div>
           <ComponentPlayground
@@ -536,230 +694,238 @@ export function PrivacySpoilerDocs() {
           <CodeBlock code={codigoHookCustom} language="tsx" filename="UsoDeUsePrivacyMode.tsx" />
         </div>
 
-        {/* Receta C: Temas + maskedWidth */}
+        {/* Receta C: Laboratorio Interactivo de Físicas + Generador de Código en Vivo */}
         <div className="space-y-4">
           <div className="space-y-1">
-            <h3 className="text-lg font-bold text-[#FFF6DF]">
-              C. Modo Claro, Modo Oscuro y <code className="text-[#FBBF24]">maskedWidth</code> Anti-Filtración
+            <h3 className="text-lg font-bold text-[#FFF6DF] flex items-center gap-2">
+              <SlidersHorizontal className="w-4 h-4 text-[#FBBF24]" />
+              C. Personalización de Físicas, Tamaño, Color y Modos (con Código en Vivo)
             </h3>
             <p className="text-xs text-[#FFF6DF]/70">
-              Sin <code className="text-[#FBBF24]">particleColor</code>, las partículas heredan automáticamente <code className="text-[#9EA2E2]">currentColor</code>. Con <code className="text-[#FBBF24]">maskedWidth=&quot;11ch&quot;</code>, <code className="text-[#9EA2E2]">$ 85.000</code> y <code className="text-[#9EA2E2]">$ 14.850.000</code> miden exactamente lo mismo al estar ocultos.
+              Ajustá cualquier parámetro abajo y copiá directamente el JSX generado en tiempo real para tu proyecto.
             </p>
           </div>
-          <ComponentPlayground
-            code={codigoTemas}
-            filename="PrivacyThemesDemo.tsx"
-            previewClassName="p-5 sm:p-8 bg-[#0B0217]"
-          >
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-              <div className="rounded-2xl bg-[#FAF8F5] text-[#1E1033] p-5 border border-black/10 space-y-4 shadow-lg">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#5B21B6]">
-                    <Sun className="w-3.5 h-3.5" /> Modo Claro
-                  </span>
-                  <span className="text-[10px] font-mono text-slate-500">hereda currentColor</span>
-                </div>
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Ingreso mensual:</span>
-                    <strong className="text-lg font-extrabold text-[#1E1033]">
-                      <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
-                        $ 14.850.000
-                      </PrivacySpoiler>
-                    </strong>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-slate-600">Caja chica:</span>
-                    <strong className="text-lg font-extrabold text-[#5B21B6]">
-                      <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
-                        $ 85.000
-                      </PrivacySpoiler>
-                    </strong>
-                  </div>
+
+          <div className="rounded-2xl border border-[#9EA2E2]/20 bg-[#0B0217] p-5 sm:p-7 space-y-6 shadow-2xl">
+            {/* Vista Previa Interactiva del Laboratorio */}
+            <div className="flex flex-col items-center justify-center py-8 px-4 rounded-2xl border border-[#9EA2E2]/15 bg-[#120524] gap-3">
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/70">
+                {labRevealOn === 'click' && 'Hacé clic sobre la cifra para probar la dispersión radial'}
+                {labRevealOn === 'hover' && 'Pasá el mouse por encima para revelar'}
+                {labRevealOn === 'none' && 'Bloqueado al clic individual (revealOn="none")'}
+              </span>
+
+              <div className="text-3xl sm:text-4xl font-extrabold text-[#FFF6DF]">
+                <PrivacySpoiler
+                  variant={labVariant}
+                  particleSize={labSize}
+                  revealOn={labRevealOn}
+                  particleColor={labColor || undefined}
+                  density={density}
+                  speed={speed}
+                  burstStrength={burstStrength}
+                  fps={fps}
+                  strictMask={strictMask}
+                  maskedWidth="10ch"
+                  className="px-3 py-1 justify-center"
+                >
+                  $ 1.840.000
+                </PrivacySpoiler>
+              </div>
+            </div>
+
+            {/* Selectores rápidos: variant, particleSize, revealOn, particleColor */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#9EA2E2] block">
+                  variant
+                </span>
+                <div className="flex gap-1.5">
+                  {(['subtle', 'gold', 'frost'] as const).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      onClick={() => setLabVariant(v)}
+                      className={`flex-1 py-1.5 px-2 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                        labVariant === v
+                          ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                          : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                      }`}
+                    >
+                      {v}
+                    </button>
+                  ))}
                 </div>
               </div>
 
-              <div className="rounded-2xl bg-[#120524] text-[#FFF6DF] p-5 border border-[#FBBF24]/25 space-y-4 shadow-lg">
-                <div className="flex items-center justify-between">
-                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
-                    <Moon className="w-3.5 h-3.5" /> Modo Oscuro &amp; Tokens
-                  </span>
-                  <span className="text-[10px] font-mono text-[#9EA2E2]/70">particleColor custom</span>
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#9EA2E2] block">
+                  particleSize
+                </span>
+                <div className="flex gap-1.5">
+                  {(['sm', 'md', 'lg'] as const).map((s) => (
+                    <button
+                      key={s}
+                      type="button"
+                      onClick={() => setLabSize(s)}
+                      className={`flex-1 py-1.5 px-2 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                        labSize === s
+                          ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                          : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                      }`}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
-                <div className="space-y-2.5">
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#9EA2E2]">Oro Solar:</span>
-                    <strong className="text-lg font-extrabold text-[#FBBF24]">
-                      <PrivacySpoiler
-                        maskedWidth="11ch"
-                        particleColor="#FBBF24"
-                        className="px-2 py-0.5 justify-end"
-                      >
-                        $ 14.850.000
-                      </PrivacySpoiler>
-                    </strong>
-                  </div>
-                  <div className="flex items-center justify-between text-sm">
-                    <span className="text-[#9EA2E2]">Esmeralda:</span>
-                    <strong className="text-lg font-extrabold text-emerald-400">
-                      <PrivacySpoiler
-                        maskedWidth="11ch"
-                        particleColor="#34D399"
-                        className="px-2 py-0.5 justify-end"
-                      >
-                        $ 85.000
-                      </PrivacySpoiler>
-                    </strong>
-                  </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#9EA2E2] block">
+                  revealOn
+                </span>
+                <div className="flex gap-1.5">
+                  {(['click', 'hover', 'none'] as const).map((mode) => (
+                    <button
+                      key={mode}
+                      type="button"
+                      onClick={() => setLabRevealOn(mode)}
+                      className={`flex-1 py-1.5 px-2 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                        labRevealOn === mode
+                          ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                          : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                      }`}
+                    >
+                      {mode}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#9EA2E2] block">
+                  particleColor
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {COLOR_PRESETS.map((c) => (
+                    <button
+                      key={c.label}
+                      type="button"
+                      onClick={() => setLabColor(c.value)}
+                      title={c.label}
+                      className={`h-7 px-2 rounded-lg font-mono text-[10px] border flex items-center gap-1 transition-all cursor-pointer ${
+                        labColor === c.value
+                          ? 'border-[#FBBF24] bg-[#FBBF24]/20 text-[#FFF6DF] font-bold'
+                          : 'border-[#9EA2E2]/20 bg-[#1A0B2E] text-[#9EA2E2]'
+                      }`}
+                    >
+                      {c.value && (
+                        <span
+                          className="w-2.5 h-2.5 rounded-full inline-block"
+                          style={{ backgroundColor: c.value }}
+                        />
+                      )}
+                      {!c.value && <span>Auto</span>}
+                    </button>
+                  ))}
                 </div>
               </div>
             </div>
-          </ComponentPlayground>
-        </div>
 
-        {/* Receta D: Modos de Interacción y Laboratorio */}
-        <div className="space-y-4">
-          <div className="space-y-1">
-            <h3 className="text-lg font-bold text-[#FFF6DF]">
-              D. Modos de Interacción &amp; Calibración de Física
-            </h3>
-            <p className="text-xs text-[#FFF6DF]/70">
-              Elegí entre revelar al clic (<code className="text-[#FBBF24]">click</code>), al pasar el cursor (<code className="text-[#FBBF24]">hover</code>) o bloquearlo al control externo (<code className="text-[#FBBF24]">none</code>).
-            </p>
-          </div>
-          <ComponentPlayground
-            code={codigoInteracciones}
-            filename="PrivacyInteractionsDemo.tsx"
-            previewClassName="p-5 sm:p-8 bg-[#0B0217]"
-          >
-            <div className="w-full space-y-6">
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                  <span className="text-[11px] font-mono text-[#FBBF24] flex items-center gap-1.5">
-                    <Eye className="w-3.5 h-3.5" /> revealOn=&quot;click&quot;
-                  </span>
-                  <div className="text-lg font-bold text-[#FFF6DF]">
-                    <PrivacySpoiler
-                      revealOn="click"
-                      density={density}
-                      speed={speed}
-                      fps={fps}
-                      strictMask={strictMask}
-                      className="px-2 py-0.5"
-                    >
-                      $ 420.000
-                    </PrivacySpoiler>
-                  </div>
-                </div>
+            {/* Sliders numéricos de física */}
+            <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+              <label className="space-y-1.5 block">
+                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                  <span>density</span>
+                  <strong className="text-[#FBBF24]">{density.toFixed(2)}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0.3}
+                  max={1.8}
+                  step={0.05}
+                  value={density}
+                  onChange={(e) => setDensity(Number(e.target.value))}
+                  className="w-full accent-[#FBBF24]"
+                />
+              </label>
 
-                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                  <span className="text-[11px] font-mono text-sky-300 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> revealOn=&quot;hover&quot;
-                  </span>
-                  <div className="text-sm font-mono font-bold text-[#FFF6DF]">
-                    <PrivacySpoiler
-                      revealOn="hover"
-                      density={density}
-                      speed={speed}
-                      fps={fps}
-                      strictMask={strictMask}
-                      className="px-2 py-1"
-                    >
-                      VIOLETT.PILATES.MP
-                    </PrivacySpoiler>
-                  </div>
-                </div>
+              <label className="space-y-1.5 block">
+                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                  <span>speed</span>
+                  <strong className="text-[#FBBF24]">{speed.toFixed(2)}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0.1}
+                  max={1.2}
+                  step={0.05}
+                  value={speed}
+                  onChange={(e) => setSpeed(Number(e.target.value))}
+                  className="w-full accent-[#FBBF24]"
+                />
+              </label>
 
-                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                  <span className="text-[11px] font-mono text-rose-300 flex items-center gap-1.5">
-                    <Lock className="w-3.5 h-3.5" /> revealOn=&quot;none&quot;
-                  </span>
-                  <div className="text-sm font-mono font-bold text-[#FFF6DF]">
-                    <PrivacySpoiler
-                      revealOn="none"
-                      revealed={false}
-                      density={density}
-                      speed={speed}
-                      fps={fps}
-                      strictMask={strictMask}
-                      className="px-2 py-1"
-                    >
-                      Solo control externo
-                    </PrivacySpoiler>
-                  </div>
-                </div>
-              </div>
+              <label className="space-y-1.5 block">
+                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                  <span>burstStrength</span>
+                  <strong className="text-[#FBBF24]">{burstStrength.toFixed(1)}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={0}
+                  max={2.2}
+                  step={0.1}
+                  value={burstStrength}
+                  onChange={(e) => setBurstStrength(Number(e.target.value))}
+                  className="w-full accent-[#FBBF24]"
+                />
+              </label>
 
-              <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-                <label className="space-y-1.5 block">
-                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                    <span className="inline-flex items-center gap-1">
-                      <SlidersHorizontal className="w-3 h-3 text-[#FBBF24]" /> density
-                    </span>
-                    <strong className="text-[#FBBF24]">{density.toFixed(2)}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={0.08}
-                    max={0.4}
-                    step={0.02}
-                    value={density}
-                    onChange={(e) => setDensity(Number(e.target.value))}
-                    className="w-full accent-[#FBBF24]"
-                  />
-                </label>
+              <label className="space-y-1.5 block">
+                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                  <span>fps</span>
+                  <strong className="text-[#FBBF24]">{fps}</strong>
+                </span>
+                <input
+                  type="range"
+                  min={15}
+                  max={60}
+                  step={5}
+                  value={fps}
+                  onChange={(e) => setFps(Number(e.target.value))}
+                  className="w-full accent-[#FBBF24]"
+                />
+              </label>
 
-                <label className="space-y-1.5 block">
-                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                    <span>speed</span>
-                    <strong className="text-[#FBBF24]">{speed.toFixed(2)}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={0.1}
-                    max={1.0}
-                    step={0.05}
-                    value={speed}
-                    onChange={(e) => setSpeed(Number(e.target.value))}
-                    className="w-full accent-[#FBBF24]"
-                  />
-                </label>
-
-                <label className="space-y-1.5 block">
-                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                    <span>fps</span>
-                    <strong className="text-[#FBBF24]">{fps}</strong>
-                  </span>
-                  <input
-                    type="range"
-                    min={15}
-                    max={60}
-                    step={5}
-                    value={fps}
-                    onChange={(e) => setFps(Number(e.target.value))}
-                    className="w-full accent-[#FBBF24]"
-                  />
-                </label>
-
-                <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
-                  <input
-                    type="checkbox"
-                    checked={strictMask}
-                    onChange={(e) => setStrictMask(e.target.checked)}
-                    className="h-4 w-4 accent-[#FBBF24] rounded"
-                  />
-                  <span className="font-mono text-[11px] text-[#FFF6DF]">
-                    strictMask ({strictMask ? 'opacity 0' : 'blur suave'})
-                  </span>
-                </label>
-              </div>
+              <label className="flex items-center gap-2 cursor-pointer select-none pt-1">
+                <input
+                  type="checkbox"
+                  checked={strictMask}
+                  onChange={(e) => setStrictMask(e.target.checked)}
+                  className="h-4 w-4 accent-[#FBBF24] rounded"
+                />
+                <span className="font-mono text-[11px] text-[#FFF6DF]">
+                  strictMask
+                </span>
+              </label>
             </div>
-          </ComponentPlayground>
+
+            {/* Código JSX generado dinámicamente en vivo */}
+            <div className="space-y-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-mono text-[#FBBF24] flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5" /> Código listo para copiar (se actualiza en vivo con tus controles)
+                </span>
+              </div>
+              <CodeBlock code={generatedLabCode} language="tsx" filename="MiMontoProtegido.tsx" />
+            </div>
+          </div>
         </div>
       </section>
 
       {/* ==================================================================== */}
-      {/* 6. CUÁNDO USAR Y CUÁNDO NO USAR (DO'S & DON'TS + SEGURIDAD)          */}
+      {/* 7. CUÁNDO USAR Y CUÁNDO NO USAR (DO'S & DON'TS + SEGURIDAD)          */}
       {/* ==================================================================== */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
@@ -775,7 +941,7 @@ export function PrivacySpoilerDocs() {
             <ul className="space-y-2 text-[#FFF6DF]/85 list-disc pl-4">
               <li>Ocultar facturación, ingresos y tickets al grabar videos, demos o sacar capturas de pantalla.</li>
               <li>Evitar miradas indiscretas en mostradores o recepciones donde el monitor es visible para clientes.</li>
-              <li>Proteger teléfonos, CBU o emails en tablas de administración usando <code className="text-emerald-300">maskedWidth</code> uniforme.</li>
+              <li>Proteger teléfonos, CBU o emails en tablas usando <code className="text-emerald-300">maskedWidth</code> uniforme.</li>
             </ul>
           </div>
 
@@ -795,7 +961,7 @@ export function PrivacySpoilerDocs() {
       </section>
 
       {/* ==================================================================== */}
-      {/* 7. ACCESIBILIDAD, TECLADO Y MOVIMIENTO REDUCIDO                      */}
+      {/* 8. ACCESIBILIDAD, TECLADO Y MOVIMIENTO REDUCIDO                      */}
       {/* ==================================================================== */}
       <section className="space-y-4">
         <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
@@ -834,7 +1000,7 @@ export function PrivacySpoilerDocs() {
       </section>
 
       {/* ==================================================================== */}
-      {/* 8. REFERENCIA COMPLETA DE API (PROPS POR COMPONENTE)                 */}
+      {/* 9. REFERENCIA COMPLETA DE API (PROPS POR COMPONENTE)                 */}
       {/* ==================================================================== */}
       <section className="space-y-8">
         <div className="space-y-4">
@@ -859,16 +1025,58 @@ export function PrivacySpoilerDocs() {
                   <td className="p-3">Contenido sensible a proteger (montos, KPIs, teléfonos).</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-mono text-[#FBBF24]">revealed</td>
-                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                  <td className="p-3 font-mono">undefined</td>
-                  <td className="p-3">Modo controlado. Si se omite, lee PrivacyProvider o estado interno.</td>
+                  <td className="p-3 font-mono text-[#FBBF24]">variant</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;subtle&apos; | &apos;gold&apos; | &apos;frost&apos;</td>
+                  <td className="p-3 font-mono">&apos;subtle&apos;</td>
+                  <td className="p-3">Preset visual de cápsula y partículas (adaptativo, Oro FireSeed o cristal esmerilado).</td>
                 </tr>
                 <tr>
-                  <td className="p-3 font-mono text-[#FBBF24]">defaultRevealed</td>
+                  <td className="p-3 font-mono text-[#FBBF24]">particleSize</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;sm&apos; | &apos;md&apos; | &apos;lg&apos; | number</td>
+                  <td className="p-3 font-mono">&apos;md&apos;</td>
+                  <td className="p-3">Tamaño de las partículas o multiplicador numérico (0.4 a 3).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">particleColor</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">Según variante / currentColor</td>
+                  <td className="p-3">Color CSS de las partículas (hex, rgb, oklch o variable CSS).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">backgroundColor</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">Según variante</td>
+                  <td className="p-3">Color de fondo traslúcido personalizado para la cápsula oculta.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">density</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
+                  <td className="p-3 font-mono">0.85</td>
+                  <td className="p-3">Cantidad de partículas por cada 100px² (distribución estratificada uniforme).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">speed</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
+                  <td className="p-3 font-mono">0.35</td>
+                  <td className="p-3">Velocidad base de deriva orgánica en reposo.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">burstStrength</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
+                  <td className="p-3 font-mono">1</td>
+                  <td className="p-3">Fuerza del impulso radial al hacer clic (0 desactiva la dispersión).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">fps</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
+                  <td className="p-3 font-mono">30</td>
+                  <td className="p-3">Tasa de cuadros en reposo (durante la dispersión de 300ms corre a 60fps).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">revealed / defaultRevealed</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                  <td className="p-3 font-mono">false</td>
-                  <td className="p-3">Estado inicial en modo no controlado (oculto por seguridad).</td>
+                  <td className="p-3 font-mono">undefined / false</td>
+                  <td className="p-3">Control externo de visibilidad o estado inicial no controlado.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">onRevealChange</td>
@@ -886,7 +1094,7 @@ export function PrivacySpoilerDocs() {
                   <td className="p-3 font-mono text-[#FBBF24]">allowIndividualToggle</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
                   <td className="p-3 font-mono">true</td>
-                  <td className="p-3">Dentro de PrivacyProvider, permite destapar solo este dato al hacer clic.</td>
+                  <td className="p-3">Dentro de PrivacyProvider, habilita destapar solo este dato al hacer clic.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">strictMask</td>
@@ -899,18 +1107,6 @@ export function PrivacySpoilerDocs() {
                   <td className="p-3 font-mono text-[#9EA2E2]">string</td>
                   <td className="p-3 font-mono">undefined</td>
                   <td className="p-3">Ancho mínimo al estar oculto (ej. &quot;10ch&quot; o &quot;110px&quot;) para no delatar magnitud.</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-[#FBBF24]">particleColor</td>
-                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                  <td className="p-3 font-mono">currentColor</td>
-                  <td className="p-3">Color CSS de las partículas (soporta hex, rgb, oklch y CSS vars).</td>
-                </tr>
-                <tr>
-                  <td className="p-3 font-mono text-[#FBBF24]">density / speed / fps</td>
-                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
-                  <td className="p-3 font-mono">0.18 / 0.35 / 30</td>
-                  <td className="p-3">Densidad por 100px², velocidad de deriva y FPS en reposo.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">borderRadius</td>
