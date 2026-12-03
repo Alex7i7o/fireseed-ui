@@ -1,6 +1,9 @@
 /* Developed by FireSeed - Fueling Innovation */
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 import { useOptionalPrivacyContext } from './PrivacyContext';
@@ -27,6 +30,9 @@ interface Particle {
   /** Velocidad temporal durante la dispersión radial al clic */
   burstVx: number;
   burstVy: number;
+  /** Estado frente a la onda circular expansiva */
+  waveDist: number;
+  waveTriggeredAt: number | null;
   radius: number;
   baseAlpha: number;
   twinklePhase: number;
@@ -37,8 +43,9 @@ type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
 
 const MIN_PARTICLES = 32;
 const MAX_PARTICLES = 340;
-const DISPERSE_DURATION_MS = 300;
-const CONDENSE_DURATION_MS = 220;
+const DISPERSE_DURATION_MS = 460;
+const CONDENSE_DURATION_MS = 340;
+const PARTICLE_BURST_LIFE_MS = 210;
 
 function resolveSizeMultiplier(size: PrivacySpoilerParticleSize): number {
   if (typeof size === 'number' && Number.isFinite(size)) {
@@ -115,6 +122,8 @@ function createParticles(
         orbitPhaseY: Math.random() * Math.PI * 2,
         burstVx: 0,
         burstVy: 0,
+        waveDist: 0,
+        waveTriggeredAt: null,
         radius: baseRadius * sizeMultiplier,
         baseAlpha: isForeground ? 0.65 + Math.random() * 0.3 : 0.35 + Math.random() * 0.24,
         twinklePhase: Math.random() * Math.PI * 2,
@@ -126,8 +135,8 @@ function createParticles(
   return particles;
 }
 
-function easeOutCubic(t: number): number {
-  return 1 - Math.pow(1 - t, 3);
+function easeOutQuart(t: number): number {
+  return 1 - Math.pow(1 - t, 4);
 }
 
 function getVariantBackdropStyle(
@@ -213,6 +222,8 @@ export function PrivacySpoiler({
       : baseRevealed;
 
   const containerRef = useRef<HTMLSpanElement | null>(null);
+  const contentRef = useRef<HTMLSpanElement | null>(null);
+  const backdropRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
   const sizeRef = useRef<{ width: number; height: number; dpr: number }>({
@@ -225,6 +236,15 @@ export function PrivacySpoiler({
   const phaseRef = useRef<CanvasPhase>(isRevealed ? 'revealed' : 'hidden');
   const transitionStartRef = useRef<number>(0);
   const burstOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const activeWaveRef = useRef<{ x: number; y: number; maxRadius: number }>({
+    x: 0,
+    y: 0,
+    maxRadius: 120
+  });
+  const strictMaskRef = useRef<boolean>(strictMask);
+  strictMaskRef.current = strictMask;
+  const burstStrengthRef = useRef<number>(burstStrength);
+  burstStrengthRef.current = burstStrength;
   const prevRevealedRef = useRef<boolean>(isRevealed);
   const [isAnimatingBurst, setIsAnimatingBurst] = useState(false);
 
@@ -241,8 +261,8 @@ export function PrivacySpoiler({
     if (!el) return;
     const rect = el.getBoundingClientRect();
     burstOriginRef.current = {
-      x: clientX - rect.left,
-      y: clientY - rect.top
+      x: Math.max(0, Math.min(rect.width, clientX - rect.left)),
+      y: Math.max(0, Math.min(rect.height, clientY - rect.top))
     };
   };
 
@@ -333,124 +353,249 @@ export function PrivacySpoiler({
     return () => observer.disconnect();
   }, [resolveColor, className]);
 
-  // Disparar física de dispersión o condensación al cambiar isRevealed
-  useEffect(() => {
+  // Sincronizar máscaras circulares (texto + fondo) en el mismo frame del canvas (0 desfase)
+  const applyCircularMasks = useCallback(
+    (waveR: number | null, phase: CanvasPhase) => {
+      const content = contentRef.current;
+      const backdrop = backdropRef.current;
+      const { x: ox, y: oy } = activeWaveRef.current;
+
+      if (phase === 'revealed') {
+        if (content) content.style.clipPath = '';
+        if (backdrop) {
+          backdrop.style.opacity = '0';
+          backdrop.style.maskImage = '';
+          backdrop.style.removeProperty('-webkit-mask-image');
+        }
+        return;
+      }
+
+      if (phase === 'hidden') {
+        if (content) content.style.clipPath = '';
+        if (backdrop) {
+          backdrop.style.opacity = '1';
+          backdrop.style.maskImage = '';
+          backdrop.style.removeProperty('-webkit-mask-image');
+        }
+        return;
+      }
+
+      if (waveR === null) return;
+
+      if (content) {
+        if (strictMaskRef.current) {
+          const cx = ox - content.offsetLeft;
+          const cy = oy - content.offsetTop;
+          content.style.clipPath = `circle(${Math.max(0, waveR).toFixed(1)}px at ${cx.toFixed(1)}px ${cy.toFixed(1)}px)`;
+        } else {
+          content.style.clipPath = '';
+        }
+      }
+
+      if (backdrop) {
+        const inner = Math.max(0, waveR - 14);
+        const outer = waveR + 2;
+        const mask = `radial-gradient(circle at ${ox.toFixed(1)}px ${oy.toFixed(1)}px, transparent ${inner.toFixed(1)}px, black ${outer.toFixed(1)}px)`;
+        backdrop.style.opacity = '1';
+        backdrop.style.maskImage = mask;
+        backdrop.style.setProperty('-webkit-mask-image', mask);
+      }
+    },
+    []
+  );
+
+  // Disparar onda circular expansiva desde el punto tocado (useLayoutEffect evita flash de 1 frame)
+  useIsomorphicLayoutEffect(() => {
     if (prevRevealedRef.current === isRevealed) return;
     prevRevealedRef.current = isRevealed;
 
     if (prefersReducedMotion) {
       phaseRef.current = isRevealed ? 'revealed' : 'hidden';
+      applyCircularMasks(null, phaseRef.current);
       setIsAnimatingBurst(false);
+      burstOriginRef.current = null;
       return;
     }
 
-    const { width, height } = sizeRef.current;
+    const container = containerRef.current;
+    const width =
+      sizeRef.current.width ||
+      (container ? Math.max(1, Math.round(container.offsetWidth || container.getBoundingClientRect().width)) : 120);
+    const height =
+      sizeRef.current.height ||
+      (container ? Math.max(1, Math.round(container.offsetHeight || container.getBoundingClientRect().height)) : 32);
+
     const origin = burstOriginRef.current ?? { x: width / 2, y: height / 2 };
-    const particles = particlesRef.current;
+    const maxRadius =
+      Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 18;
+
+    activeWaveRef.current = { x: origin.x, y: origin.y, maxRadius };
+    const now = typeof performance !== 'undefined' ? performance.now() : 0;
 
     if (isRevealed) {
-      const strength = Math.max(0, burstStrength);
+      const particles = particlesRef.current;
+      const strength = Math.max(0, burstStrengthRef.current);
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
         const dx = p.x - origin.x;
         const dy = p.y - origin.y;
-        const dist = Math.hypot(dx, dy) || 1;
-        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.55;
-        const proximityBoost = Math.max(0.55, 1.45 - dist / Math.max(width, 60));
-        const impulse = (1.5 + Math.random() * 2.2) * proximityBoost * strength;
+        const dist = Math.hypot(dx, dy);
+        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.45;
+        const impulse = (1.6 + Math.random() * 2.1) * strength;
+        p.waveDist = dist;
+        p.waveTriggeredAt = null;
         p.burstVx = Math.cos(angle) * impulse;
         p.burstVy = Math.sin(angle) * impulse;
       }
       phaseRef.current = 'dispersing';
-      transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
+      transitionStartRef.current = now;
+      applyCircularMasks(0, 'dispersing');
       setIsAnimatingBurst(true);
     } else {
       if (width > 0 && height > 0) {
-        particlesRef.current = createParticles(width, height, density, speed, sizeMultiplier);
+        const nextParticles = createParticles(width, height, density, speed, sizeMultiplier);
+        for (let i = 0; i < nextParticles.length; i++) {
+          const p = nextParticles[i];
+          p.waveDist = Math.hypot(p.homeX - origin.x, p.homeY - origin.y);
+          p.waveTriggeredAt = null;
+        }
+        particlesRef.current = nextParticles;
       }
       phaseRef.current = 'condensing';
-      transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
+      transitionStartRef.current = now;
+      applyCircularMasks(maxRadius, 'condensing');
       setIsAnimatingBurst(false);
     }
 
     burstOriginRef.current = null;
-  }, [isRevealed, prefersReducedMotion, density, speed, sizeMultiplier, burstStrength]);
+  }, [isRevealed, prefersReducedMotion, density, speed, sizeMultiplier, applyCircularMasks]);
 
-  // Dibujar un frame en el canvas (órbita anclada uniforme — 0 apilamiento en bordes)
-  const drawFrame = useCallback((now: number, advance: boolean): boolean => {
-    const canvas = canvasRef.current;
-    if (!canvas) return false;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return false;
+  // Dibujar un frame en el canvas (órbita anclada + onda circular expansiva desde el clic)
+  const drawFrame = useCallback(
+    (now: number, advance: boolean): boolean => {
+      const canvas = canvasRef.current;
+      if (!canvas) return false;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return false;
 
-    const { width, height, dpr } = sizeRef.current;
-    if (width <= 0 || height <= 0) return false;
+      const { width, height, dpr } = sizeRef.current;
+      if (width <= 0 || height <= 0) return false;
 
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    const phase = phaseRef.current;
-    ctx.clearRect(0, 0, width, height);
+      const phase = phaseRef.current;
+      ctx.clearRect(0, 0, width, height);
 
-    if (phase === 'revealed') {
-      return false;
-    }
-
-    ctx.fillStyle = colorRef.current;
-    const particles = particlesRef.current;
-
-    let globalFade = 1;
-
-    if (phase === 'dispersing') {
-      const elapsed = Math.max(0, now - transitionStartRef.current);
-      const t = Math.min(1, elapsed / DISPERSE_DURATION_MS);
-      globalFade = 1 - easeOutCubic(t);
-
-      if (t >= 1) {
-        phaseRef.current = 'revealed';
-        ctx.clearRect(0, 0, width, height);
+      if (phase === 'revealed') {
+        applyCircularMasks(null, 'revealed');
         return false;
       }
-    } else if (phase === 'condensing') {
-      const elapsed = Math.max(0, now - transitionStartRef.current);
-      const t = Math.min(1, elapsed / CONDENSE_DURATION_MS);
-      globalFade = easeOutCubic(t);
-      if (t >= 1) {
-        phaseRef.current = 'hidden';
-      }
-    }
 
-    for (let i = 0; i < particles.length; i++) {
-      const p = particles[i];
+      ctx.fillStyle = colorRef.current;
+      const particles = particlesRef.current;
+      const { x: ox, y: oy, maxRadius } = activeWaveRef.current;
 
-      if (advance) {
-        if (phase === 'dispersing') {
-          p.x += p.burstVx;
-          p.y += p.burstVy;
-          p.burstVx *= 0.91;
-          p.burstVy *= 0.91;
+      let waveR: number | null = null;
+      let waveProgress = 0;
+
+      if (phase === 'dispersing') {
+        const elapsed = Math.max(0, now - transitionStartRef.current);
+        waveProgress = Math.min(1, elapsed / DISPERSE_DURATION_MS);
+        waveR = easeOutQuart(waveProgress) * maxRadius;
+        applyCircularMasks(waveR, 'dispersing');
+
+        // Esperar a que termine la expansión circular + la cola corta de las últimas partículas
+        if (elapsed >= DISPERSE_DURATION_MS + PARTICLE_BURST_LIFE_MS * 0.65) {
+          phaseRef.current = 'revealed';
+          applyCircularMasks(null, 'revealed');
+          ctx.clearRect(0, 0, width, height);
+          return false;
+        }
+      } else if (phase === 'condensing') {
+        const elapsed = Math.max(0, now - transitionStartRef.current);
+        waveProgress = Math.min(1, elapsed / CONDENSE_DURATION_MS);
+        waveR = (1 - easeOutQuart(waveProgress)) * maxRadius;
+
+        if (waveProgress >= 1) {
+          phaseRef.current = 'hidden';
+          applyCircularMasks(null, 'hidden');
+          waveR = null;
         } else {
-          // Órbita Lissajous orgánica anclada a su celda: nunca deriva hacia un costado
-          p.x = p.homeX + Math.sin(now * p.orbitFreqX + p.orbitPhaseX) * p.orbitAmpX;
-          p.y = p.homeY + Math.cos(now * p.orbitFreqY + p.orbitPhaseY) * p.orbitAmpY;
+          applyCircularMasks(waveR, 'condensing');
         }
       }
 
-      const shimmer = advance
-        ? 0.45 + 0.55 * Math.sin(now * p.twinkleSpeed + p.twinklePhase)
-        : 0.78;
-      const alpha = Math.max(0, Math.min(0.95, p.baseAlpha * shimmer * globalFade));
-      if (alpha <= 0.015) continue;
+      for (let i = 0; i < particles.length; i++) {
+        const p = particles[i];
+        let localFade = 1;
+        let radiusScale = 1;
 
-      ctx.globalAlpha = alpha;
-      const radius = phase === 'dispersing' ? p.radius * (0.75 + 0.25 * globalFade) : p.radius;
-      ctx.beginPath();
-      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
-      ctx.fill();
-    }
+        if (phase === 'dispersing' && waveR !== null) {
+          if (p.waveTriggeredAt === null && p.waveDist <= waveR) {
+            p.waveTriggeredAt = now;
+          }
 
-    ctx.globalAlpha = 1;
-    return true;
-  }, []);
+          if (p.waveTriggeredAt !== null) {
+            // La onda circular ya alcanzó a esta partícula: sale impulsada hacia afuera y se desvanece
+            const life = Math.min(1, Math.max(0, (now - p.waveTriggeredAt) / PARTICLE_BURST_LIFE_MS));
+            if (life >= 1) continue;
+            if (advance) {
+              p.x += p.burstVx;
+              p.y += p.burstVy;
+              p.burstVx *= 0.9;
+              p.burstVy *= 0.9;
+            }
+            localFade = 1 - life * life;
+            radiusScale = 1.15 - 0.45 * life;
+          } else if (advance) {
+            // Todavía fuera del círculo expansivo: sigue orbitando normalmente
+            p.x = p.homeX + Math.sin(now * p.orbitFreqX + p.orbitPhaseX) * p.orbitAmpX;
+            p.y = p.homeY + Math.cos(now * p.orbitFreqY + p.orbitPhaseY) * p.orbitAmpY;
+          }
+        } else {
+          if (advance) {
+            // Órbita Lissajous orgánica anclada a su celda: nunca deriva hacia un costado
+            p.x = p.homeX + Math.sin(now * p.orbitFreqX + p.orbitPhaseX) * p.orbitAmpX;
+            p.y = p.homeY + Math.cos(now * p.orbitFreqY + p.orbitPhaseY) * p.orbitAmpY;
+          }
+          if (phase === 'condensing' && waveR !== null) {
+            // Al volver a ocultar, aparecen las partículas a medida que el círculo se cierra
+            const edgeDist = p.waveDist - waveR;
+            if (edgeDist < -4) continue;
+            localFade = Math.min(1, Math.max(0, (edgeDist + 4) / 18));
+          }
+        }
+
+        const shimmer = advance
+          ? 0.45 + 0.55 * Math.sin(now * p.twinkleSpeed + p.twinklePhase)
+          : 0.78;
+        const alpha = Math.max(0, Math.min(0.95, p.baseAlpha * shimmer * localFade));
+        if (alpha <= 0.015) continue;
+
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.radius * radiusScale, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Halo circular sutil marcando el frente de onda expansivo
+      if (phase === 'dispersing' && waveR !== null && waveProgress < 0.96) {
+        const ringAlpha = (1 - waveProgress) * 0.28;
+        if (ringAlpha > 0.01) {
+          ctx.strokeStyle = colorRef.current;
+          ctx.lineWidth = 1.5;
+          ctx.globalAlpha = ringAlpha;
+          ctx.beginPath();
+          ctx.arc(ox, oy, waveR, 0, Math.PI * 2);
+          ctx.stroke();
+        }
+      }
+
+      ctx.globalAlpha = 1;
+      return true;
+    },
+    [applyCircularMasks]
+  );
 
   // Dimensionar canvas HiDPI/Retina usando tamaño sin escala transform (offsetWidth/offsetHeight)
   useEffect(() => {
@@ -540,12 +685,16 @@ export function PrivacySpoiler({
   const contentTransition = prefersReducedMotion
     ? { duration: 0.18, ease: 'easeOut' as const }
     : isRevealed
-      ? { type: 'spring' as const, duration: 0.36, bounce: 0.16 }
-      : { type: 'spring' as const, duration: 0.24, bounce: 0.05 };
-
-  const backdropTransition = prefersReducedMotion
-    ? { duration: 0.18, ease: 'easeOut' as const }
-    : { type: 'spring' as const, duration: 0.3, bounce: 0.1 };
+      ? {
+          opacity: { duration: 0.08, ease: 'easeOut' as const },
+          filter: { duration: 0.24, ease: 'easeOut' as const },
+          scale: { type: 'spring' as const, duration: 0.38, bounce: 0.14 }
+        }
+      : {
+          opacity: { delay: 0.22, duration: 0.12, ease: 'easeOut' as const },
+          filter: { duration: 0.22, ease: 'easeOut' as const },
+          scale: { type: 'spring' as const, duration: 0.28, bounce: 0.05 }
+        };
 
   const resolvedBackdropStyle: React.CSSProperties | null = variantBackdropStyle
     ? {
@@ -553,6 +702,23 @@ export function PrivacySpoiler({
         ...variantBackdropStyle
       }
     : null;
+
+  const hasBackdrop = resolvedBackdropStyle !== null;
+
+  // Asegurar visibilidad inicial del backdrop al montar o al cambiar de variante (ej. ghost -> solid)
+  useIsomorphicLayoutEffect(() => {
+    const backdrop = backdropRef.current;
+    if (!backdrop) return;
+    if (phaseRef.current === 'revealed') {
+      backdrop.style.opacity = '0';
+      backdrop.style.maskImage = '';
+      backdrop.style.removeProperty('-webkit-mask-image');
+    } else if (phaseRef.current === 'hidden') {
+      backdrop.style.opacity = '1';
+      backdrop.style.maskImage = '';
+      backdrop.style.removeProperty('-webkit-mask-image');
+    }
+  }, [hasBackdrop]);
 
   return (
     <motion.span
@@ -576,7 +742,8 @@ export function PrivacySpoiler({
       }
       onMouseLeave={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
-          ? () => {
+          ? (e) => {
+              captureOriginFromPointer(e.clientX, e.clientY);
               setIsHovered(false);
               onRevealChange?.(false);
             }
@@ -584,12 +751,18 @@ export function PrivacySpoiler({
       }
       onFocus={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
-          ? () => setIsHovered(true)
+          ? () => {
+              burstOriginRef.current = null;
+              setIsHovered(true);
+            }
           : undefined
       }
       onBlur={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
-          ? () => setIsHovered(false)
+          ? () => {
+              burstOriginRef.current = null;
+              setIsHovered(false);
+            }
           : undefined
       }
       style={{
@@ -606,8 +779,9 @@ export function PrivacySpoiler({
         className
       )}
     >
-      {/* Contenido real con resorte elástico interrumpible (protegido contra capturas al ocultarse) */}
+      {/* Contenido real con revelado circular desde el punto tocado + resorte sutil */}
       <motion.span
+        ref={contentRef}
         aria-hidden={!isRevealed}
         initial={false}
         animate={
@@ -616,8 +790,8 @@ export function PrivacySpoiler({
             : strictMask
               ? {
                   opacity: 0,
-                  scale: prefersReducedMotion ? 1 : 0.94,
-                  filter: prefersReducedMotion ? 'blur(0px)' : 'blur(6px)'
+                  scale: prefersReducedMotion ? 1 : 0.96,
+                  filter: prefersReducedMotion ? 'blur(0px)' : 'blur(3px)'
                 }
               : {
                   opacity: 0.2,
@@ -635,22 +809,20 @@ export function PrivacySpoiler({
         {children}
       </motion.span>
 
-      {/* Cápsula de fondo (hereda border-radius de Tailwind con rounded-[inherit]) */}
+      {/* Cápsula de fondo recortada dinámicamente por la onda circular desde el punto tocado */}
       {resolvedBackdropStyle && (
-        <motion.span
+        <span
+          ref={backdropRef}
           aria-hidden="true"
-          initial={false}
-          animate={{
-            opacity: isRevealed ? 0 : 1,
-            scale: isRevealed && !prefersReducedMotion ? 1.04 : 1
-          }}
-          transition={backdropTransition}
           style={resolvedBackdropStyle}
-          className="pointer-events-none absolute inset-0 rounded-[inherit]"
+          className={cn(
+            'pointer-events-none absolute inset-0 rounded-[inherit]',
+            prefersReducedMotion && 'transition-opacity duration-200'
+          )}
         />
       )}
 
-      {/* Capa de nube de partículas (permanece activa 300ms durante la dispersión radial física) */}
+      {/* Capa de nube de partículas con frente de onda circular sincronizado */}
       <span
         aria-hidden="true"
         style={borderRadius ? { borderRadius } : undefined}
