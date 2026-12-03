@@ -6,58 +6,147 @@ import {
   PrivacyToggle,
   usePrivacyMode
 } from '../components/PrivacySpoiler';
-import { Callout } from '../components/Callout';
+import { CodeBlock } from '../components/CodeBlock/CodeBlock';
 import { Badge } from '../components/Badge';
 import { ComponentPlayground } from './ComponentPlayground';
 import {
+  CheckCircle2,
+  XCircle,
   Eye,
+  Keyboard,
+  Layers,
   Lock,
-  ShieldCheck,
-  Sparkles,
-  Sun,
   Moon,
-  SlidersHorizontal
+  Rocket,
+  ShieldAlert,
+  SlidersHorizontal,
+  Sparkles,
+  Sun
 } from 'lucide-react';
+
+// ==============================================================================
+// SNIPPETS COPIABLES DE INTEGRACIÓN (100% COMPATIBLES CON fireseed-ui)
+// ==============================================================================
+
+const codigoInstalacion = `npm install fireseed-ui`;
+
+const codigoQuickStart = `// 1. En el punto de entrada de tu app (main.tsx / App.tsx), importá los estilos una sola vez:
+import 'fireseed-ui/style.css';
+
+// 2. En cualquier componente de tu proyecto, envolvé el dato sensible:
+import { PrivacySpoiler } from 'fireseed-ui';
+
+export function TarjetaFacturacion() {
+  return (
+    <div className="p-4 rounded-xl bg-[#1A0B2E] text-[#FBBF24]">
+      <span className="text-xs text-[#9EA2E2] block">Facturación del Mes</span>
+      <strong className="text-2xl font-extrabold">
+        {/* Por defecto nace oculto; el usuario hace clic para revelar/ocultar */}
+        <PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+      </strong>
+    </div>
+  );
+}`;
+
+const codigoAnatomia = `import {
+  PrivacyProvider, // (Opcional) Sincroniza todos los spoilers + persiste en localStorage
+  PrivacyToggle,   // (Opcional) Botón "ojito" listo para tu cabecera o toolbar
+  PrivacySpoiler,  // Envoltorio con partículas Canvas 2D + física Framer Motion
+  usePrivacyMode   // (Opcional) Hook para leer/controlar el estado desde tu propia lógica
+} from 'fireseed-ui';
+
+<PrivacyProvider storageKey="mi-app:privacy" defaultRevealed={false}>
+  <Header>
+    <PrivacyToggle variant="pill" />
+  </Header>
+
+  <Main>
+    <PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+    <PrivacySpoiler maskedWidth="8ch">$ 55.000</PrivacySpoiler>
+  </Main>
+</PrivacyProvider>`;
+
+const codigoControlado = `import { useState } from 'react';
+import { PrivacySpoiler } from 'fireseed-ui';
+
+export function SaldoControlado() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="flex items-center gap-4">
+      <PrivacySpoiler
+        revealed={visible}
+        onRevealChange={setVisible}
+        maskedWidth="9ch"
+      >
+        $ 945.200
+      </PrivacySpoiler>
+
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        className="px-3 py-1.5 rounded-lg border text-xs"
+      >
+        {visible ? 'Ocultar saldo' : 'Ver saldo'}
+      </button>
+    </div>
+  );
+}`;
+
+const codigoHookCustom = `import { usePrivacyMode } from 'fireseed-ui';
+
+export function BannerModoCaptura() {
+  const { isRevealed, setRevealed, toggle } = usePrivacyMode();
+
+  return (
+    <div className="flex items-center gap-3">
+      <span>{isRevealed ? 'Montos visibles' : 'Modo captura activo'}</span>
+      <button onClick={toggle}>Alternar</button>
+      <button onClick={() => setRevealed(false)}>Ocultar todo ahora</button>
+    </div>
+  );
+}`;
 
 const codigoDashboard = `import {
   PrivacyProvider,
   PrivacyToggle,
-  PrivacySpoiler
+  PrivacySpoiler,
+  usePrivacyMode
 } from 'fireseed-ui';
+
+function EstadoBadge() {
+  const { isRevealed } = usePrivacyMode();
+  return <span>{isRevealed ? 'Cifras visibles' : 'Modo captura seguro'}</span>;
+}
 
 export function EstadisticasDashboard() {
   return (
-    <PrivacyProvider storageKey="fireseed:stats-privacy" defaultRevealed={false}>
-      <div className="flex items-center justify-between mb-6">
-        <h2 className="text-xl font-bold">Estadísticas del Mes</h2>
+    <PrivacyProvider storageKey="violett:stats-privacy" defaultRevealed={false}>
+      <header className="flex items-center justify-between mb-6">
+        <div>
+          <h2>Panel Financiero</h2>
+          <EstadoBadge />
+        </div>
         <PrivacyToggle
           variant="pill"
           labelHidden="Mostrar montos"
           labelVisible="Ocultar montos"
         />
-      </div>
+      </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="p-4 rounded-2xl bg-[#1A0B2E] border border-[#9EA2E2]/20">
-          <span className="text-xs text-[#9EA2E2]">Facturación del Mes</span>
-          <div className="text-2xl font-extrabold text-[#FBBF24] mt-1">
-            <PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#1A0B2E] border border-[#9EA2E2]/20">
-          <span className="text-xs text-[#9EA2E2]">Ticket Promedio</span>
-          <div className="text-2xl font-extrabold text-[#FFF6DF] mt-1">
-            <PrivacySpoiler maskedWidth="8ch">$ 55.000</PrivacySpoiler>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-[#1A0B2E] border border-[#9EA2E2]/20">
-          <span className="text-xs text-[#9EA2E2]">Margen Neto</span>
-          <div className="text-2xl font-extrabold text-emerald-400 mt-1">
-            <PrivacySpoiler maskedWidth="8ch">68,4 %</PrivacySpoiler>
-          </div>
-        </div>
+        <KpiCard
+          title="Facturación del Mes"
+          value={<PrivacySpoiler maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
+        />
+        <KpiCard
+          title="Ticket Promedio"
+          value={<PrivacySpoiler maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
+        />
+        <KpiCard
+          title="Margen Neto"
+          value={<PrivacySpoiler maskedWidth="7ch">68,4 %</PrivacySpoiler>}
+        />
       </div>
     </PrivacyProvider>
   );
@@ -65,28 +154,29 @@ export function EstadisticasDashboard() {
 
 const codigoTemas = `import { PrivacySpoiler } from 'fireseed-ui';
 
-// Se adapta automáticamente a modo claro, modo oscuro o colores personalizados
+{/* Modo claro: sin particleColor hereda automáticamente el color del texto */}
 <div className="bg-white text-slate-900 p-4 rounded-xl">
-  <PrivacySpoiler maskedWidth="10ch">$ 14.850.000</PrivacySpoiler>
+  <PrivacySpoiler maskedWidth="11ch">$ 14.850.000</PrivacySpoiler>
 </div>
 
+{/* Modo oscuro con color de partículas personalizado */}
 <div className="bg-[#120524] text-[#FBBF24] p-4 rounded-xl">
-  <PrivacySpoiler maskedWidth="10ch" particleColor="#FBBF24">
+  <PrivacySpoiler maskedWidth="11ch" particleColor="#FBBF24">
     $ 85.000
   </PrivacySpoiler>
 </div>`;
 
 const codigoInteracciones = `import { PrivacySpoiler } from 'fireseed-ui';
 
-{/* Clic individual (default) */}
+{/* 1. Clic individual con dispersión radial desde el cursor (default) */}
 <PrivacySpoiler revealOn="click">$ 420.000</PrivacySpoiler>
 
-{/* Revelar al pasar el mouse o enfocar */}
-<PrivacySpoiler revealOn="hover">CBU 000000310004829104</PrivacySpoiler>
+{/* 2. Revelar al pasar el mouse o enfocar con teclado */}
+<PrivacySpoiler revealOn="hover">VIOLETT.PILATES.MP</PrivacySpoiler>
 
-{/* Solo lectura/control externo (sin clic individual) */}
+{/* 3. Bloqueado al clic individual (solo control externo o PrivacyProvider) */}
 <PrivacySpoiler revealOn="none" revealed={false}>
-  Secreto corporativo
+  Solo control externo
 </PrivacySpoiler>`;
 
 const SAMPLE_TRANSACTIONS = [
@@ -116,17 +206,16 @@ function DashboardLiveDemo() {
   return (
     <PrivacyProvider defaultRevealed={false}>
       <div className="w-full space-y-5 text-left">
-        {/* Header del Dashboard con las 3 variantes de PrivacyToggle */}
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#9EA2E2]/15">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base sm:text-lg font-bold text-[#FFF6DF]">
                 Panel Financiero — Violett Pilates
               </h3>
               <DashboardStatusPill />
             </div>
             <p className="text-xs text-[#9EA2E2]/80">
-              Tocá el botón global para sincronizar todo o hacé clic sobre cualquier monto individual para espiar solo ese dato.
+              Tocá el botón global para sincronizar todo o hacé clic en un monto individual para espiar solo ese dato.
             </p>
           </div>
 
@@ -142,7 +231,7 @@ function DashboardLiveDemo() {
           </div>
         </div>
 
-        {/* 4 KPI Cards (4 spoilers) */}
+        {/* 4 KPI Cards */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
           <div className="p-4 rounded-2xl bg-[#1A0B2E] border border-[#FBBF24]/25 space-y-1">
             <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/75">
@@ -189,7 +278,7 @@ function DashboardLiveDemo() {
           </div>
         </div>
 
-        {/* Tabla con 12 spoilers adicionales (16 en pantalla simultáneos para validar FPS) */}
+        {/* Tabla con 12 spoilers adicionales (16 simultáneos) */}
         <div className="overflow-x-auto rounded-2xl border border-[#9EA2E2]/15 bg-[#120524]/80">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#241142]/70 text-[#9EA2E2] font-mono text-[10px] uppercase tracking-wider">
@@ -228,6 +317,38 @@ function DashboardLiveDemo() {
   );
 }
 
+function ControlledDemo() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <div className="flex flex-wrap items-center justify-center gap-4">
+      <div className="px-4 py-3 rounded-xl bg-[#1A0B2E] border border-[#FBBF24]/25">
+        <span className="text-[10px] font-mono uppercase text-[#9EA2E2]/70 block mb-1">
+          Saldo en cuenta
+        </span>
+        <strong className="text-xl font-extrabold text-[#FBBF24]">
+          <PrivacySpoiler
+            revealed={visible}
+            onRevealChange={setVisible}
+            maskedWidth="10ch"
+            className="px-1.5 py-0.5"
+          >
+            $ 945.200
+          </PrivacySpoiler>
+        </strong>
+      </div>
+
+      <button
+        type="button"
+        onClick={() => setVisible((prev) => !prev)}
+        className="px-4 py-2.5 rounded-xl border border-[#FBBF24]/40 bg-[#FBBF24]/15 text-[#FBBF24] hover:bg-[#FBBF24]/25 text-xs font-mono font-bold transition-colors cursor-pointer"
+      >
+        {visible ? 'Ocultar desde mi estado' : 'Revelar desde mi estado'}
+      </button>
+    </div>
+  );
+}
+
 export function PrivacySpoilerDocs() {
   const [density, setDensity] = useState(0.18);
   const [speed, setSpeed] = useState(0.35);
@@ -235,411 +356,669 @@ export function PrivacySpoilerDocs() {
   const [strictMask, setStrictMask] = useState(true);
 
   return (
-    <div className="max-w-4xl space-y-12 pb-20 text-[#FFF6DF]">
-      {/* Encabezado */}
+    <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
+      {/* ==================================================================== */}
+      {/* 1. ENCABEZADO DE IDENTIDAD                                           */}
+      {/* ==================================================================== */}
       <div className="space-y-3">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBBF24]/10 border border-[#FBBF24]/30 text-xs font-mono font-medium text-[#FBBF24]">
-          <Lock className="w-3.5 h-3.5" />
-          MOLÉCULA • PRIVACIDAD ANTI-CAPTURA (CANVAS 2D)
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBBF24]/10 border border-[#FBBF24]/30 text-xs font-mono font-medium text-[#FBBF24]">
+            <Lock className="w-3.5 h-3.5" />
+            MOLÉCULA • PRIVACIDAD ANTI-CAPTURA
+          </div>
+          <Badge variant="success" size="sm" className="font-mono text-[10px]">
+            v0.2.0 · ESTABLE
+          </Badge>
         </div>
+
         <h1 className="text-4xl md:text-5xl font-extrabold tracking-tight text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
           PrivacySpoiler
         </h1>
         <p className="text-lg text-[#FFF6DF]/75 leading-relaxed font-sans">
-          Sistema completo de ocultamiento de datos sensibles (facturación, ingresos, KPIs, teléfonos) inspirado en el efecto <em>Spoiler</em> de Telegram e <em>Invisible Ink</em> de Apple. Construido con <strong>HTML5 Canvas 2D</strong> y cero dependencias externas: nítido en Retina/HiDPI, 100% compatible con Safari/Firefox/Chrome y con <strong>0% de consumo de CPU ocioso</strong>.
+          Envoltorio de privacidad estilo <em>Telegram Spoiler</em> / <em>Apple Invisible Ink</em> para ocultar montos, KPIs y datos sensibles durante demos o capturas de pantalla. Combina <strong>HTML5 Canvas 2D</strong> (dispersión radial física desde el clic, HiDPI Retina y 0% CPU ocioso) con <strong>Framer Motion springs</strong>.
         </p>
       </div>
 
       <hr className="border-[#9EA2E2]/15" />
 
-      <Callout variant="glow">
-        <div className="space-y-2 text-xs leading-relaxed text-[#FFF6DF]/85">
-          <p className="font-semibold text-sm text-[#FBBF24] flex items-center gap-1.5">
-            <ShieldCheck className="w-4 h-4" /> Pensado para Demos, Capturas y Multi-Tenant
-          </p>
-          <p>
-            Incluye <strong>3 piezas complementarias</strong>: <code className="text-[#FBBF24]">PrivacySpoiler</code> (nube de partículas), <code className="text-[#FBBF24]">PrivacyProvider</code> + <code className="text-[#FBBF24]">usePrivacyMode</code> (control global con persistencia opcional en <code className="text-[#9EA2E2]">localStorage</code> y reseteo de overrides) y <code className="text-[#FBBF24]">PrivacyToggle</code> (botón ojito listo para cabeceras). Respeta <code className="text-[#9EA2E2]">prefers-reduced-motion</code> y pausa el canvas fuera del viewport o en pestañas inactivas.
-          </p>
-        </div>
-      </Callout>
-
-      {/* Demo 1: Dashboard Real */}
+      {/* ==================================================================== */}
+      {/* 2. VISTA PREVIA PRINCIPAL (HERO PLAYGROUND)                          */}
+      {/* ==================================================================== */}
       <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-          1. Modo Privacidad Global + Override Individual
-        </h2>
         <ComponentPlayground
-          title="Dashboard con 16 Spoilers Simultáneos"
-          description="Probá el botón global (pill, icon o ghost) o hacé clic en un KPI individual para destaparlo sin exponer el resto. Al tocar el botón global, todos vuelven a sincronizarse."
-          code={codigoDashboard}
-          filename="EstadisticasDashboard.tsx"
-          previewClassName="p-4 sm:p-6 bg-[#0B0217]"
+          title="Probalo ahora — Hacé clic sobre el monto"
+          description="Observá cómo las partículas se dispersan físicamente desde el punto exacto donde hacés clic y el número entra con física de resorte."
+          code={codigoQuickStart}
+          filename="TarjetaFacturacion.tsx"
+          previewClassName="p-8 sm:p-12 flex flex-col items-center justify-center gap-3 bg-[#0B0217]"
         >
-          <DashboardLiveDemo />
-        </ComponentPlayground>
-      </div>
-
-      {/* Demo 2: Modo Claro, Modo Oscuro & maskedWidth */}
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-          2. Adaptación Automática de Tema &amp; <code className="text-[#FBBF24] text-xl">maskedWidth</code>
-        </h2>
-        <ComponentPlayground
-          title="Modo Claro, Modo Oscuro y Ancho Uniforme Anti-Filtración"
-          description="Sin pasar particleColor, las partículas heredan automáticamente currentColor. Con maskedWidth='11ch', una cifra chica ($ 85.000) y una grande ($ 14.850.000) ocupan el mismo bloque al estar ocultas."
-          code={codigoTemas}
-          filename="PrivacyThemesDemo.tsx"
-          previewClassName="p-5 sm:p-8 bg-[#0B0217]"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
-            {/* Superficie Modo Claro */}
-            <div className="rounded-2xl bg-[#FAF8F5] text-[#1E1033] p-5 border border-black/10 space-y-4 shadow-lg">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#5B21B6]">
-                  <Sun className="w-3.5 h-3.5" /> Modo Claro
-                </span>
-                <span className="text-[10px] font-mono text-slate-500">hereda currentColor</span>
-              </div>
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">Ingreso mensual:</span>
-                  <strong className="text-lg font-extrabold text-[#1E1033]">
-                    <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
-                      $ 14.850.000
-                    </PrivacySpoiler>
-                  </strong>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600">Caja chica:</span>
-                  <strong className="text-lg font-extrabold text-[#5B21B6]">
-                    <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
-                      $ 85.000
-                    </PrivacySpoiler>
-                  </strong>
-                </div>
-              </div>
+          <div className="p-5 rounded-2xl bg-[#1A0B2E] border border-[#FBBF24]/30 text-center space-y-1.5 min-w-[230px] shadow-xl">
+            <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/80 block">
+              Facturación del Mes
+            </span>
+            <div className="text-3xl font-extrabold text-[#FBBF24]">
+              <PrivacySpoiler maskedWidth="10ch" className="px-2 py-0.5 justify-center">
+                $ 1.840.000
+              </PrivacySpoiler>
             </div>
-
-            {/* Superficie Modo Oscuro */}
-            <div className="rounded-2xl bg-[#120524] text-[#FFF6DF] p-5 border border-[#FBBF24]/25 space-y-4 shadow-lg">
-              <div className="flex items-center justify-between">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
-                  <Moon className="w-3.5 h-3.5" /> Modo Oscuro &amp; Tokens
-                </span>
-                <span className="text-[10px] font-mono text-[#9EA2E2]/70">particleColor custom</span>
-              </div>
-              <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#9EA2E2]">Oro Solar:</span>
-                  <strong className="text-lg font-extrabold text-[#FBBF24]">
-                    <PrivacySpoiler
-                      maskedWidth="11ch"
-                      particleColor="#FBBF24"
-                      className="px-2 py-0.5 justify-end"
-                    >
-                      $ 14.850.000
-                    </PrivacySpoiler>
-                  </strong>
-                </div>
-                <div className="flex items-center justify-between text-sm">
-                  <span className="text-[#9EA2E2]">Esmeralda:</span>
-                  <strong className="text-lg font-extrabold text-emerald-400">
-                    <PrivacySpoiler
-                      maskedWidth="11ch"
-                      particleColor="#34D399"
-                      className="px-2 py-0.5 justify-end"
-                    >
-                      $ 85.000
-                    </PrivacySpoiler>
-                  </strong>
-                </div>
-              </div>
-            </div>
+            <span className="text-[11px] text-[#9EA2E2]/60 block pt-1">
+              Tocá la cifra para revelar / ocultar
+            </span>
           </div>
         </ComponentPlayground>
       </div>
 
-      {/* Demo 3: Modos de Interacción y Laboratorio */}
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-          3. Modos de Interacción &amp; Laboratorio de Física
-        </h2>
-        <ComponentPlayground
-          title="Click, Hover, Bloqueado y Calibración de Partículas"
-          description="Ajustá densidad, velocidad orgánica y FPS en vivo para adaptar la textura visual a tu marca."
-          code={codigoInteracciones}
-          filename="PrivacyInteractionsDemo.tsx"
-          previewClassName="p-5 sm:p-8 bg-[#0B0217]"
-        >
-          <div className="w-full space-y-6">
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                <span className="text-[11px] font-mono text-[#FBBF24] flex items-center gap-1.5">
-                  <Eye className="w-3.5 h-3.5" /> revealOn="click"
-                </span>
-                <div className="text-lg font-bold text-[#FFF6DF]">
-                  <PrivacySpoiler
-                    revealOn="click"
-                    density={density}
-                    speed={speed}
-                    fps={fps}
-                    strictMask={strictMask}
-                    className="px-2 py-0.5"
-                  >
-                    $ 420.000
-                  </PrivacySpoiler>
-                </div>
-              </div>
+      {/* ==================================================================== */}
+      {/* 3. INSTALACIÓN Y QUICK START (CÓDIGO VISIBLE DIRECTO)                */}
+      {/* ==================================================================== */}
+      <section className="space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+            <Rocket className="w-5 h-5 text-[#FBBF24]" />
+            Instalación y Uso en 10 Segundos
+          </h2>
+          <p className="text-sm text-[#FFF6DF]/75">
+            Si recién descargaste <code className="text-[#FBBF24]">fireseed-ui</code> en tu proyecto React, solo necesitás estos dos pasos para empezar a proteger datos:
+          </p>
+        </div>
 
-              <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                <span className="text-[11px] font-mono text-sky-300 flex items-center gap-1.5">
-                  <Sparkles className="w-3.5 h-3.5" /> revealOn="hover"
-                </span>
-                <div className="text-sm font-mono font-bold text-[#FFF6DF]">
-                  <PrivacySpoiler
-                    revealOn="hover"
-                    density={density}
-                    speed={speed}
-                    fps={fps}
-                    strictMask={strictMask}
-                    className="px-2 py-1"
-                  >
-                    VIOLETT.PILATES.MP
-                  </PrivacySpoiler>
-                </div>
-              </div>
+        <div className="space-y-3">
+          <p className="text-xs font-mono uppercase tracking-wider text-[#9EA2E2]">
+            Paso 1 — Instalá la librería (si todavía no la tenés)
+          </p>
+          <CodeBlock code={codigoInstalacion} language="bash" filename="Terminal" />
+        </div>
 
-              <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
-                <span className="text-[11px] font-mono text-rose-300 flex items-center gap-1.5">
-                  <Lock className="w-3.5 h-3.5" /> revealOn="none"
-                </span>
-                <div className="text-sm font-mono font-bold text-[#FFF6DF]">
-                  <PrivacySpoiler
-                    revealOn="none"
-                    revealed={false}
-                    density={density}
-                    speed={speed}
-                    fps={fps}
-                    strictMask={strictMask}
-                    className="px-2 py-1"
-                  >
-                    Solo control externo
-                  </PrivacySpoiler>
-                </div>
-              </div>
-            </div>
+        <div className="space-y-3">
+          <p className="text-xs font-mono uppercase tracking-wider text-[#9EA2E2]">
+            Paso 2 — Importá los estilos y envolvé cualquier dato con PrivacySpoiler
+          </p>
+          <CodeBlock code={codigoQuickStart} language="tsx" filename="TarjetaFacturacion.tsx" />
+        </div>
+      </section>
 
-            {/* Controles en vivo */}
-            <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
-              <label className="space-y-1.5 block">
-                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                  <span className="inline-flex items-center gap-1">
-                    <SlidersHorizontal className="w-3 h-3 text-[#FBBF24]" /> density
+      {/* ==================================================================== */}
+      {/* 4. ANATOMÍA DEL SISTEMA (CÓMO ENCAJAN LAS 4 PIEZAS)                  */}
+      {/* ==================================================================== */}
+      <section className="space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+            <Layers className="w-5 h-5 text-[#FBBF24]" />
+            Anatomía: Cómo Encajan las 4 Piezas
+          </h2>
+          <p className="text-sm text-[#FFF6DF]/75">
+            Podés usar <code className="text-[#FBBF24]">PrivacySpoiler</code> solo (sin Provider) para un dato aislado, o combinar las 4 exportaciones para sincronizar un dashboard entero con un solo botón:
+          </p>
+        </div>
+
+        <CodeBlock code={codigoAnatomia} language="tsx" filename="AnatomiaPrivacy.tsx" />
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+          <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">&lt;PrivacySpoiler /&gt;</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Envuelve cada número, monto o dato sensible. Funciona solo o conectado al Provider permitiendo override individual por clic.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">&lt;PrivacyProvider /&gt;</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Contexto global opcional con persistencia en <code className="text-[#9EA2E2]">localStorage</code> (<code className="text-[#9EA2E2]">storageKey</code>). Al alternar globalmente, resetea cualquier spoiler que hayas destapado individualmente.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">&lt;PrivacyToggle /&gt;</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Botón ojito (<code className="text-[#9EA2E2]">Eye / EyeOff</code>) con variantes <code className="text-[#9EA2E2]">pill</code>, <code className="text-[#9EA2E2]">icon</code> y <code className="text-[#9EA2E2]">ghost</code>. Se engancha solo al Provider o acepta props manuales.
+            </p>
+          </div>
+          <div className="p-4 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">usePrivacyMode()</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Hook público que expone <code className="text-[#9EA2E2]">{'{ isRevealed, setRevealed, toggle }'}</code> para leer el estado o disparar el modo captura desde tu propia barra o atajo de teclado.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 5. GUÍA DE INTEGRACIÓN & RECETAS DEL MUNDO REAL                      */}
+      {/* ==================================================================== */}
+      <section className="space-y-10">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
+            Guía de Integración &amp; Recetas Reales
+          </h2>
+          <p className="text-sm text-[#FFF6DF]/75">
+            Patrones listos para copiar según cómo manejes el estado en tu aplicación.
+          </p>
+        </div>
+
+        {/* Receta A: Estado Controlado */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold text-[#FFF6DF]">
+              A. Modo Controlado (conectado a tu propio <code className="text-[#FBBF24]">useState</code>)
+            </h3>
+            <p className="text-xs text-[#FFF6DF]/70">
+              Pasá <code className="text-[#FBBF24]">revealed</code> y <code className="text-[#FBBF24]">onRevealChange</code> cuando querés que otro botón, un permiso o el estado de tu componente controle la visibilidad.
+            </p>
+          </div>
+          <ComponentPlayground
+            code={codigoControlado}
+            filename="SaldoControlado.tsx"
+            previewClassName="p-6 sm:p-8 bg-[#0B0217]"
+          >
+            <ControlledDemo />
+          </ComponentPlayground>
+          <CodeBlock code={codigoControlado} language="tsx" filename="SaldoControlado.tsx" />
+        </div>
+
+        {/* Receta B: Dashboard Global + Hook */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold text-[#FFF6DF]">
+              B. Dashboard Completo con Modo Privacidad Global + Persistencia
+            </h3>
+            <p className="text-xs text-[#FFF6DF]/70">
+              Envolvé la vista con <code className="text-[#FBBF24]">&lt;PrivacyProvider storageKey=&quot;...&quot;&gt;</code>. Todos los KPIs y celdas de tabla se sincronizan con <code className="text-[#FBBF24]">&lt;PrivacyToggle /&gt;</code> y recuerdan la preferencia al recargar.
+            </p>
+          </div>
+          <ComponentPlayground
+            title="Demo en Vivo — 16 Spoilers Simultáneos"
+            description="Probá destapar un solo monto con clic y luego tocar el botón global: todos vuelven a sincronizarse."
+            code={codigoDashboard}
+            filename="EstadisticasDashboard.tsx"
+            previewClassName="p-4 sm:p-6 bg-[#0B0217]"
+          >
+            <DashboardLiveDemo />
+          </ComponentPlayground>
+          <CodeBlock code={codigoHookCustom} language="tsx" filename="UsoDeUsePrivacyMode.tsx" />
+        </div>
+
+        {/* Receta C: Temas + maskedWidth */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold text-[#FFF6DF]">
+              C. Modo Claro, Modo Oscuro y <code className="text-[#FBBF24]">maskedWidth</code> Anti-Filtración
+            </h3>
+            <p className="text-xs text-[#FFF6DF]/70">
+              Sin <code className="text-[#FBBF24]">particleColor</code>, las partículas heredan automáticamente <code className="text-[#9EA2E2]">currentColor</code>. Con <code className="text-[#FBBF24]">maskedWidth=&quot;11ch&quot;</code>, <code className="text-[#9EA2E2]">$ 85.000</code> y <code className="text-[#9EA2E2]">$ 14.850.000</code> miden exactamente lo mismo al estar ocultos.
+            </p>
+          </div>
+          <ComponentPlayground
+            code={codigoTemas}
+            filename="PrivacyThemesDemo.tsx"
+            previewClassName="p-5 sm:p-8 bg-[#0B0217]"
+          >
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
+              <div className="rounded-2xl bg-[#FAF8F5] text-[#1E1033] p-5 border border-black/10 space-y-4 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#5B21B6]">
+                    <Sun className="w-3.5 h-3.5" /> Modo Claro
                   </span>
-                  <strong className="text-[#FBBF24]">{density.toFixed(2)}</strong>
-                </span>
-                <input
-                  type="range"
-                  min={0.08}
-                  max={0.4}
-                  step={0.02}
-                  value={density}
-                  onChange={(e) => setDensity(Number(e.target.value))}
-                  className="w-full accent-[#FBBF24]"
-                />
-              </label>
+                  <span className="text-[10px] font-mono text-slate-500">hereda currentColor</span>
+                </div>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-600">Ingreso mensual:</span>
+                    <strong className="text-lg font-extrabold text-[#1E1033]">
+                      <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
+                        $ 14.850.000
+                      </PrivacySpoiler>
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-slate-600">Caja chica:</span>
+                    <strong className="text-lg font-extrabold text-[#5B21B6]">
+                      <PrivacySpoiler maskedWidth="11ch" className="px-2 py-0.5 justify-end">
+                        $ 85.000
+                      </PrivacySpoiler>
+                    </strong>
+                  </div>
+                </div>
+              </div>
 
-              <label className="space-y-1.5 block">
-                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                  <span>speed</span>
-                  <strong className="text-[#FBBF24]">{speed.toFixed(2)}</strong>
-                </span>
-                <input
-                  type="range"
-                  min={0.1}
-                  max={1.0}
-                  step={0.05}
-                  value={speed}
-                  onChange={(e) => setSpeed(Number(e.target.value))}
-                  className="w-full accent-[#FBBF24]"
-                />
-              </label>
-
-              <label className="space-y-1.5 block">
-                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                  <span>fps</span>
-                  <strong className="text-[#FBBF24]">{fps}</strong>
-                </span>
-                <input
-                  type="range"
-                  min={15}
-                  max={60}
-                  step={5}
-                  value={fps}
-                  onChange={(e) => setFps(Number(e.target.value))}
-                  className="w-full accent-[#FBBF24]"
-                />
-              </label>
-
-              <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
-                <input
-                  type="checkbox"
-                  checked={strictMask}
-                  onChange={(e) => setStrictMask(e.target.checked)}
-                  className="h-4 w-4 accent-[#FBBF24] rounded"
-                />
-                <span className="font-mono text-[11px] text-[#FFF6DF]">
-                  strictMask ({strictMask ? 'opacity 0' : 'blur suave'})
-                </span>
-              </label>
+              <div className="rounded-2xl bg-[#120524] text-[#FFF6DF] p-5 border border-[#FBBF24]/25 space-y-4 shadow-lg">
+                <div className="flex items-center justify-between">
+                  <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
+                    <Moon className="w-3.5 h-3.5" /> Modo Oscuro &amp; Tokens
+                  </span>
+                  <span className="text-[10px] font-mono text-[#9EA2E2]/70">particleColor custom</span>
+                </div>
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-[#9EA2E2]">Oro Solar:</span>
+                    <strong className="text-lg font-extrabold text-[#FBBF24]">
+                      <PrivacySpoiler
+                        maskedWidth="11ch"
+                        particleColor="#FBBF24"
+                        className="px-2 py-0.5 justify-end"
+                      >
+                        $ 14.850.000
+                      </PrivacySpoiler>
+                    </strong>
+                  </div>
+                  <div className="flex items-center justify-between text-sm">
+                    <span className="text-[#9EA2E2]">Esmeralda:</span>
+                    <strong className="text-lg font-extrabold text-emerald-400">
+                      <PrivacySpoiler
+                        maskedWidth="11ch"
+                        particleColor="#34D399"
+                        className="px-2 py-0.5 justify-end"
+                      >
+                        $ 85.000
+                      </PrivacySpoiler>
+                    </strong>
+                  </div>
+                </div>
+              </div>
             </div>
+          </ComponentPlayground>
+        </div>
+
+        {/* Receta D: Modos de Interacción y Laboratorio */}
+        <div className="space-y-4">
+          <div className="space-y-1">
+            <h3 className="text-lg font-bold text-[#FFF6DF]">
+              D. Modos de Interacción &amp; Calibración de Física
+            </h3>
+            <p className="text-xs text-[#FFF6DF]/70">
+              Elegí entre revelar al clic (<code className="text-[#FBBF24]">click</code>), al pasar el cursor (<code className="text-[#FBBF24]">hover</code>) o bloquearlo al control externo (<code className="text-[#FBBF24]">none</code>).
+            </p>
           </div>
-        </ComponentPlayground>
-      </div>
+          <ComponentPlayground
+            code={codigoInteracciones}
+            filename="PrivacyInteractionsDemo.tsx"
+            previewClassName="p-5 sm:p-8 bg-[#0B0217]"
+          >
+            <div className="w-full space-y-6">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
+                  <span className="text-[11px] font-mono text-[#FBBF24] flex items-center gap-1.5">
+                    <Eye className="w-3.5 h-3.5" /> revealOn=&quot;click&quot;
+                  </span>
+                  <div className="text-lg font-bold text-[#FFF6DF]">
+                    <PrivacySpoiler
+                      revealOn="click"
+                      density={density}
+                      speed={speed}
+                      fps={fps}
+                      strictMask={strictMask}
+                      className="px-2 py-0.5"
+                    >
+                      $ 420.000
+                    </PrivacySpoiler>
+                  </div>
+                </div>
 
-      {/* Referencia de API: PrivacySpoiler */}
-      <div className="space-y-4 pt-4">
-        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-          Referencia de API — PrivacySpoiler
+                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
+                  <span className="text-[11px] font-mono text-sky-300 flex items-center gap-1.5">
+                    <Sparkles className="w-3.5 h-3.5" /> revealOn=&quot;hover&quot;
+                  </span>
+                  <div className="text-sm font-mono font-bold text-[#FFF6DF]">
+                    <PrivacySpoiler
+                      revealOn="hover"
+                      density={density}
+                      speed={speed}
+                      fps={fps}
+                      strictMask={strictMask}
+                      className="px-2 py-1"
+                    >
+                      VIOLETT.PILATES.MP
+                    </PrivacySpoiler>
+                  </div>
+                </div>
+
+                <div className="p-4 rounded-xl bg-[#1A0B2E] border border-[#9EA2E2]/20 space-y-2">
+                  <span className="text-[11px] font-mono text-rose-300 flex items-center gap-1.5">
+                    <Lock className="w-3.5 h-3.5" /> revealOn=&quot;none&quot;
+                  </span>
+                  <div className="text-sm font-mono font-bold text-[#FFF6DF]">
+                    <PrivacySpoiler
+                      revealOn="none"
+                      revealed={false}
+                      density={density}
+                      speed={speed}
+                      fps={fps}
+                      strictMask={strictMask}
+                      className="px-2 py-1"
+                    >
+                      Solo control externo
+                    </PrivacySpoiler>
+                  </div>
+                </div>
+              </div>
+
+              <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 text-xs">
+                <label className="space-y-1.5 block">
+                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                    <span className="inline-flex items-center gap-1">
+                      <SlidersHorizontal className="w-3 h-3 text-[#FBBF24]" /> density
+                    </span>
+                    <strong className="text-[#FBBF24]">{density.toFixed(2)}</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={0.08}
+                    max={0.4}
+                    step={0.02}
+                    value={density}
+                    onChange={(e) => setDensity(Number(e.target.value))}
+                    className="w-full accent-[#FBBF24]"
+                  />
+                </label>
+
+                <label className="space-y-1.5 block">
+                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                    <span>speed</span>
+                    <strong className="text-[#FBBF24]">{speed.toFixed(2)}</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={0.1}
+                    max={1.0}
+                    step={0.05}
+                    value={speed}
+                    onChange={(e) => setSpeed(Number(e.target.value))}
+                    className="w-full accent-[#FBBF24]"
+                  />
+                </label>
+
+                <label className="space-y-1.5 block">
+                  <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                    <span>fps</span>
+                    <strong className="text-[#FBBF24]">{fps}</strong>
+                  </span>
+                  <input
+                    type="range"
+                    min={15}
+                    max={60}
+                    step={5}
+                    value={fps}
+                    onChange={(e) => setFps(Number(e.target.value))}
+                    className="w-full accent-[#FBBF24]"
+                  />
+                </label>
+
+                <label className="flex items-center gap-2.5 cursor-pointer select-none pt-1">
+                  <input
+                    type="checkbox"
+                    checked={strictMask}
+                    onChange={(e) => setStrictMask(e.target.checked)}
+                    className="h-4 w-4 accent-[#FBBF24] rounded"
+                  />
+                  <span className="font-mono text-[11px] text-[#FFF6DF]">
+                    strictMask ({strictMask ? 'opacity 0' : 'blur suave'})
+                  </span>
+                </label>
+              </div>
+            </div>
+          </ComponentPlayground>
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 6. CUÁNDO USAR Y CUÁNDO NO USAR (DO'S & DON'TS + SEGURIDAD)          */}
+      {/* ==================================================================== */}
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+          <ShieldAlert className="w-5 h-5 text-[#FBBF24]" />
+          Cuándo Usar y Cuándo NO Usar
         </h2>
+
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs leading-relaxed">
+          <div className="p-5 rounded-2xl bg-emerald-500/[0.06] border border-emerald-500/30 space-y-3">
+            <h3 className="font-mono font-bold text-emerald-400 flex items-center gap-1.5 uppercase tracking-wider">
+              <CheckCircle2 className="w-4 h-4" /> Sí usar para
+            </h3>
+            <ul className="space-y-2 text-[#FFF6DF]/85 list-disc pl-4">
+              <li>Ocultar facturación, ingresos y tickets al grabar videos, demos o sacar capturas de pantalla.</li>
+              <li>Evitar miradas indiscretas en mostradores o recepciones donde el monitor es visible para clientes.</li>
+              <li>Proteger teléfonos, CBU o emails en tablas de administración usando <code className="text-emerald-300">maskedWidth</code> uniforme.</li>
+            </ul>
+          </div>
+
+          <div className="p-5 rounded-2xl bg-rose-500/[0.06] border border-rose-500/30 space-y-3">
+            <h3 className="font-mono font-bold text-rose-400 flex items-center gap-1.5 uppercase tracking-wider">
+              <XCircle className="w-4 h-4" /> No usar para
+            </h3>
+            <ul className="space-y-2 text-[#FFF6DF]/85 list-disc pl-4">
+              <li>
+                <strong>Control de permisos (RBAC):</strong> El texto oculto sigue existiendo en el DOM/memoria del navegador. Si un rol no debe ver un dato, <strong>no lo envíes desde tu API backend</strong>.
+              </li>
+              <li>Claves o secretos que nunca deberían llegar al frontend del cliente.</li>
+              <li>Bloques de texto de varios párrafos (para eso conviene ocultar la sección o usar un <code className="text-rose-300">Accordion</code>).</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 7. ACCESIBILIDAD, TECLADO Y MOVIMIENTO REDUCIDO                      */}
+      {/* ==================================================================== */}
+      <section className="space-y-4">
+        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+          <Keyboard className="w-5 h-5 text-[#FBBF24]" />
+          Accesibilidad, Teclado y Rendimiento
+        </h2>
+
         <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
           <table className="w-full text-left text-xs">
             <thead className="bg-[#241142] text-[#FBBF24] uppercase tracking-wider font-mono text-[10px]">
               <tr>
-                <th className="p-3">Propiedad</th>
-                <th className="p-3">Tipo</th>
-                <th className="p-3">Por Defecto</th>
-                <th className="p-3">Descripción</th>
+                <th className="p-3">Tecla / Comportamiento</th>
+                <th className="p-3">Acción Automática</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-[#9EA2E2]/15 text-[#FFF6DF]/85">
               <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">children</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">ReactNode</td>
-                <td className="p-3 font-mono">—</td>
-                <td className="p-3">Contenido sensible a proteger (ej. montos, KPIs, teléfonos).</td>
+                <td className="p-3 font-mono text-[#FBBF24]">Tab</td>
+                <td className="p-3">Enfoca cada spoiler interactivo (<code className="text-[#9EA2E2]">tabIndex=0</code>) y el botón <code className="text-[#9EA2E2]">PrivacyToggle</code> con anillo de foco visible.</td>
               </tr>
               <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">revealed</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                <td className="p-3 font-mono">undefined</td>
-                <td className="p-3">Modo controlado. Si se omite, lee PrivacyProvider o estado interno.</td>
+                <td className="p-3 font-mono text-[#FBBF24]">Enter / Space</td>
+                <td className="p-3">Revela u oculta el spoiler enfocado y actualiza <code className="text-[#9EA2E2]">aria-pressed</code>.</td>
               </tr>
               <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">defaultRevealed</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                <td className="p-3 font-mono">false</td>
-                <td className="p-3">Estado inicial en modo no controlado (oculto por seguridad).</td>
+                <td className="p-3 font-mono text-[#FBBF24]">Lectores de pantalla</td>
+                <td className="p-3">Mientras está oculto aplica <code className="text-[#9EA2E2]">aria-hidden=&quot;true&quot;</code>, <code className="text-[#9EA2E2]">select-none</code> y <code className="text-[#9EA2E2]">pointer-events-none</code> al dato sensible.</td>
               </tr>
               <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">revealOn</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">'click' | 'hover' | 'none'</td>
-                <td className="p-3 font-mono">'click'</td>
-                <td className="p-3">Interacción que revela individualmente el contenido.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">allowIndividualToggle</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                <td className="p-3 font-mono">true</td>
-                <td className="p-3">Dentro de PrivacyProvider, habilita destapar solo este dato al hacer clic.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">strictMask</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                <td className="p-3 font-mono">true</td>
-                <td className="p-3">Oculta el texto real con opacity: 0 y user-select: none (anti-captura).</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">maskedWidth</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                <td className="p-3 font-mono">undefined</td>
-                <td className="p-3">Ancho mínimo al estar oculto (ej. "9ch" o "110px") para no delatar magnitud.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">particleColor</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                <td className="p-3 font-mono">currentColor</td>
-                <td className="p-3">Color CSS de las partículas. Si se omite, se adapta al tema activo.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">density / speed / fps</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">number</td>
-                <td className="p-3 font-mono">0.18 / 0.35 / 30</td>
-                <td className="p-3">Densidad por 100px², velocidad de deriva y tasa de cuadros objetivo.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">borderRadius</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                <td className="p-3 font-mono">'0.5rem'</td>
-                <td className="p-3">Radio de borde del contenedor de partículas.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">onRevealChange</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">(revealed: boolean) =&gt; void</td>
-                <td className="p-3 font-mono">undefined</td>
-                <td className="p-3">Callback disparado al cambiar visibilidad individual.</td>
+                <td className="p-3 font-mono text-[#FBBF24]">prefers-reduced-motion</td>
+                <td className="p-3">Dibuja un único frame estático de partículas (sin bucle ni dispersión) y reemplaza resortes por un crossfade suave de opacidad.</td>
               </tr>
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
-      {/* Referencia de API: PrivacyProvider y PrivacyToggle */}
-      <div className="space-y-4">
-        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-          PrivacyProvider, usePrivacyMode &amp; PrivacyToggle
-        </h2>
-        <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
-          <table className="w-full text-left text-xs">
-            <thead className="bg-[#241142] text-[#FBBF24] uppercase tracking-wider font-mono text-[10px]">
-              <tr>
-                <th className="p-3">Componente / Prop</th>
-                <th className="p-3">Tipo</th>
-                <th className="p-3">Por Defecto</th>
-                <th className="p-3">Descripción</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#9EA2E2]/15 text-[#FFF6DF]/85">
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">PrivacyProvider.storageKey</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                <td className="p-3 font-mono">undefined</td>
-                <td className="p-3">Clave opcional de localStorage para persistir la preferencia del usuario.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">PrivacyProvider.defaultRevealed</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
-                <td className="p-3 font-mono">false</td>
-                <td className="p-3">Estado inicial cuando no existe valor previo en localStorage.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">usePrivacyMode()</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">{'{ isRevealed, setRevealed, toggle }'}</td>
-                <td className="p-3 font-mono">—</td>
-                <td className="p-3">Hook para leer o disparar el modo privacidad global (resetea overrides individuales).</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">PrivacyToggle.variant</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">'icon' | 'pill' | 'ghost'</td>
-                <td className="p-3 font-mono">'pill'</td>
-                <td className="p-3">Estilo del botón ojito para barras de herramientas o cabeceras.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">PrivacyToggle.size</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">'sm' | 'md'</td>
-                <td className="p-3 font-mono">'md'</td>
-                <td className="p-3">Tamaño del botón ojito.</td>
-              </tr>
-              <tr>
-                <td className="p-3 font-mono text-[#FBBF24]">PrivacyToggle.labelHidden / labelVisible</td>
-                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                <td className="p-3 font-mono">'Mostrar montos' / 'Ocultar montos'</td>
-                <td className="p-3">Etiquetas accesibles y visibles según el estado actual.</td>
-              </tr>
-            </tbody>
-          </table>
+      {/* ==================================================================== */}
+      {/* 8. REFERENCIA COMPLETA DE API (PROPS POR COMPONENTE)                 */}
+      {/* ==================================================================== */}
+      <section className="space-y-8">
+        <div className="space-y-4">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
+            Referencia de API — PrivacySpoiler
+          </h2>
+          <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#241142] text-[#FBBF24] uppercase tracking-wider font-mono text-[10px]">
+                <tr>
+                  <th className="p-3">Propiedad</th>
+                  <th className="p-3">Tipo</th>
+                  <th className="p-3">Por Defecto</th>
+                  <th className="p-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#9EA2E2]/15 text-[#FFF6DF]/85">
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">children</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">ReactNode</td>
+                  <td className="p-3 font-mono">—</td>
+                  <td className="p-3">Contenido sensible a proteger (montos, KPIs, teléfonos).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">revealed</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Modo controlado. Si se omite, lee PrivacyProvider o estado interno.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">defaultRevealed</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                  <td className="p-3 font-mono">false</td>
+                  <td className="p-3">Estado inicial en modo no controlado (oculto por seguridad).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">onRevealChange</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">(revealed: boolean) =&gt; void</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Callback disparado al cambiar visibilidad individual.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">revealOn</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;click&apos; | &apos;hover&apos; | &apos;none&apos;</td>
+                  <td className="p-3 font-mono">&apos;click&apos;</td>
+                  <td className="p-3">Interacción que revela individualmente el contenido.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">allowIndividualToggle</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                  <td className="p-3 font-mono">true</td>
+                  <td className="p-3">Dentro de PrivacyProvider, permite destapar solo este dato al hacer clic.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">strictMask</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                  <td className="p-3 font-mono">true</td>
+                  <td className="p-3">Oculta el texto con opacity: 0 y user-select: none (anti-captura).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">maskedWidth</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Ancho mínimo al estar oculto (ej. &quot;10ch&quot; o &quot;110px&quot;) para no delatar magnitud.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">particleColor</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">currentColor</td>
+                  <td className="p-3">Color CSS de las partículas (soporta hex, rgb, oklch y CSS vars).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">density / speed / fps</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number</td>
+                  <td className="p-3 font-mono">0.18 / 0.35 / 30</td>
+                  <td className="p-3">Densidad por 100px², velocidad de deriva y FPS en reposo.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">borderRadius</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">&apos;0.5rem&apos;</td>
+                  <td className="p-3">Radio de borde del contenedor de partículas.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">className / ariaLabel</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Clases Tailwind adicionales y etiqueta accesible personalizada.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
         </div>
-      </div>
+
+        {/* Tabla 2: PrivacyProvider & usePrivacyMode */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
+            PrivacyProvider &amp; usePrivacyMode()
+          </h3>
+          <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#241142] text-[#FBBF24] uppercase tracking-wider font-mono text-[10px]">
+                <tr>
+                  <th className="p-3">Prop / Retorno</th>
+                  <th className="p-3">Tipo</th>
+                  <th className="p-3">Por Defecto</th>
+                  <th className="p-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#9EA2E2]/15 text-[#FFF6DF]/85">
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">defaultRevealed</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                  <td className="p-3 font-mono">false</td>
+                  <td className="p-3">Estado inicial cuando no existe valor guardado en localStorage.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">storageKey</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Clave opcional de localStorage (ej. &quot;fireseed:privacy-mode&quot;).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">usePrivacyMode()</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">{'{ isRevealed, setRevealed, toggle }'}</td>
+                  <td className="p-3 font-mono">—</td>
+                  <td className="p-3">Lee o cambia el estado global y resetea todos los overrides individuales.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* Tabla 3: PrivacyToggle */}
+        <div className="space-y-4">
+          <h3 className="text-xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
+            PrivacyToggle
+          </h3>
+          <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
+            <table className="w-full text-left text-xs">
+              <thead className="bg-[#241142] text-[#FBBF24] uppercase tracking-wider font-mono text-[10px]">
+                <tr>
+                  <th className="p-3">Propiedad</th>
+                  <th className="p-3">Tipo</th>
+                  <th className="p-3">Por Defecto</th>
+                  <th className="p-3">Descripción</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#9EA2E2]/15 text-[#FFF6DF]/85">
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">revealed / onToggle</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">boolean / () =&gt; void</td>
+                  <td className="p-3 font-mono">Contexto</td>
+                  <td className="p-3">Permite controlar el botón manualmente sin PrivacyProvider.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">variant</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;icon&apos; | &apos;pill&apos; | &apos;ghost&apos;</td>
+                  <td className="p-3 font-mono">&apos;pill&apos;</td>
+                  <td className="p-3">Estilo visual del botón ojito para cabeceras o barras de herramientas.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">size</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;sm&apos; | &apos;md&apos;</td>
+                  <td className="p-3 font-mono">&apos;md&apos;</td>
+                  <td className="p-3">Tamaño compacto o estándar.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">labelHidden / labelVisible</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">&apos;Mostrar montos&apos; / &apos;Ocultar montos&apos;</td>
+                  <td className="p-3">Texto visible y aria-label según el estado actual.</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">className</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                  <td className="p-3 font-mono">undefined</td>
+                  <td className="p-3">Clases utilitarias adicionales de Tailwind.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
     </div>
   );
 }
