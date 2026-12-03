@@ -41,13 +41,13 @@ describe('PrivacySpoiler & PrivacyProvider', () => {
     expect(trigger).toHaveAttribute('aria-pressed', 'true');
   });
 
-  it('aplica maskedWidth solo mientras está oculto', () => {
+  it('mantiene maskedWidth constante al revelar para evitar cambios de tamaño (0 layout shift)', () => {
     render(<PrivacySpoiler maskedWidth="9ch">$ 99.000</PrivacySpoiler>);
     const trigger = screen.getByRole('button');
     expect(trigger.style.minWidth).toBe('9ch');
 
     fireEvent.click(trigger);
-    expect(trigger.style.minWidth).toBe('');
+    expect(trigger.style.minWidth).toBe('9ch');
   });
 
   it('sincroniza múltiples spoilers con PrivacyProvider + PrivacyToggle y resetea overrides individuales', () => {

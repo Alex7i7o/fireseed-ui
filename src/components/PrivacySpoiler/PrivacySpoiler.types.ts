@@ -54,8 +54,8 @@ export interface PrivacySpoilerProps {
   strictMask?: boolean;
 
   /**
-   * Ancho mínimo o fijo cuando está oculto (ej: "10ch" o "110px").
-   * Útil para que ni siquiera el largo del bloque delate si facturaste $100k o $10M.
+   * Ancho mínimo estable (ej: "10ch" o "110px").
+   * Oculta la magnitud real del número ($100k vs $10M) y mantiene el tamaño exacto de la tarjeta/tabla al revelar (0 layout shift).
    */
   maskedWidth?: string;
 

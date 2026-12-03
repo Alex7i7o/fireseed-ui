@@ -543,8 +543,12 @@ export function PrivacySpoiler({
     const maxRadius =
       Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 18;
     const anim = resolvedAnimationRef.current;
-    const sweepDir: 'ltr' | 'rtl' =
-      burstOriginRef.current && origin.x > width * 0.55 ? 'rtl' : 'ltr';
+    // Al volver a ocultar en sweep, conservamos la misma dirección del revelado para rebobinar siempre consistente
+    const sweepDir: 'ltr' | 'rtl' = isRevealed
+      ? burstOriginRef.current && origin.x > width * 0.55
+        ? 'rtl'
+        : 'ltr'
+      : activeWaveRef.current.sweepDir;
 
     activeWaveRef.current = {
       animation: anim,
@@ -1014,8 +1018,8 @@ export function PrivacySpoiler({
       }
       style={{
         ...(borderRadius ? { borderRadius } : undefined),
-        // En modo hover mantenemos maskedWidth estable para que la caja nunca se achique debajo del cursor (evita bucle enter/leave)
-        minWidth: (!isRevealed || revealOn === 'hover') && maskedWidth ? maskedWidth : undefined
+        // Mantenemos maskedWidth constante (oculto y revelado) para garantizar 0 layout shift en tarjetas y tablas
+        minWidth: maskedWidth || undefined
       }}
       className={cn(
         'relative inline-flex items-center align-baseline tabular-nums rounded-lg overflow-hidden',

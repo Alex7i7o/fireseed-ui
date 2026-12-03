@@ -1378,7 +1378,7 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#FBBF24]">maskedWidth</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">string</td>
                   <td className="p-3 font-mono">undefined</td>
-                  <td className="p-3">Ancho mínimo al estar oculto (ej. &quot;10ch&quot; o &quot;110px&quot;) para no delatar magnitud.</td>
+                  <td className="p-3">Ancho mínimo estable (ej. &quot;10ch&quot; o &quot;110px&quot;): no delata magnitud y mantiene fijo el tamaño de la tarjeta al revelar (0 layout shift).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">borderRadius</td>
