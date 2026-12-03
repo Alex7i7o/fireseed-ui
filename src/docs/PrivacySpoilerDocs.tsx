@@ -265,7 +265,7 @@ function DashboardLiveDemo() {
   return (
     <PrivacyProvider defaultRevealed={false}>
       <div className="w-full space-y-5 text-left">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#9EA2E2]/15">
+        <div className="flex flex-col gap-3 pb-4 border-b border-[#9EA2E2]/15">
           <div className="space-y-1">
             <div className="flex items-center gap-2 flex-wrap">
               <h3 className="text-base sm:text-lg font-bold text-[#FFF6DF]">
@@ -274,11 +274,11 @@ function DashboardLiveDemo() {
               <DashboardStatusPill />
             </div>
             <p className="text-xs text-[#9EA2E2]/80">
-              Tocá el botón global para sincronizar todo o hacé clic en un monto individual para espiar solo ese dato.
+              Tocá cualquiera de los controles globales para sincronizar todo, o hacé clic en un monto individual para espiar solo ese dato.
             </p>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <PrivacyToggle variant="pill" size="sm" />
             <PrivacyToggle variant="icon" size="sm" />
             <PrivacyToggle
@@ -492,7 +492,7 @@ ${props.join('\n')}
               Facturación del Mes
             </span>
             <div className="text-3xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
+              <PrivacySpoiler variant="pill" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -732,47 +732,47 @@ ${props.join('\n')}
 
         <ComponentPlayground
           title="Recetas Directas con Clases Tailwind"
-          description="El color text-* tiñe automáticamente las partículas (currentColor) y rounded-* se hereda en el fondo y el canvas."
+          description="El color text-* tiñe automáticamente las partículas (currentColor), rounded-* se hereda en el fondo y el canvas, y el botón estilizado controla ambos montos en vivo."
           code={codigoTailwind}
           filename="PrivacyConTailwind.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
         >
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
-            <div className="p-4 rounded-2xl bg-[#120524] border border-emerald-500/25 flex flex-col items-center justify-center gap-2 text-center">
-              <span className="text-[10px] font-mono text-emerald-300/80">
-                text-emerald-400 · rounded-full
-              </span>
-              <PrivacySpoiler className="text-emerald-400 text-lg font-extrabold px-3.5 py-1 rounded-full">
-                $ 450.000
-              </PrivacySpoiler>
-            </div>
+          <PrivacyProvider defaultRevealed={false}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+              <div className="p-4 rounded-2xl bg-[#120524] border border-emerald-500/25 flex flex-col items-center justify-center gap-2 text-center">
+                <span className="text-[10px] font-mono text-emerald-300/80">
+                  text-emerald-400 · rounded-full
+                </span>
+                <PrivacySpoiler className="text-emerald-400 text-lg font-extrabold px-3.5 py-1 rounded-full">
+                  $ 450.000
+                </PrivacySpoiler>
+              </div>
 
-            <div className="p-4 rounded-2xl bg-[#120524] border border-indigo-400/25 flex flex-col items-center justify-center gap-2 text-center">
-              <span className="text-[10px] font-mono text-indigo-300/80">
-                variant=&quot;solid&quot; · w-full · rounded-2xl
-              </span>
-              <PrivacySpoiler
-                variant="solid"
-                backgroundColor="#312E81"
-                particleColor="#E0E7FF"
-                className="w-full justify-center py-2 px-3 rounded-2xl text-lg font-bold tracking-tight text-indigo-100"
-              >
-                $ 14.850.000
-              </PrivacySpoiler>
-            </div>
+              <div className="p-4 rounded-2xl bg-[#120524] border border-indigo-400/25 flex flex-col items-center justify-center gap-2 text-center">
+                <span className="text-[10px] font-mono text-indigo-300/80">
+                  variant=&quot;solid&quot; · w-full · rounded-2xl
+                </span>
+                <PrivacySpoiler
+                  variant="solid"
+                  backgroundColor="#312E81"
+                  particleColor="#E0E7FF"
+                  className="w-full justify-center py-2 px-3 rounded-2xl text-lg font-bold tracking-tight text-indigo-100"
+                >
+                  $ 14.850.000
+                </PrivacySpoiler>
+              </div>
 
-            <div className="p-4 rounded-2xl bg-[#120524] border border-[#FBBF24]/25 flex flex-col items-center justify-center gap-2 text-center">
-              <span className="text-[10px] font-mono text-[#FBBF24]/80">
-                PrivacyToggle + className
-              </span>
-              <PrivacyProvider>
+              <div className="p-4 rounded-2xl bg-[#120524] border border-[#FBBF24]/25 flex flex-col items-center justify-center gap-2 text-center">
+                <span className="text-[10px] font-mono text-[#FBBF24]/80">
+                  PrivacyToggle + className
+                </span>
                 <PrivacyToggle
                   variant="pill"
                   className="bg-[#1A0B2E] border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/15 rounded-full"
                 />
-              </PrivacyProvider>
+              </div>
             </div>
-          </div>
+          </PrivacyProvider>
         </ComponentPlayground>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
