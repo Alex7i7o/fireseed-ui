@@ -1,5 +1,6 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 import { useOptionalPrivacyContext } from './PrivacyContext';
@@ -10,14 +11,20 @@ interface Particle {
   y: number;
   vx: number;
   vy: number;
+  burstVx: number;
+  burstVy: number;
   radius: number;
   baseAlpha: number;
   phase: number;
   twinkleSpeed: number;
 }
 
-const MIN_PARTICLES = 14;
+type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
+
+const MIN_PARTICLES = 16;
 const MAX_PARTICLES = 260;
+const DISPERSE_DURATION_MS = 300;
+const CONDENSE_DURATION_MS = 220;
 
 function createParticles(width: number, height: number, density: number, speed: number): Particle[] {
   const area = Math.max(1, width * height);
@@ -35,6 +42,8 @@ function createParticles(width: number, height: number, density: number, speed: 
       y: Math.random() * height,
       vx: Math.cos(angle) * velocity,
       vy: Math.sin(angle) * velocity,
+      burstVx: 0,
+      burstVy: 0,
       radius: isForeground ? 1.05 + Math.random() * 0.6 : 0.75 + Math.random() * 0.45,
       baseAlpha: isForeground ? 0.5 + Math.random() * 0.28 : 0.25 + Math.random() * 0.2,
       phase: Math.random() * Math.PI * 2,
@@ -45,17 +54,14 @@ function createParticles(width: number, height: number, density: number, speed: 
   return particles;
 }
 
-function getPrefersReducedMotion(): boolean {
-  if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-    return false;
-  }
-  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+function easeOutCubic(t: number): number {
+  return 1 - Math.pow(1 - t, 3);
 }
 
 /**
  * Envoltorio de privacidad estilo Telegram Spoiler / Apple Invisible Ink.
- * Renderiza una nube orgánica de partículas sobre HTML5 Canvas 2D (zero-dependencies,
- * multi-navegador, HiDPI/Retina, 0% CPU ocioso) para proteger montos y datos sensibles.
+ * Combina HTML5 Canvas 2D (nube orgánica + dispersión física radial desde el clic)
+ * con Framer Motion springs (feedback táctil, reveal/hide elástico interrumpible).
  */
 export function PrivacySpoiler({
   children,
@@ -76,6 +82,7 @@ export function PrivacySpoiler({
 }: PrivacySpoilerProps) {
   const privacyCtx = useOptionalPrivacyContext();
   const isControlled = revealed !== undefined;
+  const prefersReducedMotion = Boolean(useReducedMotion());
 
   // Estado local para uso standalone (sin PrivacyProvider)
   const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
@@ -113,34 +120,60 @@ export function PrivacySpoiler({
   const sizeRef = useRef<{ width: number; height: number }>({ width: 0, height: 0 });
   const colorRef = useRef<string>('#FFF6DF');
 
+  // Estado interno de física del canvas (dispersión/condensación sin re-renders)
+  const phaseRef = useRef<CanvasPhase>(isRevealed ? 'revealed' : 'hidden');
+  const transitionStartRef = useRef<number>(0);
+  const burstOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const prevRevealedRef = useRef<boolean>(isRevealed);
+  const [isAnimatingBurst, setIsAnimatingBurst] = useState(false);
+
   const [isInViewport, setIsInViewport] = useState(true);
   const [isTabVisible, setIsTabVisible] = useState(() =>
     typeof document === 'undefined' ? true : !document.hidden
   );
-  const [reducedMotion, setReducedMotion] = useState<boolean>(getPrefersReducedMotion);
 
   const canClickToggle =
     revealOn === 'click' && (!privacyCtx || allowIndividualToggle);
 
-  const handleToggle = useCallback(() => {
-    if (!canClickToggle) return;
-    const next = !baseRevealed;
-    haptics.light();
+  const captureOriginFromPointer = (clientX: number, clientY: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    burstOriginRef.current = {
+      x: clientX - rect.left,
+      y: clientY - rect.top
+    };
+  };
 
-    if (!isControlled) {
-      if (privacyCtx !== null) {
-        setLocalOverride({ value: next, revision: privacyCtx.revision });
+  const handleToggle = useCallback(
+    (e?: React.MouseEvent<HTMLSpanElement>) => {
+      if (!canClickToggle) return;
+      if (e && e.clientX !== 0 && e.clientY !== 0) {
+        captureOriginFromPointer(e.clientX, e.clientY);
       } else {
-        setUncontrolledRevealed(next);
+        burstOriginRef.current = null;
       }
-    }
-    onRevealChange?.(next);
-  }, [baseRevealed, canClickToggle, isControlled, onRevealChange, privacyCtx]);
+
+      const next = !baseRevealed;
+      haptics.light();
+
+      if (!isControlled) {
+        if (privacyCtx !== null) {
+          setLocalOverride({ value: next, revision: privacyCtx.revision });
+        } else {
+          setUncontrolledRevealed(next);
+        }
+      }
+      onRevealChange?.(next);
+    },
+    [baseRevealed, canClickToggle, isControlled, onRevealChange, privacyCtx]
+  );
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLSpanElement>) => {
     if (!canClickToggle) return;
     if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
+      burstOriginRef.current = null;
       handleToggle();
     }
   };
@@ -161,19 +194,6 @@ export function PrivacySpoiler({
       colorRef.current = computed;
     }
   }, [particleColor]);
-
-  // Escuchar cambios de prefers-reduced-motion
-  useEffect(() => {
-    if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (e: MediaQueryListEvent) => setReducedMotion(e.matches);
-
-    if (typeof mq.addEventListener === 'function') {
-      mq.addEventListener('change', onChange);
-      return () => mq.removeEventListener('change', onChange);
-    }
-    return undefined;
-  }, []);
 
   // Pausar animación en pestañas en segundo plano
   useEffect(() => {
@@ -212,50 +232,131 @@ export function PrivacySpoiler({
     return () => observer.disconnect();
   }, [resolveColor]);
 
-  // Dibujar un frame en el canvas (reutilizable para animación y frame estático reduced-motion)
-  const drawFrame = useCallback(
-    (time: number, advance: boolean) => {
-      const canvas = canvasRef.current;
-      if (!canvas) return;
-      const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+  // Disparar física de dispersión o condensación al cambiar isRevealed
+  useEffect(() => {
+    if (prevRevealedRef.current === isRevealed) return;
+    prevRevealedRef.current = isRevealed;
 
-      const { width, height } = sizeRef.current;
-      if (width <= 0 || height <= 0) return;
+    if (prefersReducedMotion) {
+      phaseRef.current = isRevealed ? 'revealed' : 'hidden';
+      setIsAnimatingBurst(false);
+      return;
+    }
 
-      ctx.clearRect(0, 0, width, height);
-      ctx.fillStyle = colorRef.current;
+    const { width, height } = sizeRef.current;
+    const origin = burstOriginRef.current ?? { x: width / 2, y: height / 2 };
+    const particles = particlesRef.current;
 
-      const particles = particlesRef.current;
+    if (isRevealed) {
+      // Impulso radial físico desde el punto del clic (o centro)
       for (let i = 0; i < particles.length; i++) {
         const p = particles[i];
+        const dx = p.x - origin.x;
+        const dy = p.y - origin.y;
+        const dist = Math.hypot(dx, dy) || 1;
+        const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.55;
+        // Partículas más cercanas al toque reciben un poco más de empuje inicial
+        const proximityBoost = Math.max(0.55, 1.5 - dist / Math.max(width, 60));
+        const impulse = (1.6 + Math.random() * 2.4) * proximityBoost;
+        p.burstVx = Math.cos(angle) * impulse;
+        p.burstVy = Math.sin(angle) * impulse;
+      }
+      phaseRef.current = 'dispersing';
+      transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
+      setIsAnimatingBurst(true);
+    } else {
+      // Re-generar suavemente si venían dispersas y condensar hacia adentro
+      if (width > 0 && height > 0) {
+        particlesRef.current = createParticles(width, height, density, speed);
+      }
+      phaseRef.current = 'condensing';
+      transitionStartRef.current = typeof performance !== 'undefined' ? performance.now() : 0;
+      setIsAnimatingBurst(false);
+    }
 
-        if (advance) {
+    burstOriginRef.current = null;
+  }, [isRevealed, prefersReducedMotion, density, speed]);
+
+  // Dibujar un frame en el canvas (soporta reposo, dispersión física y condensación)
+  const drawFrame = useCallback((now: number, advance: boolean): boolean => {
+    const canvas = canvasRef.current;
+    if (!canvas) return false;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return false;
+
+    const { width, height } = sizeRef.current;
+    if (width <= 0 || height <= 0) return false;
+
+    const phase = phaseRef.current;
+    ctx.clearRect(0, 0, width, height);
+
+    if (phase === 'revealed') {
+      return false;
+    }
+
+    ctx.fillStyle = colorRef.current;
+    const particles = particlesRef.current;
+
+    let globalFade = 1;
+    let keepRunning = true;
+
+    if (phase === 'dispersing') {
+      const elapsed = Math.max(0, now - transitionStartRef.current);
+      const t = Math.min(1, elapsed / DISPERSE_DURATION_MS);
+      globalFade = 1 - easeOutCubic(t);
+
+      if (t >= 1) {
+        phaseRef.current = 'revealed';
+        ctx.clearRect(0, 0, width, height);
+        return false;
+      }
+    } else if (phase === 'condensing') {
+      const elapsed = Math.max(0, now - transitionStartRef.current);
+      const t = Math.min(1, elapsed / CONDENSE_DURATION_MS);
+      globalFade = easeOutCubic(t);
+      if (t >= 1) {
+        phaseRef.current = 'hidden';
+      }
+    }
+
+    for (let i = 0; i < particles.length; i++) {
+      const p = particles[i];
+
+      if (advance) {
+        if (phase === 'dispersing') {
+          p.x += p.burstVx;
+          p.y += p.burstVy;
+          // Fricción orgánica (desaceleración tipo polvo en el aire)
+          p.burstVx *= 0.91;
+          p.burstVy *= 0.91;
+        } else {
           p.x += p.vx;
           p.y += p.vy;
 
-          // Wrap-around orgánico en bordes
           if (p.x < -2) p.x = width + 2;
           else if (p.x > width + 2) p.x = -2;
 
           if (p.y < -2) p.y = height + 2;
           else if (p.y > height + 2) p.y = -2;
         }
-
-        const shimmer = advance
-          ? 0.45 + 0.55 * Math.sin(time * p.twinkleSpeed + p.phase)
-          : 0.72;
-        ctx.globalAlpha = Math.max(0.08, Math.min(0.88, p.baseAlpha * shimmer));
-
-        ctx.beginPath();
-        ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
-        ctx.fill();
       }
 
-      ctx.globalAlpha = 1;
-    },
-    []
-  );
+      const shimmer = advance
+        ? 0.45 + 0.55 * Math.sin(now * p.twinkleSpeed + p.phase)
+        : 0.72;
+      const alpha = Math.max(0, Math.min(0.9, p.baseAlpha * shimmer * globalFade));
+      if (alpha <= 0.01) continue;
+
+      ctx.globalAlpha = alpha;
+      const radius = phase === 'dispersing' ? p.radius * (0.75 + 0.25 * globalFade) : p.radius;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    ctx.globalAlpha = 1;
+    return keepRunning;
+  }, []);
 
   // Dimensionar canvas HiDPI/Retina y regenerar partículas ante cambios de tamaño
   useEffect(() => {
@@ -280,7 +381,7 @@ export function PrivacySpoiler({
 
       resolveColor();
       particlesRef.current = createParticles(width, height, density, speed);
-      drawFrame(performance.now(), false);
+      drawFrame(typeof performance !== 'undefined' ? performance.now() : 0, false);
     };
 
     syncSize();
@@ -293,12 +394,11 @@ export function PrivacySpoiler({
     return undefined;
   }, [density, speed, drawFrame, resolveColor]);
 
-  // Loop de animación con throttle de FPS y pausa automática (0% CPU ocioso)
+  // Loop de animación: 60fps durante la dispersión breve (300ms), throttle a `fps` en reposo, 0% CPU al revelar
   useEffect(() => {
-    if (isRevealed) return;
+    if (isRevealed && !isAnimatingBurst) return;
 
-    // En reduced-motion solo dibujamos un frame estático elegante sin bucle
-    if (reducedMotion) {
+    if (prefersReducedMotion) {
       drawFrame(0, false);
       return;
     }
@@ -309,34 +409,47 @@ export function PrivacySpoiler({
     }
 
     const safeFps = Math.max(1, Math.min(60, fps));
-    const frameInterval = 1000 / safeFps;
+    const idleInterval = 1000 / safeFps;
     let rafId = 0;
     let lastFrameTime = 0;
 
     const tick = (now: number) => {
-      if (now - lastFrameTime >= frameInterval) {
+      // Durante la dispersión/condensación (220-300ms) corre a tasa nativa 60fps para máxima fluidez táctil
+      const isTransitioning =
+        phaseRef.current === 'dispersing' || phaseRef.current === 'condensing';
+      const interval = isTransitioning ? 14 : idleInterval;
+
+      if (now - lastFrameTime >= interval) {
         lastFrameTime = now;
-        drawFrame(now, true);
+        const shouldContinue = drawFrame(now, true);
+        if (!shouldContinue) {
+          setIsAnimatingBurst(false);
+          return;
+        }
       }
       rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(rafId);
-  }, [isRevealed, reducedMotion, isInViewport, isTabVisible, fps, drawFrame]);
+  }, [isRevealed, isAnimatingBurst, prefersReducedMotion, isInViewport, isTabVisible, fps, drawFrame]);
 
   const effectiveAriaLabel =
     ariaLabel ??
     (isRevealed ? 'Ocultar dato sensible' : 'Revelar dato sensible protegido');
 
-  const transitionTiming = reducedMotion
-    ? 'transition-opacity duration-200 ease-out'
+  const contentTransition = prefersReducedMotion
+    ? { duration: 0.18, ease: 'easeOut' as const }
     : isRevealed
-      ? 'transition-[opacity,transform,filter] duration-[260ms] ease-[cubic-bezier(0.16,1,0.3,1)]'
-      : 'transition-[opacity,transform,filter] duration-200 ease-out';
+      ? { type: 'spring' as const, duration: 0.36, bounce: 0.16 }
+      : { type: 'spring' as const, duration: 0.24, bounce: 0.05 };
+
+  const backdropTransition = prefersReducedMotion
+    ? { duration: 0.18, ease: 'easeOut' as const }
+    : { type: 'spring' as const, duration: 0.3, bounce: 0.1 };
 
   return (
-    <span
+    <motion.span
       ref={containerRef}
       role={canClickToggle ? 'button' : undefined}
       tabIndex={canClickToggle ? 0 : undefined}
@@ -344,9 +457,12 @@ export function PrivacySpoiler({
       aria-label={canClickToggle ? effectiveAriaLabel : ariaLabel}
       onClick={canClickToggle ? handleToggle : undefined}
       onKeyDown={canClickToggle ? handleKeyDown : undefined}
+      whileTap={canClickToggle && !prefersReducedMotion ? { scale: 0.96 } : undefined}
+      transition={{ type: 'spring', duration: 0.22, bounce: 0.15 }}
       onMouseEnter={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
-          ? () => {
+          ? (e) => {
+              captureOriginFromPointer(e.clientX, e.clientY);
               setIsHovered(true);
               onRevealChange?.(true);
             }
@@ -384,37 +500,58 @@ export function PrivacySpoiler({
         className
       )}
     >
-      {/* Contenido real (protegido contra capturas y selección cuando está oculto) */}
-      <span
+      {/* Contenido real con resorte elástico interrumpible (protegido contra capturas al ocultarse) */}
+      <motion.span
         aria-hidden={!isRevealed}
+        initial={false}
+        animate={
+          isRevealed
+            ? { opacity: 1, scale: 1, filter: 'blur(0px)' }
+            : strictMask
+              ? {
+                  opacity: 0,
+                  scale: prefersReducedMotion ? 1 : 0.94,
+                  filter: prefersReducedMotion ? 'blur(0px)' : 'blur(6px)'
+                }
+              : {
+                  opacity: 0.2,
+                  scale: prefersReducedMotion ? 1 : 0.97,
+                  filter: prefersReducedMotion ? 'blur(0px)' : 'blur(5px)'
+                }
+        }
+        transition={contentTransition}
         className={cn(
           'inline-flex items-center',
-          transitionTiming,
-          isRevealed
-            ? 'opacity-100 blur-0'
-            : strictMask
-              ? 'opacity-0 blur-[6px] select-none pointer-events-none'
-              : 'opacity-20 blur-[5px] select-none pointer-events-none'
+          !isRevealed && 'select-none pointer-events-none',
+          !isRevealed && strictMask && 'opacity-0'
         )}
       >
         {children}
-      </span>
+      </motion.span>
 
-      {/* Capa de nube de partículas (HTML5 Canvas 2D + fondo sutil translúcido) */}
-      <span
+      {/* Fondo tintado sutil (se disuelve con spring al revelar) */}
+      <motion.span
         aria-hidden="true"
+        initial={false}
+        animate={{
+          opacity: isRevealed ? 0 : 1,
+          scale: isRevealed && !prefersReducedMotion ? 1.04 : 1
+        }}
+        transition={backdropTransition}
         style={{
           borderRadius,
           backgroundColor: 'color-mix(in srgb, currentColor 8%, transparent)'
         }}
+        className="pointer-events-none absolute inset-0"
+      />
+
+      {/* Capa de nube de partículas (permanece activa 300ms durante la dispersión radial física) */}
+      <span
+        aria-hidden="true"
+        style={{ borderRadius }}
         className={cn(
           'pointer-events-none absolute inset-0 overflow-hidden',
-          transitionTiming,
-          isRevealed
-            ? reducedMotion
-              ? 'opacity-0'
-              : 'opacity-0 scale-[1.04]'
-            : 'opacity-100 scale-100'
+          isRevealed && !isAnimatingBurst && 'opacity-0'
         )}
       >
         <canvas
@@ -423,6 +560,6 @@ export function PrivacySpoiler({
           className="block h-full w-full"
         />
       </span>
-    </span>
+    </motion.span>
   );
 }
