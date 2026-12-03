@@ -50,47 +50,49 @@ export function ComponentPlayground({
       >
         {/* Header con tabs */}
         <div className="flex items-center justify-between border-b border-[#9EA2E2]/15 px-4 py-2.5 bg-[#140628] rounded-t-2xl">
-          <div className="flex items-center gap-1 bg-[#120524] p-1 rounded-xl border border-[#9EA2E2]/20">
+          <div className="relative z-0 flex items-center gap-1 bg-[#120524] p-1 rounded-xl border border-[#9EA2E2]/20">
             <button
+              type="button"
               onClick={() => {
                 haptics.light();
                 setTab('preview');
               }}
               className={cn(
-                'relative flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
+                'relative z-10 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
                 tab === 'preview' ? 'text-[#120524]' : 'text-[#9EA2E2] hover:text-[#FFF6DF]'
               )}
             >
-              <Eye className="w-3.5 h-3.5" />
-              <span>Vista Previa</span>
               {tab === 'preview' && (
                 <motion.div
                   layoutId={tabLayoutId}
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                  className="absolute inset-0 bg-[#FBBF24] rounded-lg -z-10 shadow-sm"
+                  className="absolute inset-0 bg-[#FBBF24] rounded-lg shadow-sm"
                 />
               )}
+              <Eye className="relative z-10 w-3.5 h-3.5" />
+              <span className="relative z-10">Vista Previa</span>
             </button>
 
             <button
+              type="button"
               onClick={() => {
                 haptics.light();
                 setTab('code');
               }}
               className={cn(
-                'relative flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
+                'relative z-10 flex items-center gap-1.5 px-3 py-1 text-xs font-semibold rounded-lg transition-colors cursor-pointer',
                 tab === 'code' ? 'text-[#120524]' : 'text-[#9EA2E2] hover:text-[#FFF6DF]'
               )}
             >
-              <Code2 className="w-3.5 h-3.5" />
-              <span>Código</span>
               {tab === 'code' && (
                 <motion.div
                   layoutId={tabLayoutId}
                   transition={{ type: 'spring', stiffness: 500, damping: 35 }}
-                  className="absolute inset-0 bg-[#FBBF24] rounded-lg -z-10 shadow-sm"
+                  className="absolute inset-0 bg-[#FBBF24] rounded-lg shadow-sm"
                 />
               )}
+              <Code2 className="relative z-10 w-3.5 h-3.5" />
+              <span className="relative z-10">Código</span>
             </button>
           </div>
 

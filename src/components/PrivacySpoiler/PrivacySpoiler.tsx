@@ -105,39 +105,24 @@ function easeOutCubic(t: number): number {
   return 1 - Math.pow(1 - t, 3);
 }
 
-function getVariantPreset(variant: PrivacySpoilerVariant): {
-  defaultParticleColor?: string;
-  backdropStyle: React.CSSProperties;
-  backdropClassName: string;
-} {
+function getVariantBackdropStyle(
+  variant: PrivacySpoilerVariant,
+  tintColor: string,
+  customBackground?: string
+): React.CSSProperties | null {
   switch (variant) {
-    case 'gold':
+    case 'ghost':
+      return customBackground ? { backgroundColor: customBackground } : null;
+    case 'glow':
       return {
-        defaultParticleColor: '#FBBF24',
-        backdropStyle: {
-          backgroundColor: 'rgba(251, 191, 36, 0.12)',
-          boxShadow: 'inset 0 0 0 1px rgba(251, 191, 36, 0.28)'
-        },
-        backdropClassName: ''
+        backgroundColor: customBackground ?? `color-mix(in srgb, ${tintColor} 16%, transparent)`,
+        boxShadow: `0 0 22px -2px color-mix(in srgb, ${tintColor} 44%, transparent), 0 4px 14px -4px color-mix(in srgb, ${tintColor} 30%, transparent)`
       };
-    case 'frost':
-      return {
-        defaultParticleColor: undefined,
-        backdropStyle: {
-          backgroundColor: 'color-mix(in srgb, currentColor 13%, transparent)',
-          boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 24%, transparent)'
-        },
-        backdropClassName: 'backdrop-blur-[3px]'
-      };
-    case 'subtle':
+    case 'pill':
     default:
       return {
-        defaultParticleColor: undefined,
-        backdropStyle: {
-          backgroundColor: 'color-mix(in srgb, currentColor 11%, transparent)',
-          boxShadow: 'inset 0 0 0 1px color-mix(in srgb, currentColor 16%, transparent)'
-        },
-        backdropClassName: ''
+        backgroundColor: customBackground ?? `color-mix(in srgb, ${tintColor} 18%, transparent)`,
+        boxShadow: `inset 0 0 0 1px color-mix(in srgb, ${tintColor} 30%, transparent)`
       };
   }
 }
@@ -149,7 +134,7 @@ function getVariantPreset(variant: PrivacySpoilerVariant): {
  */
 export function PrivacySpoiler({
   children,
-  variant = 'subtle',
+  variant = 'pill',
   revealed,
   defaultRevealed = false,
   onRevealChange,
@@ -172,8 +157,9 @@ export function PrivacySpoiler({
   const isControlled = revealed !== undefined;
   const prefersReducedMotion = Boolean(useReducedMotion());
 
-  const variantPreset = getVariantPreset(variant);
-  const effectiveParticleColor = particleColor ?? variantPreset.defaultParticleColor;
+  const tintColor = particleColor ?? 'currentColor';
+  const variantBackdropStyle = getVariantBackdropStyle(variant, tintColor, backgroundColor);
+  const effectiveParticleColor = particleColor;
   const sizeMultiplier = resolveSizeMultiplier(particleSize);
 
   const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
@@ -564,11 +550,12 @@ export function PrivacySpoiler({
     ? { duration: 0.18, ease: 'easeOut' as const }
     : { type: 'spring' as const, duration: 0.3, bounce: 0.1 };
 
-  const resolvedBackdropStyle: React.CSSProperties = {
-    borderRadius,
-    ...variantPreset.backdropStyle,
-    ...(backgroundColor ? { backgroundColor } : undefined)
-  };
+  const resolvedBackdropStyle: React.CSSProperties | null = variantBackdropStyle
+    ? {
+        borderRadius,
+        ...variantBackdropStyle
+      }
+    : null;
 
   return (
     <motion.span
@@ -613,7 +600,8 @@ export function PrivacySpoiler({
         minWidth: !isRevealed && maskedWidth ? maskedWidth : undefined
       }}
       className={cn(
-        'relative inline-flex items-center align-baseline tabular-nums overflow-hidden',
+        'relative inline-flex items-center align-baseline tabular-nums',
+        variant === 'glow' ? 'overflow-visible' : 'overflow-hidden',
         canClickToggle
           ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent'
           : revealOn === 'hover' && allowIndividualToggle
@@ -651,18 +639,20 @@ export function PrivacySpoiler({
         {children}
       </motion.span>
 
-      {/* Cápsula de fondo de la variante (se disuelve con spring al revelar) */}
-      <motion.span
-        aria-hidden="true"
-        initial={false}
-        animate={{
-          opacity: isRevealed ? 0 : 1,
-          scale: isRevealed && !prefersReducedMotion ? 1.04 : 1
-        }}
-        transition={backdropTransition}
-        style={resolvedBackdropStyle}
-        className={cn('pointer-events-none absolute inset-0', variantPreset.backdropClassName)}
-      />
+      {/* Cápsula de fondo de la variante (omitida en variant="ghost" salvo que se pase backgroundColor) */}
+      {resolvedBackdropStyle && (
+        <motion.span
+          aria-hidden="true"
+          initial={false}
+          animate={{
+            opacity: isRevealed ? 0 : 1,
+            scale: isRevealed && !prefersReducedMotion ? 1.04 : 1
+          }}
+          transition={backdropTransition}
+          style={resolvedBackdropStyle}
+          className="pointer-events-none absolute inset-0"
+        />
+      )}
 
       {/* Capa de nube de partículas (permanece activa 300ms durante la dispersión radial física) */}
       <span

@@ -43,7 +43,7 @@ export function TarjetaFacturacion() {
       <span className="text-xs text-[#9EA2E2] block">Facturación del Mes</span>
       <strong className="text-2xl font-extrabold">
         {/* Por defecto nace oculto; el usuario hace clic para revelar/ocultar */}
-        <PrivacySpoiler variant="gold" maskedWidth="10ch">
+        <PrivacySpoiler variant="pill" maskedWidth="10ch">
           $ 1.840.000
         </PrivacySpoiler>
       </strong>
@@ -64,33 +64,33 @@ const codigoAnatomia = `import {
   </Header>
 
   <Main>
-    <PrivacySpoiler variant="gold" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
-    <PrivacySpoiler variant="subtle" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
+    <PrivacySpoiler variant="glow" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+    <PrivacySpoiler variant="ghost" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
   </Main>
 </PrivacyProvider>`;
 
 const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
 
-{/* 1. subtle (default): hereda el color del texto (currentColor) */}
-<PrivacySpoiler variant="subtle" maskedWidth="10ch">
+{/* 1. pill (default): cápsula con fondo presente y borde sutil */}
+<PrivacySpoiler variant="pill" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 2. gold: firma FireSeed con partículas doradas y cápsula ámbar */}
-<PrivacySpoiler variant="gold" maskedWidth="10ch">
+{/* 2. glow: sin borde, con fondo suave y resplandor / sombra ambiental detrás */}
+<PrivacySpoiler variant="glow" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 3. frost: cristal esmerilado de alto contraste (ideal en modo claro y oscuro) */}
-<PrivacySpoiler variant="frost" maskedWidth="10ch">
+{/* 3. ghost: sin fondo ni borde — solo partículas flotando directo sobre el texto */}
+<PrivacySpoiler variant="ghost" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* Extra: personalización total de colores en modo claro u oscuro */}
+{/* El color es 100% independiente de la variante: podés combinar cualquiera con particleColor / backgroundColor */}
 <PrivacySpoiler
-  variant="frost"
-  particleColor="#4F46E5"
-  backgroundColor="rgba(79, 70, 229, 0.12)"
+  variant="glow"
+  particleColor="#FBBF24"
+  backgroundColor="rgba(251, 191, 36, 0.22)"
   maskedWidth="11ch"
 >
   $ 14.850.000
@@ -105,7 +105,7 @@ export function SaldoControlado() {
   return (
     <div className="flex items-center gap-4">
       <PrivacySpoiler
-        variant="gold"
+        variant="glow"
         revealed={visible}
         onRevealChange={setVisible}
         maskedWidth="10ch"
@@ -168,15 +168,15 @@ export function EstadisticasDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard
           title="Facturación del Mes"
-          value={<PrivacySpoiler variant="gold" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="glow" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
         />
         <KpiCard
           title="Ticket Promedio"
-          value={<PrivacySpoiler variant="frost" maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="pill" maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
         />
         <KpiCard
           title="Margen Neto"
-          value={<PrivacySpoiler variant="subtle" maskedWidth="7ch">68,4 %</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="ghost" maskedWidth="7ch">68,4 %</PrivacySpoiler>}
         />
       </div>
     </PrivacyProvider>
@@ -251,7 +251,7 @@ function DashboardLiveDemo() {
               Facturación Mes
             </span>
             <div className="text-xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler variant="gold" maskedWidth="10ch" className="px-2 py-0.5">
+              <PrivacySpoiler variant="glow" maskedWidth="10ch" className="px-2 py-0.5">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -262,7 +262,7 @@ function DashboardLiveDemo() {
               Ticket Promedio
             </span>
             <div className="text-xl font-extrabold text-[#FFF6DF]">
-              <PrivacySpoiler variant="frost" maskedWidth="8ch" className="px-2 py-0.5">
+              <PrivacySpoiler variant="pill" maskedWidth="8ch" className="px-2 py-0.5">
                 $ 55.000
               </PrivacySpoiler>
             </div>
@@ -273,7 +273,7 @@ function DashboardLiveDemo() {
               Señas Mercado Pago
             </span>
             <div className="text-xl font-extrabold text-sky-300">
-              <PrivacySpoiler variant="subtle" maskedWidth="9ch" className="px-2 py-0.5">
+              <PrivacySpoiler variant="pill" maskedWidth="9ch" className="px-2 py-0.5">
                 $ 492.000
               </PrivacySpoiler>
             </div>
@@ -284,7 +284,7 @@ function DashboardLiveDemo() {
               Margen Neto
             </span>
             <div className="text-xl font-extrabold text-emerald-400">
-              <PrivacySpoiler variant="subtle" maskedWidth="7ch" className="px-2 py-0.5">
+              <PrivacySpoiler variant="ghost" maskedWidth="7ch" className="px-2 py-0.5">
                 68,4 %
               </PrivacySpoiler>
             </div>
@@ -311,12 +311,12 @@ function DashboardLiveDemo() {
                     <div className="text-[10px] text-[#9EA2E2]/65">{tx.service}</div>
                   </td>
                   <td className="px-3.5 py-2.5 hidden sm:table-cell font-mono text-[#9EA2E2]">
-                    <PrivacySpoiler variant="subtle" maskedWidth="15ch" className="px-2 py-0.5">
+                    <PrivacySpoiler variant="ghost" maskedWidth="15ch" className="px-2 py-0.5">
                       {tx.phone}
                     </PrivacySpoiler>
                   </td>
                   <td className="px-3.5 py-2.5 text-right font-mono font-bold text-[#FBBF24]">
-                    <PrivacySpoiler variant="gold" maskedWidth="9ch" className="px-2 py-0.5 justify-end">
+                    <PrivacySpoiler variant="pill" maskedWidth="9ch" className="px-2 py-0.5 justify-end">
                       {tx.amount}
                     </PrivacySpoiler>
                   </td>
@@ -341,7 +341,7 @@ function ControlledDemo() {
         </span>
         <strong className="text-xl font-extrabold text-[#FBBF24]">
           <PrivacySpoiler
-            variant="gold"
+            variant="glow"
             revealed={visible}
             onRevealChange={setVisible}
             maskedWidth="10ch"
@@ -365,10 +365,10 @@ function ControlledDemo() {
 
 export function PrivacySpoilerDocs() {
   // Estado del Laboratorio Interactivo con Generador de Código en Vivo
-  const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('gold');
+  const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('glow');
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
-  const [labColor, setLabColor] = useState<string>('');
+  const [labColor, setLabColor] = useState<string>('#FBBF24');
   const [density, setDensity] = useState(0.85);
   const [speed, setSpeed] = useState(0.35);
   const [burstStrength, setBurstStrength] = useState(1.0);
@@ -377,7 +377,7 @@ export function PrivacySpoilerDocs() {
 
   const generatedLabCode = useMemo(() => {
     const props: string[] = [];
-    if (labVariant !== 'subtle') props.push(`  variant="${labVariant}"`);
+    if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
     if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
     if (labColor) props.push(`  particleColor="${labColor}"`);
@@ -443,7 +443,7 @@ ${props.join('\n')}
               Facturación del Mes
             </span>
             <div className="text-3xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler variant="gold" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
+              <PrivacySpoiler variant="glow" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -528,22 +528,22 @@ ${props.join('\n')}
       </section>
 
       {/* ==================================================================== */}
-      {/* 5. LAS 3 VARIANTES VISUALES + MODO CLARO / OSCURO                    */}
+      {/* 5. LAS 3 VARIANTES ESTRUCTURALES + MODO CLARO / OSCURO               */}
       {/* ==================================================================== */}
       <section className="space-y-5">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Palette className="w-5 h-5 text-[#FBBF24]" />
-            Las 3 Variantes Visuales (Modo Claro y Modo Oscuro)
+            Las 3 Variantes Estructurales (Modo Oscuro y Modo Claro)
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Igual que el resto de <code className="text-[#FBBF24]">fireseed-ui</code>, <code className="text-[#FBBF24]">PrivacySpoiler</code> ofrece <strong>3 variantes listas para usar</strong> (<code className="text-[#FBBF24]">subtle</code>, <code className="text-[#FBBF24]">gold</code> y <code className="text-[#FBBF24]">frost</code>) más sobrescritura total por <code className="text-[#9EA2E2]">particleColor</code> y <code className="text-[#9EA2E2]">backgroundColor</code>.
+            Las variantes cambian la <strong>estructura visual</strong> de la máscara — no solo el color (el color se controla aparte con <code className="text-[#FBBF24]">particleColor</code> o <code className="text-[#9EA2E2]">currentColor</code>): <code className="text-[#FBBF24]">pill</code> (cápsula con borde y fondo presente), <code className="text-[#FBBF24]">glow</code> (sin borde, con fondo y halo/sombra ambiental) y <code className="text-[#FBBF24]">ghost</code> (sin fondo, solo partículas flotando directo sobre el espacio del texto).
           </p>
         </div>
 
         <ComponentPlayground
-          title="Comparativa de Variantes & maskedWidth Anti-Filtración"
-          description="Observá cómo las 3 variantes se ven nítidas tanto en fondos oscuros como claros, y cómo maskedWidth='11ch' iguala el ancho de $ 85.000 y $ 14.850.000."
+          title="Comparativa Estructural: pill · glow · ghost"
+          description="Las 3 variantes sobre fondo oscuro y fondo claro, manteniendo maskedWidth='11ch' para ocultar la magnitud de la cifra."
           code={codigoVariantes}
           filename="PrivacyVariantes.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
@@ -555,29 +555,38 @@ ${props.join('\n')}
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
                   <Moon className="w-3.5 h-3.5" /> Modo Oscuro
                 </span>
-                <span className="text-[10px] font-mono text-[#9EA2E2]/70">subtle · gold · frost</span>
+                <span className="text-[10px] font-mono text-[#9EA2E2]/70">pill · glow · ghost</span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-[#9EA2E2] font-mono">variant=&quot;subtle&quot;</span>
-                  <strong className="text-base sm:text-lg font-extrabold text-[#FFF6DF]">
-                    <PrivacySpoiler variant="subtle" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                  <div>
+                    <span className="text-[#FFF6DF] font-mono block">variant=&quot;pill&quot;</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Con fondo + borde</span>
+                  </div>
+                  <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
+                    <PrivacySpoiler variant="pill" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
                       $ 14.850.000
                     </PrivacySpoiler>
                   </strong>
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-[#9EA2E2] font-mono">variant=&quot;gold&quot;</span>
+                  <div>
+                    <span className="text-[#FFF6DF] font-mono block">variant=&quot;glow&quot;</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Sin borde + halo/sombra</span>
+                  </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
-                    <PrivacySpoiler variant="gold" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                    <PrivacySpoiler variant="glow" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
                       $ 1.840.000
                     </PrivacySpoiler>
                   </strong>
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-[#9EA2E2] font-mono">variant=&quot;frost&quot;</span>
-                  <strong className="text-base sm:text-lg font-extrabold text-sky-300">
-                    <PrivacySpoiler variant="frost" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                  <div>
+                    <span className="text-[#FFF6DF] font-mono block">variant=&quot;ghost&quot;</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Sin fondo, solo partículas</span>
+                  </div>
+                  <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
+                    <PrivacySpoiler variant="ghost" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
                       $ 85.000
                     </PrivacySpoiler>
                   </strong>
@@ -585,30 +594,42 @@ ${props.join('\n')}
               </div>
             </div>
 
-            {/* Superficie Modo Claro (Alto Contraste) */}
+            {/* Superficie Modo Claro */}
             <div className="rounded-2xl bg-[#FFFFFF] text-[#1E1033] p-5 border border-slate-200 space-y-4 shadow-lg">
               <div className="flex items-center justify-between border-b border-slate-200 pb-2.5">
-                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-indigo-700">
+                <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-800">
                   <Sun className="w-3.5 h-3.5" /> Modo Claro
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">contraste calibrado</span>
+                <span className="text-[10px] font-mono text-slate-500">opacidad firme vs sin fondo</span>
               </div>
-              <div className="space-y-3">
+              <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-slate-600 font-mono">variant=&quot;subtle&quot;</span>
+                  <div>
+                    <span className="text-slate-900 font-mono block">variant=&quot;pill&quot;</span>
+                    <span className="text-[10px] text-slate-500">Cápsula con opacidad firme</span>
+                  </div>
                   <strong className="text-base sm:text-lg font-extrabold text-slate-900">
-                    <PrivacySpoiler variant="subtle" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                    <PrivacySpoiler
+                      variant="pill"
+                      particleColor="#0F172A"
+                      backgroundColor="rgba(15, 23, 42, 0.22)"
+                      maskedWidth="11ch"
+                      className="px-2.5 py-0.5 justify-end"
+                    >
                       $ 14.850.000
                     </PrivacySpoiler>
                   </strong>
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-slate-600 font-mono">variant=&quot;frost&quot;</span>
-                  <strong className="text-base sm:text-lg font-extrabold text-indigo-700">
+                  <div>
+                    <span className="text-slate-900 font-mono block">variant=&quot;glow&quot;</span>
+                    <span className="text-[10px] text-slate-500">Sin borde + sombra suave</span>
+                  </div>
+                  <strong className="text-base sm:text-lg font-extrabold text-indigo-900">
                     <PrivacySpoiler
-                      variant="frost"
-                      particleColor="#4338CA"
-                      backgroundColor="rgba(67, 56, 202, 0.11)"
+                      variant="glow"
+                      particleColor="#3730A3"
+                      backgroundColor="rgba(55, 48, 163, 0.2)"
                       maskedWidth="11ch"
                       className="px-2.5 py-0.5 justify-end"
                     >
@@ -617,12 +638,14 @@ ${props.join('\n')}
                   </strong>
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
-                  <span className="text-slate-600 font-mono">custom ámbar</span>
-                  <strong className="text-base sm:text-lg font-extrabold text-amber-800">
+                  <div>
+                    <span className="text-slate-900 font-mono block">variant=&quot;ghost&quot;</span>
+                    <span className="text-[10px] text-slate-500">Sin fondo, solo partículas</span>
+                  </div>
+                  <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
-                      variant="frost"
-                      particleColor="#B45309"
-                      backgroundColor="rgba(180, 83, 9, 0.12)"
+                      variant="ghost"
+                      particleColor="#0F172A"
                       maskedWidth="11ch"
                       className="px-2.5 py-0.5 justify-end"
                     >
@@ -741,7 +764,7 @@ ${props.join('\n')}
                   variant
                 </span>
                 <div className="flex gap-1.5">
-                  {(['subtle', 'gold', 'frost'] as const).map((v) => (
+                  {(['pill', 'glow', 'ghost'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
@@ -1026,9 +1049,9 @@ ${props.join('\n')}
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">variant</td>
-                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;subtle&apos; | &apos;gold&apos; | &apos;frost&apos;</td>
-                  <td className="p-3 font-mono">&apos;subtle&apos;</td>
-                  <td className="p-3">Preset visual de cápsula y partículas (adaptativo, Oro FireSeed o cristal esmerilado).</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;pill&apos; | &apos;glow&apos; | &apos;ghost&apos;</td>
+                  <td className="p-3 font-mono">&apos;pill&apos;</td>
+                  <td className="p-3">Estructura de la máscara: cápsula con borde y fondo (pill), sin borde con halo/sombra (glow) o sin fondo solo partículas (ghost).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">particleSize</td>

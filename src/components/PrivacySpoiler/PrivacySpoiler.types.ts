@@ -1,7 +1,7 @@
 /* Developed by FireSeed - Fueling Innovation */
 import type React from 'react';
 
-export type PrivacySpoilerVariant = 'subtle' | 'gold' | 'frost';
+export type PrivacySpoilerVariant = 'pill' | 'glow' | 'ghost';
 export type PrivacySpoilerParticleSize = 'sm' | 'md' | 'lg' | number;
 
 export interface PrivacySpoilerProps {
@@ -9,10 +9,10 @@ export interface PrivacySpoilerProps {
   children: React.ReactNode;
 
   /**
-   * Variante visual preconfigurada (default: 'subtle'):
-   * - 'subtle': Hereda automáticamente `currentColor` con cápsula suave adaptativa (claro/oscuro).
-   * - 'gold': Estética FireSeed con partículas doradas solares y cápsula ámbar sutil.
-   * - 'frost': Cápsula de cristal esmerilado de alto contraste (ideal para fondos claros o dashboards corporativos).
+   * Variante estructural (el color se controla de forma independiente con `particleColor` o `currentColor`):
+   * - 'pill' (default): Cápsula definida con fondo de buena presencia y borde sutil.
+   * - 'glow': Sin borde, con fondo suave y resplandor/sombra ambiental proyectada detrás.
+   * - 'ghost': Sin fondo ni borde — solo la nube de partículas flotando directo sobre el contenido.
    */
   variant?: PrivacySpoilerVariant;
 
