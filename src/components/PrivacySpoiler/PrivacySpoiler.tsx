@@ -490,23 +490,16 @@ export function PrivacySpoiler({
         return;
       }
 
-      // 3. SWEEP (barrido horizontal siempre de izquierda a derecha, tanto al revelar como al ocultar)
+      // 3. SWEEP: al revelar barre izquierda -> derecha (0 -> width); al ocultar vuelve derecha -> izquierda (width -> 0)
       const totalSpan = Math.max(1, width) + 22;
-      const frontX = easeOutCubic(progress) * totalSpan;
+      const openX = openFactor * totalSpan;
 
       if (content) {
         if (strictMaskRef.current) {
           const contentW = Math.max(1, content.offsetWidth || width);
-          if (phase === 'dispersing') {
-            // Primer clic (salir/revelar): destapa de izquierda -> derecha
-            const localFront = frontX - content.offsetLeft;
-            const rightInset = Math.max(0, Math.min(contentW, contentW - localFront));
-            content.style.clipPath = `inset(0px ${rightInset.toFixed(1)}px 0px 0px)`;
-          } else {
-            // Segundo clic (entrar/ocultar): vuelve a tapar de izquierda -> derecha
-            const leftInset = Math.max(0, Math.min(contentW, frontX - content.offsetLeft));
-            content.style.clipPath = `inset(0px 0px 0px ${leftInset.toFixed(1)}px)`;
-          }
+          const localFront = openX - content.offsetLeft;
+          const rightInset = Math.max(0, Math.min(contentW, contentW - localFront));
+          content.style.clipPath = `inset(0px ${rightInset.toFixed(1)}px 0px 0px)`;
         } else {
           content.style.clipPath = '';
         }
@@ -514,10 +507,7 @@ export function PrivacySpoiler({
 
       if (backdrop) {
         backdrop.style.opacity = '1';
-        const mask =
-          phase === 'dispersing'
-            ? `linear-gradient(to right, transparent ${Math.max(0, frontX - 18).toFixed(1)}px, black ${(frontX + 4).toFixed(1)}px)`
-            : `linear-gradient(to right, black ${Math.max(0, frontX - 4).toFixed(1)}px, transparent ${(frontX + 18).toFixed(1)}px)`;
+        const mask = `linear-gradient(to right, transparent ${Math.max(0, openX - 18).toFixed(1)}px, black ${(openX + 4).toFixed(1)}px)`;
         backdrop.style.maskImage = mask;
         backdrop.style.setProperty('-webkit-mask-image', mask);
       }
@@ -677,11 +667,10 @@ export function PrivacySpoiler({
           applyVisualMasks(progress, 'condensing');
           if (anim === 'burst') {
             burstGlobalFade = easeOutCubic(progress);
-          } else if (anim === 'sweep') {
-            // Sweep siempre barre izquierda -> derecha (0 -> width + 22) al volver a cubrir
-            frontDist = easeOutCubic(progress) * (width + 22);
           } else {
-            frontDist = (1 - easeOutCubic(progress)) * maxRadius;
+            // Ripple cierra hacia el origen y sweep barre de derecha -> izquierda (width -> 0)
+            const span = anim === 'ripple' ? maxRadius : width + 22;
+            frontDist = (1 - easeOutCubic(progress)) * span;
           }
         }
       }
@@ -731,8 +720,8 @@ export function PrivacySpoiler({
             if (anim === 'burst') {
               localFade = burstGlobalFade;
             } else if (frontDist !== null) {
-              // En sweep las partículas aparecen detrás del frente izquierda->derecha (waveDist <= frontDist)
-              const edgeDist = anim === 'sweep' ? frontDist - p.waveDist : p.waveDist - frontDist;
+              // Tanto en ripple como en sweep (derecha -> izquierda), aparecen las partículas donde waveDist >= frontDist
+              const edgeDist = p.waveDist - frontDist;
               if (edgeDist < -4) continue;
               localFade = Math.min(1, Math.max(0, (edgeDist + 4) / 20));
             }

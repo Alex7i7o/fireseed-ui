@@ -676,13 +676,13 @@ ${props.join('\n')}
             Las 3 Variantes y sus 3 Animaciones (Modo Oscuro y Modo Claro)
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Cada variante tiene su propia estructura visual <strong>y su propia animación por defecto</strong> (que igual podés cambiar libremente con <code className="text-[#FBBF24]">animation</code>, <code className="text-[#FBBF24]">revealAnimation</code> y <code className="text-[#FBBF24]">hideAnimation</code>): <code className="text-[#FBBF24]">pill</code> → <code className="text-[#9EA2E2]">burst</code> (dispersión radial clásica), <code className="text-[#FBBF24]">solid</code> → <code className="text-[#9EA2E2]">ripple</code> (onda circular expansiva desde el punto que tocás) y <code className="text-[#FBBF24]">ghost</code> → <code className="text-[#9EA2E2]">sweep</code> (barrido horizontal siempre de izquierda a derecha).
+            Cada variante tiene su propia estructura visual <strong>y su propia animación por defecto</strong> (que igual podés cambiar libremente con <code className="text-[#FBBF24]">animation</code>, <code className="text-[#FBBF24]">revealAnimation</code> y <code className="text-[#FBBF24]">hideAnimation</code>): <code className="text-[#FBBF24]">pill</code> → <code className="text-[#9EA2E2]">burst</code> (dispersión radial clásica), <code className="text-[#FBBF24]">solid</code> → <code className="text-[#9EA2E2]">ripple</code> (onda circular expansiva desde el punto que tocás) y <code className="text-[#FBBF24]">ghost</code> → <code className="text-[#9EA2E2]">sweep</code> (barrido izquierda → derecha al revelar y derecha → izquierda al ocultar).
           </p>
         </div>
 
         <ComponentPlayground
           title="Comparativa Estructural y de Animación: pill (burst) · solid (ripple) · ghost (sweep)"
-          description="Hacé clic en cada una: en solid (ripple) probá tocar en distintos puntos para ver nacer el círculo desde el clic; en ghost (sweep) barre siempre de izquierda a derecha. Abrí la pestaña Código para copiar."
+          description="Hacé clic en cada una: en solid (ripple) probá tocar en distintos puntos para ver nacer el círculo desde el clic; en ghost (sweep) abre izquierda → derecha y cierra derecha → izquierda. Abrí la pestaña Código para copiar."
           code={codigoVariantes}
           filename="PrivacyVariantes.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
