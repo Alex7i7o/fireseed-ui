@@ -289,14 +289,12 @@ export function PrivacySpoiler({
     x: number;
     y: number;
     maxRadius: number;
-    sweepDir: 'ltr' | 'rtl';
     width: number;
   }>({
     animation: effectiveRevealAnimation,
     x: 0,
     y: 0,
     maxRadius: 120,
-    sweepDir: 'ltr',
     width: 120
   });
   const revealAnimationRef = useRef<PrivacySpoilerAnimation>(effectiveRevealAnimation);
@@ -432,7 +430,7 @@ export function PrivacySpoiler({
     (progress: number, phase: CanvasPhase) => {
       const content = contentRef.current;
       const backdrop = backdropRef.current;
-      const { animation: anim, x: ox, y: oy, maxRadius, sweepDir, width } = activeWaveRef.current;
+      const { animation: anim, x: ox, y: oy, maxRadius, width } = activeWaveRef.current;
 
       if (phase === 'revealed') {
         if (content) content.style.clipPath = '';
@@ -492,20 +490,21 @@ export function PrivacySpoiler({
         return;
       }
 
-      // 3. SWEEP (barrido horizontal tipo cortina izquierda -> derecha o derecha -> izquierda)
+      // 3. SWEEP (barrido horizontal siempre de izquierda a derecha, tanto al revelar como al ocultar)
       const totalSpan = Math.max(1, width) + 22;
-      const frontDist = openFactor * totalSpan;
+      const frontX = easeOutCubic(progress) * totalSpan;
 
       if (content) {
         if (strictMaskRef.current) {
           const contentW = Math.max(1, content.offsetWidth || width);
-          if (sweepDir === 'ltr') {
-            const localFront = frontDist - content.offsetLeft;
+          if (phase === 'dispersing') {
+            // Primer clic (salir/revelar): destapa de izquierda -> derecha
+            const localFront = frontX - content.offsetLeft;
             const rightInset = Math.max(0, Math.min(contentW, contentW - localFront));
             content.style.clipPath = `inset(0px ${rightInset.toFixed(1)}px 0px 0px)`;
           } else {
-            const cutX = width - frontDist;
-            const leftInset = Math.max(0, Math.min(contentW, cutX - content.offsetLeft));
+            // Segundo clic (entrar/ocultar): vuelve a tapar de izquierda -> derecha
+            const leftInset = Math.max(0, Math.min(contentW, frontX - content.offsetLeft));
             content.style.clipPath = `inset(0px 0px 0px ${leftInset.toFixed(1)}px)`;
           }
         } else {
@@ -514,11 +513,11 @@ export function PrivacySpoiler({
       }
 
       if (backdrop) {
-        const inner = Math.max(0, frontDist - 18);
-        const outer = frontDist + 4;
-        const dirCss = sweepDir === 'ltr' ? 'to right' : 'to left';
-        const mask = `linear-gradient(${dirCss}, transparent ${inner.toFixed(1)}px, black ${outer.toFixed(1)}px)`;
         backdrop.style.opacity = '1';
+        const mask =
+          phase === 'dispersing'
+            ? `linear-gradient(to right, transparent ${Math.max(0, frontX - 18).toFixed(1)}px, black ${(frontX + 4).toFixed(1)}px)`
+            : `linear-gradient(to right, black ${Math.max(0, frontX - 4).toFixed(1)}px, transparent ${(frontX + 18).toFixed(1)}px)`;
         backdrop.style.maskImage = mask;
         backdrop.style.setProperty('-webkit-mask-image', mask);
       }
@@ -551,20 +550,12 @@ export function PrivacySpoiler({
     const maxRadius =
       Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 18;
     const anim = isRevealed ? revealAnimationRef.current : hideAnimationRef.current;
-    // Si abre y cierra con sweep, conserva la dirección del revelado para rebobinar siempre consistente
-    const sweepDir: 'ltr' | 'rtl' =
-      isRevealed || activeWaveRef.current.animation !== 'sweep'
-        ? burstOriginRef.current && origin.x > width * 0.55
-          ? 'rtl'
-          : 'ltr'
-        : activeWaveRef.current.sweepDir;
 
     activeWaveRef.current = {
       animation: anim,
       x: origin.x,
       y: origin.y,
       maxRadius,
-      sweepDir,
       width
     };
     const now = typeof performance !== 'undefined' ? performance.now() : 0;
@@ -577,9 +568,8 @@ export function PrivacySpoiler({
         p.waveTriggeredAt = null;
 
         if (anim === 'sweep') {
-          p.waveDist = sweepDir === 'ltr' ? p.x : width - p.x;
-          const dirSign = sweepDir === 'ltr' ? 1 : -1;
-          p.burstVx = dirSign * (2.2 + Math.random() * 2.6) * strength;
+          p.waveDist = p.x;
+          p.burstVx = (2.2 + Math.random() * 2.6) * strength;
           p.burstVy = (Math.random() - 0.5) * 1.6 * strength;
         } else {
           const dx = p.x - origin.x;
@@ -605,9 +595,7 @@ export function PrivacySpoiler({
           const p = nextParticles[i];
           p.waveDist =
             anim === 'sweep'
-              ? sweepDir === 'ltr'
-                ? p.homeX
-                : width - p.homeX
+              ? p.homeX
               : Math.hypot(p.homeX - origin.x, p.homeY - origin.y);
           p.waveTriggeredAt = null;
         }
@@ -645,7 +633,7 @@ export function PrivacySpoiler({
 
       ctx.fillStyle = colorRef.current;
       const particles = particlesRef.current;
-      const { animation: anim, x: ox, y: oy, maxRadius, sweepDir } = activeWaveRef.current;
+      const { animation: anim, x: ox, y: oy, maxRadius } = activeWaveRef.current;
       const timings = resolveTimings(anim, animationDurationRef.current);
 
       let progress = 0;
@@ -689,9 +677,11 @@ export function PrivacySpoiler({
           applyVisualMasks(progress, 'condensing');
           if (anim === 'burst') {
             burstGlobalFade = easeOutCubic(progress);
+          } else if (anim === 'sweep') {
+            // Sweep siempre barre izquierda -> derecha (0 -> width + 22) al volver a cubrir
+            frontDist = easeOutCubic(progress) * (width + 22);
           } else {
-            const span = anim === 'ripple' ? maxRadius : width + 22;
-            frontDist = (1 - easeOutCubic(progress)) * span;
+            frontDist = (1 - easeOutCubic(progress)) * maxRadius;
           }
         }
       }
@@ -741,7 +731,8 @@ export function PrivacySpoiler({
             if (anim === 'burst') {
               localFade = burstGlobalFade;
             } else if (frontDist !== null) {
-              const edgeDist = p.waveDist - frontDist;
+              // En sweep las partículas aparecen detrás del frente izquierda->derecha (waveDist <= frontDist)
+              const edgeDist = anim === 'sweep' ? frontDist - p.waveDist : p.waveDist - frontDist;
               if (edgeDist < -4) continue;
               localFade = Math.min(1, Math.max(0, (edgeDist + 4) / 20));
             }
@@ -760,8 +751,8 @@ export function PrivacySpoiler({
         ctx.fill();
       }
 
-      // Frente luminoso sutil para ripple (anillo circular) o sweep (haz vertical)
-      if (phase === 'dispersing' && frontDist !== null && progress < 0.96) {
+      // Frente luminoso sutil para ripple (anillo circular) o sweep (haz vertical izquierda -> derecha)
+      if (frontDist !== null && progress < 0.96 && (phase === 'dispersing' || (phase === 'condensing' && anim === 'sweep'))) {
         const lineAlpha = (1 - progress) * 0.28;
         if (lineAlpha > 0.01) {
           ctx.strokeStyle = colorRef.current;
@@ -771,9 +762,8 @@ export function PrivacySpoiler({
           if (anim === 'ripple') {
             ctx.arc(ox, oy, frontDist, 0, Math.PI * 2);
           } else if (anim === 'sweep') {
-            const lineX = sweepDir === 'ltr' ? frontDist : width - frontDist;
-            ctx.moveTo(lineX, 0);
-            ctx.lineTo(lineX, height);
+            ctx.moveTo(frontDist, 0);
+            ctx.lineTo(frontDist, height);
           }
           ctx.stroke();
         }
@@ -828,7 +818,7 @@ export function PrivacySpoiler({
         } else {
           const nextParticles = createParticles(width, height, density, speed, sizeMultiplier);
           if (phase === 'condensing') {
-            const { animation: anim, x: ox, y: oy, sweepDir } = activeWaveRef.current;
+            const { animation: anim, x: ox, y: oy } = activeWaveRef.current;
             activeWaveRef.current.width = width;
             activeWaveRef.current.maxRadius =
               Math.hypot(Math.max(ox, width - ox), Math.max(oy, height - oy)) + 18;
@@ -836,9 +826,7 @@ export function PrivacySpoiler({
               const p = nextParticles[i];
               p.waveDist =
                 anim === 'sweep'
-                  ? sweepDir === 'ltr'
-                    ? p.homeX
-                    : width - p.homeX
+                  ? p.homeX
                   : Math.hypot(p.homeX - ox, p.homeY - oy);
               p.waveTriggeredAt = null;
             }

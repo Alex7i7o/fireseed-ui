@@ -21,7 +21,7 @@ export interface PrivacySpoilerProps {
    * Estilo de animación general al revelar y ocultar (atajo para ambas; sobrescribe el default de la variante):
    * - 'burst': Dispersión radial clásica de todas las partículas juntas (default en `pill`).
    * - 'ripple': Onda circular expansiva desde el punto exacto donde tocás (default en `solid`).
-   * - 'sweep': Barrido horizontal tipo cortina hacia la derecha o izquierda según el lado tocado (default en `ghost`).
+   * - 'sweep': Barrido horizontal tipo cortina siempre de izquierda a derecha, tanto al revelar como al ocultar (default en `ghost`).
    */
   animation?: PrivacySpoilerAnimation;
 

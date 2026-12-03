@@ -88,7 +88,7 @@ const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 3. ghost: sin fondo ni borde · animación por defecto: "sweep" (barrido izquierda/derecha) */}
+{/* 3. ghost: sin fondo ni borde · animación por defecto: "sweep" (barrido izquierda -> derecha) */}
 <PrivacySpoiler variant="ghost" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
@@ -601,7 +601,7 @@ ${props.join('\n')}
             Las 3 Variantes y sus 3 Animaciones (Modo Oscuro y Modo Claro)
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Cada variante tiene su propia estructura visual <strong>y su propia animación por defecto</strong> (que igual podés cambiar libremente con la prop <code className="text-[#FBBF24]">animation</code>): <code className="text-[#FBBF24]">pill</code> → <code className="text-[#9EA2E2]">burst</code> (dispersión radial clásica), <code className="text-[#FBBF24]">solid</code> → <code className="text-[#9EA2E2]">ripple</code> (onda circular expansiva desde el punto que tocás) y <code className="text-[#FBBF24]">ghost</code> → <code className="text-[#9EA2E2]">sweep</code> (barrido horizontal izquierda/derecha según de qué lado toques).
+            Cada variante tiene su propia estructura visual <strong>y su propia animación por defecto</strong> (que igual podés cambiar libremente con <code className="text-[#FBBF24]">animation</code>, <code className="text-[#FBBF24]">revealAnimation</code> y <code className="text-[#FBBF24]">hideAnimation</code>): <code className="text-[#FBBF24]">pill</code> → <code className="text-[#9EA2E2]">burst</code> (dispersión radial clásica), <code className="text-[#FBBF24]">solid</code> → <code className="text-[#9EA2E2]">ripple</code> (onda circular expansiva desde el punto que tocás) y <code className="text-[#FBBF24]">ghost</code> → <code className="text-[#9EA2E2]">sweep</code> (barrido horizontal siempre de izquierda a derecha).
           </p>
         </div>
 
