@@ -44,7 +44,7 @@ type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
 
 const MIN_PARTICLES = 32;
 const MAX_PARTICLES = 340;
-const PARTICLE_BURST_LIFE_MS = 260;
+const PARTICLE_BURST_LIFE_MS = 320;
 
 const ANIMATION_TIMINGS: Record<
   PrivacySpoilerAnimation,
@@ -250,10 +250,11 @@ export function PrivacySpoiler({
   const backdropRef = useRef<HTMLSpanElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const particlesRef = useRef<Particle[]>([]);
-  const sizeRef = useRef<{ width: number; height: number; dpr: number }>({
+  const sizeRef = useRef<{ width: number; height: number; dpr: number; left: number | null }>({
     width: 0,
     height: 0,
-    dpr: 1
+    dpr: 1,
+    left: null
   });
   const colorRef = useRef<string>('#FFF6DF');
 
@@ -536,16 +537,16 @@ export function PrivacySpoiler({
         if (anim === 'sweep') {
           p.waveDist = sweepDir === 'ltr' ? p.x : width - p.x;
           const dirSign = sweepDir === 'ltr' ? 1 : -1;
-          p.burstVx = dirSign * (1.8 + Math.random() * 2.4) * strength;
-          p.burstVy = (Math.random() - 0.5) * 1.4 * strength;
+          p.burstVx = dirSign * (2.2 + Math.random() * 2.6) * strength;
+          p.burstVy = (Math.random() - 0.5) * 1.6 * strength;
         } else {
           const dx = p.x - origin.x;
           const dy = p.y - origin.y;
           const dist = Math.hypot(dx, dy);
           const angle = Math.atan2(dy, dx) + (Math.random() - 0.5) * 0.48;
           const proximityBoost =
-            anim === 'burst' ? Math.max(0.55, 1.45 - dist / Math.max(width, 60)) : 1;
-          const impulse = (1.5 + Math.random() * 2.1) * proximityBoost * strength;
+            anim === 'burst' ? Math.max(0.6, 1.5 - dist / Math.max(width, 60)) : 1.1;
+          const impulse = (1.85 + Math.random() * 2.45) * proximityBoost * strength;
           p.waveDist = dist;
           p.burstVx = Math.cos(angle) * impulse;
           p.burstVy = Math.sin(angle) * impulse;
@@ -742,7 +743,7 @@ export function PrivacySpoiler({
     [applyVisualMasks]
   );
 
-  // Dimensionar canvas HiDPI/Retina usando tamaño sin escala transform (offsetWidth/offsetHeight)
+  // Dimensionar canvas HiDPI/Retina preservando partículas vivas durante la dispersión
   useEffect(() => {
     const container = containerRef.current;
     const canvas = canvasRef.current;
@@ -754,18 +755,54 @@ export function PrivacySpoiler({
       const height = Math.max(1, Math.round(container.offsetHeight || rect.height));
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
+      const prevWidth = sizeRef.current.width;
+      const prevHeight = sizeRef.current.height;
+      const prevLeft = sizeRef.current.left;
       const sizeChanged =
-        sizeRef.current.width !== width ||
-        sizeRef.current.height !== height ||
+        prevWidth !== width ||
+        prevHeight !== height ||
         sizeRef.current.dpr !== dpr;
 
-      sizeRef.current = { width, height, dpr };
+      sizeRef.current = { width, height, dpr, left: rect.left };
 
       if (sizeChanged || particlesRef.current.length === 0) {
         canvas.width = Math.round(width * dpr);
         canvas.height = Math.round(height * dpr);
         resolveColor();
-        particlesRef.current = createParticles(width, height, density, speed, sizeMultiplier);
+
+        const phase = phaseRef.current;
+        if (phase === 'dispersing' && particlesRef.current.length > 0) {
+          // ¡CRÍTICO! Nunca destruir las partículas explotando/barriendo cuando cambia maskedWidth
+          const shiftX = prevLeft !== null ? prevLeft - rect.left : 0;
+          if (shiftX !== 0) {
+            const liveParticles = particlesRef.current;
+            for (let i = 0; i < liveParticles.length; i++) {
+              liveParticles[i].x += shiftX;
+              liveParticles[i].homeX += shiftX;
+            }
+            activeWaveRef.current.x += shiftX;
+          }
+          activeWaveRef.current.width = width;
+        } else {
+          const nextParticles = createParticles(width, height, density, speed, sizeMultiplier);
+          if (phase === 'condensing') {
+            const { animation: anim, x: ox, y: oy, sweepDir } = activeWaveRef.current;
+            activeWaveRef.current.width = width;
+            activeWaveRef.current.maxRadius =
+              Math.hypot(Math.max(ox, width - ox), Math.max(oy, height - oy)) + 18;
+            for (let i = 0; i < nextParticles.length; i++) {
+              const p = nextParticles[i];
+              p.waveDist =
+                anim === 'sweep'
+                  ? sweepDir === 'ltr'
+                    ? p.homeX
+                    : width - p.homeX
+                  : Math.hypot(p.homeX - ox, p.homeY - oy);
+              p.waveTriggeredAt = null;
+            }
+          }
+          particlesRef.current = nextParticles;
+        }
       } else {
         resolveColor();
       }
