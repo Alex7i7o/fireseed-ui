@@ -1,7 +1,7 @@
 /* Developed by FireSeed - Fueling Innovation */
 import type React from 'react';
 
-export type PrivacySpoilerVariant = 'pill' | 'glow' | 'ghost';
+export type PrivacySpoilerVariant = 'pill' | 'solid' | 'ghost';
 export type PrivacySpoilerParticleSize = 'sm' | 'md' | 'lg' | number;
 
 export interface PrivacySpoilerProps {
@@ -9,10 +9,10 @@ export interface PrivacySpoilerProps {
   children: React.ReactNode;
 
   /**
-   * Variante estructural (el color se controla de forma independiente con `particleColor` o `currentColor`):
-   * - 'pill' (default): Cápsula definida con fondo de buena presencia y borde sutil.
-   * - 'glow': Sin borde, con fondo suave y resplandor/sombra ambiental proyectada detrás.
-   * - 'ghost': Sin fondo ni borde — solo la nube de partículas flotando directo sobre el contenido.
+   * Variante estructural (el color se controla de forma independiente con `particleColor`, `backgroundColor` o clases Tailwind):
+   * - 'pill' (default): Cápsula translúcida con borde sutil.
+   * - 'solid': Cápsula con fondo 100% sólido (sin transparencia) de un color distinto elegible con `backgroundColor`.
+   * - 'ghost': Sin fondo ni borde — solo la nube de partículas flotando directo sobre el espacio del texto.
    */
   variant?: PrivacySpoilerVariant;
 

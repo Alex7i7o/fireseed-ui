@@ -11,25 +11,34 @@ import type {
 } from './PrivacySpoiler.types';
 
 interface Particle {
+  /** Posición base anclada en la grilla estratificada (evita apilamientos para siempre) */
+  homeX: number;
+  homeY: number;
+  /** Posición actual renderizada */
   x: number;
   y: number;
-  vx: number;
-  vy: number;
+  /** Parámetros de órbita orgánica suave alrededor de su ancla */
+  orbitAmpX: number;
+  orbitAmpY: number;
+  orbitFreqX: number;
+  orbitFreqY: number;
+  orbitPhaseX: number;
+  orbitPhaseY: number;
+  /** Velocidad temporal durante la dispersión radial al clic */
   burstVx: number;
   burstVy: number;
   radius: number;
   baseAlpha: number;
-  phase: number;
+  twinklePhase: number;
   twinkleSpeed: number;
 }
 
 type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
 
-const MIN_PARTICLES = 28;
-const MAX_PARTICLES = 320;
+const MIN_PARTICLES = 32;
+const MAX_PARTICLES = 340;
 const DISPERSE_DURATION_MS = 300;
 const CONDENSE_DURATION_MS = 220;
-const EDGE_FADE_PX = 5;
 
 function resolveSizeMultiplier(size: PrivacySpoilerParticleSize): number {
   if (typeof size === 'number' && Number.isFinite(size)) {
@@ -47,8 +56,9 @@ function resolveSizeMultiplier(size: PrivacySpoilerParticleSize): number {
 }
 
 /**
- * Distribución estratificada (Jittered Grid) que garantiza cobertura uniforme
- * en toda la superficie del spoiler, evitando huecos vacíos o líneas en los bordes.
+ * Distribución estratificada con anclas locales (Jittered Grid + Órbita Lissajous).
+ * Cada partícula oscila suavemente alrededor de su celda asignada, garantizando
+ * cobertura 100% uniforme en toda la cápsula sin apilamientos en bordes nunca.
  */
 function createParticles(
   width: number,
@@ -62,37 +72,52 @@ function createParticles(
   const count = Math.max(MIN_PARTICLES, Math.min(MAX_PARTICLES, target));
 
   const aspect = Math.max(0.25, width / Math.max(1, height));
-  const cols = Math.max(4, Math.round(Math.sqrt(count * aspect)));
-  const rows = Math.max(2, Math.ceil(count / cols));
-  const cellW = width / cols;
-  const cellH = height / rows;
+  const cols = Math.max(5, Math.round(Math.sqrt(count * aspect)));
+  const rows = Math.max(2, Math.round(count / cols));
+
+  // Margen interno proporcional para que ninguna partícula se pegue a los bordes
+  const padX = Math.min(5, width * 0.08);
+  const padY = Math.min(4, height * 0.14);
+  const innerW = Math.max(1, width - padX * 2);
+  const innerH = Math.max(1, height - padY * 2);
+  const cellW = innerW / cols;
+  const cellH = innerH / rows;
 
   const particles: Particle[] = [];
 
-  for (let r = 0; r < rows && particles.length < count; r++) {
-    for (let c = 0; c < cols && particles.length < count; c++) {
-      const isForeground = Math.random() > 0.38;
-      const angle = Math.random() * Math.PI * 2;
-      const velocity = (0.3 + Math.random() * 0.75) * speed;
+  for (let r = 0; r < rows; r++) {
+    for (let c = 0; c < cols; c++) {
+      const isForeground = Math.random() > 0.36;
 
-      // Posición aleatoria dentro de su celda con margen suave para evitar concentración en bordes
-      const x = (c + 0.15 + Math.random() * 0.7) * cellW;
-      const y = (r + 0.15 + Math.random() * 0.7) * cellH;
+      // Posición ancla centrada con jitter suave dentro de cada celda
+      const homeX = padX + (c + 0.2 + Math.random() * 0.6) * cellW;
+      const homeY = padY + (r + 0.2 + Math.random() * 0.6) * cellH;
+
+      // Amplitud de órbita acotada para que floten orgánicamente sin salir de su vecindario
+      const maxAmpX = Math.min(4.5, cellW * 0.42);
+      const maxAmpY = Math.min(3.5, cellH * 0.42);
+      const freqBase = Math.max(0.0004, speed * 0.0022);
 
       const baseRadius = isForeground
         ? 0.95 + Math.random() * 0.55
-        : 0.65 + Math.random() * 0.4;
+        : 0.65 + Math.random() * 0.38;
 
       particles.push({
-        x,
-        y,
-        vx: Math.cos(angle) * velocity,
-        vy: Math.sin(angle) * velocity,
+        homeX,
+        homeY,
+        x: homeX,
+        y: homeY,
+        orbitAmpX: maxAmpX * (0.45 + Math.random() * 0.55),
+        orbitAmpY: maxAmpY * (0.45 + Math.random() * 0.55),
+        orbitFreqX: freqBase * (0.7 + Math.random() * 0.7),
+        orbitFreqY: freqBase * (0.7 + Math.random() * 0.7),
+        orbitPhaseX: Math.random() * Math.PI * 2,
+        orbitPhaseY: Math.random() * Math.PI * 2,
         burstVx: 0,
         burstVy: 0,
         radius: baseRadius * sizeMultiplier,
-        baseAlpha: isForeground ? 0.62 + Math.random() * 0.3 : 0.34 + Math.random() * 0.24,
-        phase: Math.random() * Math.PI * 2,
+        baseAlpha: isForeground ? 0.65 + Math.random() * 0.3 : 0.35 + Math.random() * 0.24,
+        twinklePhase: Math.random() * Math.PI * 2,
         twinkleSpeed: 0.002 + Math.random() * 0.0026
       });
     }
@@ -113,10 +138,9 @@ function getVariantBackdropStyle(
   switch (variant) {
     case 'ghost':
       return customBackground ? { backgroundColor: customBackground } : null;
-    case 'glow':
+    case 'solid':
       return {
-        backgroundColor: customBackground ?? `color-mix(in srgb, ${tintColor} 16%, transparent)`,
-        boxShadow: `0 0 22px -2px color-mix(in srgb, ${tintColor} 44%, transparent), 0 4px 14px -4px color-mix(in srgb, ${tintColor} 30%, transparent)`
+        backgroundColor: customBackground ?? '#241142'
       };
     case 'pill':
     default:
@@ -129,7 +153,7 @@ function getVariantBackdropStyle(
 
 /**
  * Envoltorio de privacidad estilo Telegram Spoiler / Apple Invisible Ink.
- * Combina HTML5 Canvas 2D (distribución uniforme sin líneas en bordes + dispersión radial física)
+ * Combina HTML5 Canvas 2D (órbita anclada uniforme sin apilamientos + dispersión radial física)
  * con Framer Motion springs (feedback táctil, reveal/hide elástico interrumpible).
  */
 export function PrivacySpoiler({
@@ -145,11 +169,11 @@ export function PrivacySpoiler({
   particleColor,
   backgroundColor,
   particleSize = 'md',
-  density = 0.85,
+  density = 1.0,
   speed = 0.35,
   burstStrength = 1,
   fps = 30,
-  borderRadius = '0.5rem',
+  borderRadius,
   className,
   ariaLabel
 }: PrivacySpoilerProps) {
@@ -159,7 +183,8 @@ export function PrivacySpoiler({
 
   const tintColor = particleColor ?? 'currentColor';
   const variantBackdropStyle = getVariantBackdropStyle(variant, tintColor, backgroundColor);
-  const effectiveParticleColor = particleColor;
+  const effectiveParticleColor =
+    particleColor ?? (variant === 'solid' && !backgroundColor ? '#FFF6DF' : undefined);
   const sizeMultiplier = resolveSizeMultiplier(particleSize);
 
   const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
@@ -254,7 +279,7 @@ export function PrivacySpoiler({
     }
   };
 
-  // Resolver color efectivo de las partículas (prop > variante > currentColor del contenedor)
+  // Resolver color efectivo de las partículas (particleColor > currentColor del contenedor)
   const resolveColor = useCallback(() => {
     if (typeof window === 'undefined') return;
     const el = canvasRef.current ?? containerRef.current;
@@ -295,7 +320,7 @@ export function PrivacySpoiler({
     return () => observer.disconnect();
   }, []);
 
-  // Sincronizar color cuando cambia el tema o las props de color/variante
+  // Sincronizar color cuando cambia el tema, className o particleColor
   useEffect(() => {
     resolveColor();
     if (typeof document === 'undefined' || typeof MutationObserver === 'undefined') return;
@@ -306,7 +331,7 @@ export function PrivacySpoiler({
       attributeFilter: ['class', 'data-theme', 'style']
     });
     return () => observer.disconnect();
-  }, [resolveColor]);
+  }, [resolveColor, className]);
 
   // Disparar física de dispersión o condensación al cambiar isRevealed
   useEffect(() => {
@@ -351,7 +376,7 @@ export function PrivacySpoiler({
     burstOriginRef.current = null;
   }, [isRevealed, prefersReducedMotion, density, speed, sizeMultiplier, burstStrength]);
 
-  // Dibujar un frame en el canvas (con edgeFade suave para eliminar cualquier línea en bordes)
+  // Dibujar un frame en el canvas (órbita anclada uniforme — 0 apilamiento en bordes)
   const drawFrame = useCallback((now: number, advance: boolean): boolean => {
     const canvas = canvasRef.current;
     if (!canvas) return false;
@@ -394,8 +419,6 @@ export function PrivacySpoiler({
       }
     }
 
-    const fadeMargin = Math.min(EDGE_FADE_PX, width * 0.2, height * 0.25);
-
     for (let i = 0; i < particles.length; i++) {
       const p = particles[i];
 
@@ -406,41 +429,16 @@ export function PrivacySpoiler({
           p.burstVx *= 0.91;
           p.burstVy *= 0.91;
         } else {
-          p.x += p.vx;
-          p.y += p.vy;
-
-          // Reingreso suave por el lado opuesto con leve variación perpendicular para evitar filas
-          if (p.x < 0) {
-            p.x = width;
-            p.y = Math.random() * height;
-          } else if (p.x > width) {
-            p.x = 0;
-            p.y = Math.random() * height;
-          }
-
-          if (p.y < 0) {
-            p.y = height;
-            p.x = Math.random() * width;
-          } else if (p.y > height) {
-            p.y = 0;
-            p.x = Math.random() * width;
-          }
+          // Órbita Lissajous orgánica anclada a su celda: nunca deriva hacia un costado
+          p.x = p.homeX + Math.sin(now * p.orbitFreqX + p.orbitPhaseX) * p.orbitAmpX;
+          p.y = p.homeY + Math.cos(now * p.orbitFreqY + p.orbitPhaseY) * p.orbitAmpY;
         }
       }
 
-      // Atenuación progresiva cerca de los 4 bordes para que ninguna partícula se vea "pegada" al límite
-      const distEdge = Math.min(p.x, width - p.x, p.y, height - p.y);
-      const edgeFade =
-        phase === 'dispersing'
-          ? 1
-          : fadeMargin > 0
-            ? Math.max(0, Math.min(1, distEdge / fadeMargin))
-            : 1;
-
       const shimmer = advance
-        ? 0.48 + 0.52 * Math.sin(now * p.twinkleSpeed + p.phase)
+        ? 0.45 + 0.55 * Math.sin(now * p.twinkleSpeed + p.twinklePhase)
         : 0.78;
-      const alpha = Math.max(0, Math.min(0.95, p.baseAlpha * shimmer * globalFade * edgeFade));
+      const alpha = Math.max(0, Math.min(0.95, p.baseAlpha * shimmer * globalFade));
       if (alpha <= 0.015) continue;
 
       ctx.globalAlpha = alpha;
@@ -485,7 +483,6 @@ export function PrivacySpoiler({
       drawFrame(typeof performance !== 'undefined' ? performance.now() : 0, false);
     };
 
-    // Regenerar partículas siempre que cambien densidad, velocidad o tamaño de partícula
     particlesRef.current = [];
     syncSize();
 
@@ -552,7 +549,7 @@ export function PrivacySpoiler({
 
   const resolvedBackdropStyle: React.CSSProperties | null = variantBackdropStyle
     ? {
-        borderRadius,
+        ...(borderRadius ? { borderRadius } : undefined),
         ...variantBackdropStyle
       }
     : null;
@@ -596,12 +593,11 @@ export function PrivacySpoiler({
           : undefined
       }
       style={{
-        borderRadius,
+        ...(borderRadius ? { borderRadius } : undefined),
         minWidth: !isRevealed && maskedWidth ? maskedWidth : undefined
       }}
       className={cn(
-        'relative inline-flex items-center align-baseline tabular-nums',
-        variant === 'glow' ? 'overflow-visible' : 'overflow-hidden',
+        'relative inline-flex items-center align-baseline tabular-nums rounded-lg overflow-hidden',
         canClickToggle
           ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent'
           : revealOn === 'hover' && allowIndividualToggle
@@ -639,7 +635,7 @@ export function PrivacySpoiler({
         {children}
       </motion.span>
 
-      {/* Cápsula de fondo de la variante (omitida en variant="ghost" salvo que se pase backgroundColor) */}
+      {/* Cápsula de fondo (hereda border-radius de Tailwind con rounded-[inherit]) */}
       {resolvedBackdropStyle && (
         <motion.span
           aria-hidden="true"
@@ -650,16 +646,16 @@ export function PrivacySpoiler({
           }}
           transition={backdropTransition}
           style={resolvedBackdropStyle}
-          className="pointer-events-none absolute inset-0"
+          className="pointer-events-none absolute inset-0 rounded-[inherit]"
         />
       )}
 
       {/* Capa de nube de partículas (permanece activa 300ms durante la dispersión radial física) */}
       <span
         aria-hidden="true"
-        style={{ borderRadius }}
+        style={borderRadius ? { borderRadius } : undefined}
         className={cn(
-          'pointer-events-none absolute inset-0 overflow-hidden',
+          'pointer-events-none absolute inset-0 overflow-hidden rounded-[inherit]',
           isRevealed && !isAnimatingBurst && 'opacity-0'
         )}
       >

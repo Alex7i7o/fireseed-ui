@@ -22,7 +22,8 @@ import {
   ShieldAlert,
   SlidersHorizontal,
   Sparkles,
-  Sun
+  Sun,
+  Wind
 } from 'lucide-react';
 
 // ==============================================================================
@@ -64,37 +65,73 @@ const codigoAnatomia = `import {
   </Header>
 
   <Main>
-    <PrivacySpoiler variant="glow" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
+    <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
     <PrivacySpoiler variant="ghost" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
   </Main>
 </PrivacyProvider>`;
 
 const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
 
-{/* 1. pill (default): cápsula con fondo presente y borde sutil */}
+{/* 1. pill (default): cápsula translúcida con borde sutil */}
 <PrivacySpoiler variant="pill" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 2. glow: sin borde, con fondo suave y resplandor / sombra ambiental detrás */}
-<PrivacySpoiler variant="glow" maskedWidth="10ch">
+{/* 2. solid: fondo 100% sólido (sin transparencia) del color que elijas */}
+<PrivacySpoiler
+  variant="solid"
+  backgroundColor="#2E1065"
+  particleColor="#FBBF24"
+  maskedWidth="10ch"
+>
+  $ 1.840.000
+</PrivacySpoiler>
+
+{/* En modo claro también podés usar un bloque 100% sólido de alto contraste */}
+<PrivacySpoiler
+  variant="solid"
+  backgroundColor="#1E293B"
+  particleColor="#F8FAFC"
+  maskedWidth="10ch"
+>
   $ 1.840.000
 </PrivacySpoiler>
 
 {/* 3. ghost: sin fondo ni borde — solo partículas flotando directo sobre el texto */}
 <PrivacySpoiler variant="ghost" maskedWidth="10ch">
   $ 1.840.000
+</PrivacySpoiler>`;
+
+const codigoTailwind = `import { PrivacySpoiler, PrivacyToggle } from 'fireseed-ui';
+
+{/* 1. Color automático con text-*: las partículas heredan el color de Tailwind */}
+<PrivacySpoiler className="text-emerald-400 px-3 py-1 rounded-full text-lg font-bold">
+  $ 1.840.000
 </PrivacySpoiler>
 
-{/* El color es 100% independiente de la variante: podés combinar cualquiera con particleColor / backgroundColor */}
+{/* 2. Modo claro / oscuro nativo con prefijo dark: de Tailwind */}
 <PrivacySpoiler
-  variant="glow"
-  particleColor="#FBBF24"
-  backgroundColor="rgba(251, 191, 36, 0.22)"
-  maskedWidth="11ch"
+  variant="pill"
+  className="text-slate-900 dark:text-amber-400 px-3 py-1 rounded-xl font-mono"
+  maskedWidth="10ch"
 >
-  $ 14.850.000
-</PrivacySpoiler>`;
+  $ 945.200
+</PrivacySpoiler>
+
+{/* 3. Alineación y ancho completo dentro de tablas o tarjetas KPI */}
+<PrivacySpoiler
+  variant="solid"
+  backgroundColor="#1E1B4B"
+  className="w-full justify-center px-4 py-2 rounded-2xl text-2xl font-extrabold text-sky-300"
+>
+  $ 3.420.000
+</PrivacySpoiler>
+
+{/* 4. Personalizar el botón PrivacyToggle directamente con Tailwind */}
+<PrivacyToggle
+  variant="pill"
+  className="bg-indigo-600 text-white border-indigo-500 hover:bg-indigo-700 hover:text-white shadow-md"
+/>`;
 
 const codigoControlado = `import { useState } from 'react';
 import { PrivacySpoiler } from 'fireseed-ui';
@@ -105,7 +142,8 @@ export function SaldoControlado() {
   return (
     <div className="flex items-center gap-4">
       <PrivacySpoiler
-        variant="glow"
+        variant="solid"
+        backgroundColor="#2E1065"
         revealed={visible}
         onRevealChange={setVisible}
         maskedWidth="10ch"
@@ -168,7 +206,7 @@ export function EstadisticasDashboard() {
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <KpiCard
           title="Facturación del Mes"
-          value={<PrivacySpoiler variant="glow" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
+          value={<PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
         />
         <KpiCard
           title="Ticket Promedio"
@@ -190,6 +228,14 @@ const COLOR_PRESETS = [
   { label: 'Celeste', value: '#38BDF8' },
   { label: 'Violeta', value: '#A78BFA' },
   { label: 'Rosa', value: '#F472B6' }
+] as const;
+
+const SOLID_BG_PRESETS = [
+  { label: 'Violeta', value: '#2E1065' },
+  { label: 'Pizarra', value: '#1E293B' },
+  { label: 'Índigo', value: '#312E81' },
+  { label: 'Esmeralda', value: '#064E3B' },
+  { label: 'Gris Claro', value: '#CBD5E1' }
 ] as const;
 
 const SAMPLE_TRANSACTIONS = [
@@ -251,7 +297,7 @@ function DashboardLiveDemo() {
               Facturación Mes
             </span>
             <div className="text-xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler variant="glow" maskedWidth="10ch" className="px-2 py-0.5">
+              <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch" className="px-2 py-0.5">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -341,7 +387,8 @@ function ControlledDemo() {
         </span>
         <strong className="text-xl font-extrabold text-[#FBBF24]">
           <PrivacySpoiler
-            variant="glow"
+            variant="solid"
+            backgroundColor="#2E1065"
             revealed={visible}
             onRevealChange={setVisible}
             maskedWidth="10ch"
@@ -365,11 +412,12 @@ function ControlledDemo() {
 
 export function PrivacySpoilerDocs() {
   // Estado del Laboratorio Interactivo con Generador de Código en Vivo
-  const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('glow');
+  const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('solid');
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
   const [labColor, setLabColor] = useState<string>('#FBBF24');
-  const [density, setDensity] = useState(0.85);
+  const [labBgColor, setLabBgColor] = useState<string>('#2E1065');
+  const [density, setDensity] = useState(1.0);
   const [speed, setSpeed] = useState(0.35);
   const [burstStrength, setBurstStrength] = useState(1.0);
   const [fps, setFps] = useState(30);
@@ -378,10 +426,11 @@ export function PrivacySpoilerDocs() {
   const generatedLabCode = useMemo(() => {
     const props: string[] = [];
     if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
+    if (labVariant === 'solid' && labBgColor) props.push(`  backgroundColor="${labBgColor}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
     if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
     if (labColor) props.push(`  particleColor="${labColor}"`);
-    if (density !== 0.85) props.push(`  density={${density.toFixed(2)}}`);
+    if (density !== 1.0) props.push(`  density={${density.toFixed(2)}}`);
     if (speed !== 0.35) props.push(`  speed={${speed.toFixed(2)}}`);
     if (burstStrength !== 1.0) props.push(`  burstStrength={${burstStrength.toFixed(1)}}`);
     if (fps !== 30) props.push(`  fps={${fps}}`);
@@ -399,7 +448,7 @@ ${props.join('\n')}
     </PrivacySpoiler>
   );
 }`;
-  }, [labVariant, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
+  }, [labVariant, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
 
   return (
     <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
@@ -443,7 +492,7 @@ ${props.join('\n')}
               Facturación del Mes
             </span>
             <div className="text-3xl font-extrabold text-[#FBBF24]">
-              <PrivacySpoiler variant="glow" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
+              <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch" className="px-2.5 py-0.5 justify-center">
                 $ 1.840.000
               </PrivacySpoiler>
             </div>
@@ -537,12 +586,12 @@ ${props.join('\n')}
             Las 3 Variantes Estructurales (Modo Oscuro y Modo Claro)
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Las variantes cambian la <strong>estructura visual</strong> de la máscara — no solo el color (el color se controla aparte con <code className="text-[#FBBF24]">particleColor</code> o <code className="text-[#9EA2E2]">currentColor</code>): <code className="text-[#FBBF24]">pill</code> (cápsula con borde y fondo presente), <code className="text-[#FBBF24]">glow</code> (sin borde, con fondo y halo/sombra ambiental) y <code className="text-[#FBBF24]">ghost</code> (sin fondo, solo partículas flotando directo sobre el espacio del texto).
+            Las variantes cambian la <strong>estructura visual</strong> de la máscara — no solo el color: <code className="text-[#FBBF24]">pill</code> (cápsula traslúcida con borde), <code className="text-[#FBBF24]">solid</code> (bloque 100% opaco de un color sólido distinto al fondo elegido con <code className="text-[#9EA2E2]">backgroundColor</code>) y <code className="text-[#FBBF24]">ghost</code> (sin fondo ni borde, solo partículas flotando sobre el espacio del texto).
           </p>
         </div>
 
         <ComponentPlayground
-          title="Comparativa Estructural: pill · glow · ghost"
+          title="Comparativa Estructural: pill · solid · ghost"
           description="Las 3 variantes sobre fondo oscuro y fondo claro, manteniendo maskedWidth='11ch' para ocultar la magnitud de la cifra."
           code={codigoVariantes}
           filename="PrivacyVariantes.tsx"
@@ -555,13 +604,13 @@ ${props.join('\n')}
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
                   <Moon className="w-3.5 h-3.5" /> Modo Oscuro
                 </span>
-                <span className="text-[10px] font-mono text-[#9EA2E2]/70">pill · glow · ghost</span>
+                <span className="text-[10px] font-mono text-[#9EA2E2]/70">pill · solid · ghost</span>
               </div>
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-[#FFF6DF] font-mono block">variant=&quot;pill&quot;</span>
-                    <span className="text-[10px] text-[#9EA2E2]/65">Con fondo + borde</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Cápsula traslúcida + borde</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
                     <PrivacySpoiler variant="pill" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
@@ -571,11 +620,17 @@ ${props.join('\n')}
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
-                    <span className="text-[#FFF6DF] font-mono block">variant=&quot;glow&quot;</span>
-                    <span className="text-[10px] text-[#9EA2E2]/65">Sin borde + halo/sombra</span>
+                    <span className="text-[#FFF6DF] font-mono block">variant=&quot;solid&quot;</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Fondo 100% sólido a elección</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
-                    <PrivacySpoiler variant="glow" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
+                    <PrivacySpoiler
+                      variant="solid"
+                      backgroundColor="#2E1065"
+                      particleColor="#FBBF24"
+                      maskedWidth="11ch"
+                      className="px-2.5 py-0.5 justify-end"
+                    >
                       $ 1.840.000
                     </PrivacySpoiler>
                   </strong>
@@ -600,19 +655,19 @@ ${props.join('\n')}
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-800">
                   <Sun className="w-3.5 h-3.5" /> Modo Claro
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">opacidad firme vs sin fondo</span>
+                <span className="text-[10px] font-mono text-slate-500">traslúcida · sólida · sin fondo</span>
               </div>
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-slate-900 font-mono block">variant=&quot;pill&quot;</span>
-                    <span className="text-[10px] text-slate-500">Cápsula con opacidad firme</span>
+                    <span className="text-[10px] text-slate-500">Cápsula traslúcida + borde</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
                       variant="pill"
                       particleColor="#0F172A"
-                      backgroundColor="rgba(15, 23, 42, 0.22)"
+                      backgroundColor="rgba(15, 23, 42, 0.18)"
                       maskedWidth="11ch"
                       className="px-2.5 py-0.5 justify-end"
                     >
@@ -622,14 +677,14 @@ ${props.join('\n')}
                 </div>
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
-                    <span className="text-slate-900 font-mono block">variant=&quot;glow&quot;</span>
-                    <span className="text-[10px] text-slate-500">Sin borde + sombra suave</span>
+                    <span className="text-slate-900 font-mono block">variant=&quot;solid&quot;</span>
+                    <span className="text-[10px] text-slate-500">Bloque 100% sólido contrastante</span>
                   </div>
-                  <strong className="text-base sm:text-lg font-extrabold text-indigo-900">
+                  <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
-                      variant="glow"
-                      particleColor="#3730A3"
-                      backgroundColor="rgba(55, 48, 163, 0.2)"
+                      variant="solid"
+                      backgroundColor="#1E293B"
+                      particleColor="#F8FAFC"
                       maskedWidth="11ch"
                       className="px-2.5 py-0.5 justify-end"
                     >
@@ -659,6 +714,95 @@ ${props.join('\n')}
         </ComponentPlayground>
 
         <CodeBlock code={codigoVariantes} language="tsx" filename="PrivacyVariantes.tsx" />
+      </section>
+
+      {/* ==================================================================== */}
+      {/* 5B. ESTILIZADO CON TAILWIND CSS                                      */}
+      {/* ==================================================================== */}
+      <section className="space-y-5">
+        <div className="space-y-1.5">
+          <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
+            <Wind className="w-5 h-5 text-[#FBBF24]" />
+            Estilizado con Tailwind CSS
+          </h2>
+          <p className="text-sm text-[#FFF6DF]/75">
+            Tanto <code className="text-[#FBBF24]">&lt;PrivacySpoiler /&gt;</code> como <code className="text-[#FBBF24]">&lt;PrivacyToggle /&gt;</code> aceptan <code className="text-[#9EA2E2]">className</code> con <code className="text-[#9EA2E2]">tailwind-merge</code> integrado: podés controlar color de partículas, bordes redondeados, relleno, ancho completo y modo oscuro directo con utilidades de Tailwind sin escribir CSS aparte.
+          </p>
+        </div>
+
+        <ComponentPlayground
+          title="Recetas Directas con Clases Tailwind"
+          description="El color text-* tiñe automáticamente las partículas (currentColor) y rounded-* se hereda en el fondo y el canvas."
+          code={codigoTailwind}
+          filename="PrivacyConTailwind.tsx"
+          previewClassName="p-5 sm:p-7 bg-[#0B0217]"
+        >
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 w-full">
+            <div className="p-4 rounded-2xl bg-[#120524] border border-emerald-500/25 flex flex-col items-center justify-center gap-2 text-center">
+              <span className="text-[10px] font-mono text-emerald-300/80">
+                text-emerald-400 · rounded-full
+              </span>
+              <PrivacySpoiler className="text-emerald-400 text-lg font-extrabold px-3.5 py-1 rounded-full">
+                $ 450.000
+              </PrivacySpoiler>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#120524] border border-indigo-400/25 flex flex-col items-center justify-center gap-2 text-center">
+              <span className="text-[10px] font-mono text-indigo-300/80">
+                variant=&quot;solid&quot; · w-full · rounded-2xl
+              </span>
+              <PrivacySpoiler
+                variant="solid"
+                backgroundColor="#312E81"
+                particleColor="#E0E7FF"
+                className="w-full justify-center py-2 px-3 rounded-2xl text-lg font-bold tracking-tight text-indigo-100"
+              >
+                $ 14.850.000
+              </PrivacySpoiler>
+            </div>
+
+            <div className="p-4 rounded-2xl bg-[#120524] border border-[#FBBF24]/25 flex flex-col items-center justify-center gap-2 text-center">
+              <span className="text-[10px] font-mono text-[#FBBF24]/80">
+                PrivacyToggle + className
+              </span>
+              <PrivacyProvider>
+                <PrivacyToggle
+                  variant="pill"
+                  className="bg-[#1A0B2E] border-[#FBBF24]/40 text-[#FBBF24] hover:bg-[#FBBF24]/15 rounded-full"
+                />
+              </PrivacyProvider>
+            </div>
+          </div>
+        </ComponentPlayground>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">text-* / dark:text-*</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Si no pasás <code className="text-[#9EA2E2]">particleColor</code>, el canvas toma el color del texto automáticamente (incluso al cambiar de tema claro/oscuro).
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">rounded-full / rounded-2xl</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              La cápsula y el canvas usan <code className="text-[#9EA2E2]">rounded-[inherit]</code>, así que cualquier radio Tailwind recorta las partículas limpiamente.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">px-* · py-* · w-full</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              El ResizeObserver recalcula la grilla de partículas al instante si agrandás el relleno, el tamaño de fuente o lo hacés <code className="text-[#9EA2E2]">w-full</code>.
+            </p>
+          </div>
+          <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
+            <code className="text-[#FBBF24] font-bold">justify-center / justify-end</code>
+            <p className="text-[#FFF6DF]/75 leading-relaxed">
+              Como es <code className="text-[#9EA2E2]">inline-flex</code>, alineás montos a la derecha en tablas financieras o al centro en tarjetas KPI.
+            </p>
+          </div>
+        </div>
+
+        <CodeBlock code={codigoTailwind} language="tsx" filename="PrivacyConTailwind.tsx" />
       </section>
 
       {/* ==================================================================== */}
@@ -741,6 +885,7 @@ ${props.join('\n')}
               <div className="text-3xl sm:text-4xl font-extrabold text-[#FFF6DF]">
                 <PrivacySpoiler
                   variant={labVariant}
+                  backgroundColor={labVariant === 'solid' ? labBgColor : undefined}
                   particleSize={labSize}
                   revealOn={labRevealOn}
                   particleColor={labColor || undefined}
@@ -764,7 +909,7 @@ ${props.join('\n')}
                   variant
                 </span>
                 <div className="flex gap-1.5">
-                  {(['pill', 'glow', 'ghost'] as const).map((v) => (
+                  {(['pill', 'solid', 'ghost'] as const).map((v) => (
                     <button
                       key={v}
                       type="button"
@@ -854,6 +999,49 @@ ${props.join('\n')}
                 </div>
               </div>
             </div>
+
+            {/* Selector de color de fondo 100% sólido (cuando variant="solid") */}
+            {labVariant === 'solid' && (
+              <div className="p-3.5 rounded-xl bg-[#120524] border border-[#FBBF24]/25 flex flex-wrap items-center justify-between gap-3 text-xs">
+                <div className="space-y-0.5">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24] block">
+                    backgroundColor (100% sólido)
+                  </span>
+                  <span className="text-[11px] text-[#9EA2E2]/75">
+                    Elegí un preset o cualquier color hexadecimal distinto al fondo de tu página
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {SOLID_BG_PRESETS.map((bg) => (
+                    <button
+                      key={bg.label}
+                      type="button"
+                      onClick={() => setLabBgColor(bg.value)}
+                      className={`h-7 px-2.5 rounded-lg font-mono text-[10px] border flex items-center gap-1.5 transition-all cursor-pointer ${
+                        labBgColor === bg.value
+                          ? 'border-[#FBBF24] bg-[#FBBF24]/20 text-[#FFF6DF] font-bold'
+                          : 'border-[#9EA2E2]/20 bg-[#1A0B2E] text-[#9EA2E2]'
+                      }`}
+                    >
+                      <span
+                        className="w-3 h-3 rounded-sm border border-white/25 inline-block"
+                        style={{ backgroundColor: bg.value }}
+                      />
+                      <span>{bg.label}</span>
+                    </button>
+                  ))}
+                  <label className="h-7 px-2 rounded-lg font-mono text-[10px] border border-[#9EA2E2]/25 bg-[#1A0B2E] text-[#9EA2E2] flex items-center gap-1.5 cursor-pointer">
+                    <input
+                      type="color"
+                      value={labBgColor}
+                      onChange={(e) => setLabBgColor(e.target.value)}
+                      className="w-4 h-4 rounded border-0 bg-transparent cursor-pointer"
+                    />
+                    <span>Custom</span>
+                  </label>
+                </div>
+              </div>
+            )}
 
             {/* Sliders numéricos de física */}
             <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
@@ -1049,9 +1237,9 @@ ${props.join('\n')}
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">variant</td>
-                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;pill&apos; | &apos;glow&apos; | &apos;ghost&apos;</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;pill&apos; | &apos;solid&apos; | &apos;ghost&apos;</td>
                   <td className="p-3 font-mono">&apos;pill&apos;</td>
-                  <td className="p-3">Estructura de la máscara: cápsula con borde y fondo (pill), sin borde con halo/sombra (glow) o sin fondo solo partículas (ghost).</td>
+                  <td className="p-3">Estructura de la máscara: cápsula traslúcida con borde (pill), bloque 100% sólido de color elegible (solid) o sin fondo solo partículas (ghost).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">particleSize</td>
@@ -1062,20 +1250,20 @@ ${props.join('\n')}
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">particleColor</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                  <td className="p-3 font-mono">Según variante / currentColor</td>
-                  <td className="p-3">Color CSS de las partículas (hex, rgb, oklch o variable CSS).</td>
+                  <td className="p-3 font-mono">currentColor</td>
+                  <td className="p-3">Color CSS de las partículas (hex, rgb, oklch o variable CSS). Si se omite, hereda text-* de Tailwind.</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">backgroundColor</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                  <td className="p-3 font-mono">Según variante</td>
-                  <td className="p-3">Color de fondo traslúcido personalizado para la cápsula oculta.</td>
+                  <td className="p-3 font-mono">Según variante (#241142 en solid)</td>
+                  <td className="p-3">Color de fondo personalizado para la máscara (100% opaco en variant=&quot;solid&quot; o traslúcido en pill).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">density</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">number</td>
-                  <td className="p-3 font-mono">0.85</td>
-                  <td className="p-3">Cantidad de partículas por cada 100px² (distribución estratificada uniforme).</td>
+                  <td className="p-3 font-mono">1.0</td>
+                  <td className="p-3">Cantidad de partículas por cada 100px² (grilla estratificada con órbitas ancladas — cero apilamientos).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">speed</td>
@@ -1134,8 +1322,8 @@ ${props.join('\n')}
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">borderRadius</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">string</td>
-                  <td className="p-3 font-mono">&apos;0.5rem&apos;</td>
-                  <td className="p-3">Radio de borde del contenedor de partículas.</td>
+                  <td className="p-3 font-mono">Hereda rounded-lg</td>
+                  <td className="p-3">Radio de borde explícito por prop (opcional; por defecto hereda clases Tailwind como rounded-full o rounded-xl).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">className / ariaLabel</td>
