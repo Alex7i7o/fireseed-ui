@@ -5,6 +5,7 @@ import {
   PrivacySpoiler,
   PrivacyToggle,
   usePrivacyMode,
+  type PrivacySpoilerAnimation,
   type PrivacySpoilerVariant
 } from '../components/PrivacySpoiler';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
@@ -72,12 +73,12 @@ const codigoAnatomia = `import {
 
 const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
 
-{/* 1. pill (default): cápsula translúcida con borde sutil */}
+{/* 1. pill (default): cápsula translúcida con borde · animación por defecto: "burst" */}
 <PrivacySpoiler variant="pill" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 2. solid: fondo 100% sólido (sin transparencia) del color que elijas */}
+{/* 2. solid: fondo 100% sólido elegible · animación por defecto: "ripple" (onda circular desde el clic) */}
 <PrivacySpoiler
   variant="solid"
   backgroundColor="#2E1065"
@@ -87,19 +88,17 @@ const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* En modo claro también podés usar un bloque 100% sólido de alto contraste */}
-<PrivacySpoiler
-  variant="solid"
-  backgroundColor="#1E293B"
-  particleColor="#F8FAFC"
-  maskedWidth="10ch"
->
+{/* 3. ghost: sin fondo ni borde · animación por defecto: "sweep" (barrido izquierda/derecha) */}
+<PrivacySpoiler variant="ghost" maskedWidth="10ch">
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* 3. ghost: sin fondo ni borde — solo partículas flotando directo sobre el texto */}
-<PrivacySpoiler variant="ghost" maskedWidth="10ch">
-  $ 1.840.000
+{/* También podés combinar cualquier variante con la animación que quieras: */}
+<PrivacySpoiler variant="pill" animation="ripple" maskedWidth="10ch">
+  $ 945.200
+</PrivacySpoiler>
+<PrivacySpoiler variant="solid" backgroundColor="#1E293B" animation="sweep" maskedWidth="10ch">
+  $ 492.000
 </PrivacySpoiler>`;
 
 const codigoTailwind = `import { PrivacySpoiler, PrivacyToggle } from 'fireseed-ui';
@@ -413,6 +412,7 @@ function ControlledDemo() {
 export function PrivacySpoilerDocs() {
   // Estado del Laboratorio Interactivo con Generador de Código en Vivo
   const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('solid');
+  const [labAnimation, setLabAnimation] = useState<'auto' | PrivacySpoilerAnimation>('auto');
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
   const [labColor, setLabColor] = useState<string>('#FBBF24');
@@ -426,6 +426,7 @@ export function PrivacySpoilerDocs() {
   const generatedLabCode = useMemo(() => {
     const props: string[] = [];
     if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
+    if (labAnimation !== 'auto') props.push(`  animation="${labAnimation}"`);
     if (labVariant === 'solid' && labBgColor) props.push(`  backgroundColor="${labBgColor}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
     if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
@@ -448,7 +449,7 @@ ${props.join('\n')}
     </PrivacySpoiler>
   );
 }`;
-  }, [labVariant, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
+  }, [labVariant, labAnimation, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
 
   return (
     <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
@@ -583,16 +584,16 @@ ${props.join('\n')}
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Palette className="w-5 h-5 text-[#FBBF24]" />
-            Las 3 Variantes Estructurales (Modo Oscuro y Modo Claro)
+            Las 3 Variantes y sus 3 Animaciones (Modo Oscuro y Modo Claro)
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Las variantes cambian la <strong>estructura visual</strong> de la máscara — no solo el color: <code className="text-[#FBBF24]">pill</code> (cápsula traslúcida con borde), <code className="text-[#FBBF24]">solid</code> (bloque 100% opaco de un color sólido distinto al fondo elegido con <code className="text-[#9EA2E2]">backgroundColor</code>) y <code className="text-[#FBBF24]">ghost</code> (sin fondo ni borde, solo partículas flotando sobre el espacio del texto).
+            Cada variante tiene su propia estructura visual <strong>y su propia animación por defecto</strong> (que igual podés cambiar libremente con la prop <code className="text-[#FBBF24]">animation</code>): <code className="text-[#FBBF24]">pill</code> → <code className="text-[#9EA2E2]">burst</code> (dispersión radial clásica), <code className="text-[#FBBF24]">solid</code> → <code className="text-[#9EA2E2]">ripple</code> (onda circular expansiva desde el punto que tocás) y <code className="text-[#FBBF24]">ghost</code> → <code className="text-[#9EA2E2]">sweep</code> (barrido horizontal izquierda/derecha según de qué lado toques).
           </p>
         </div>
 
         <ComponentPlayground
-          title="Comparativa Estructural: pill · solid · ghost"
-          description="Las 3 variantes sobre fondo oscuro y fondo claro, manteniendo maskedWidth='11ch' para ocultar la magnitud de la cifra."
+          title="Comparativa Estructural y de Animación: pill (burst) · solid (ripple) · ghost (sweep)"
+          description="Hacé clic en cada una — probá tocar a la izquierda o a la derecha en solid y ghost para ver cómo reaccionan desde el punto tocado."
           code={codigoVariantes}
           filename="PrivacyVariantes.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
@@ -604,13 +605,13 @@ ${props.join('\n')}
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-[#FBBF24]">
                   <Moon className="w-3.5 h-3.5" /> Modo Oscuro
                 </span>
-                <span className="text-[10px] font-mono text-[#9EA2E2]/70">pill · solid · ghost</span>
+                <span className="text-[10px] font-mono text-[#9EA2E2]/70">burst · ripple · sweep</span>
               </div>
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-[#FFF6DF] font-mono block">variant=&quot;pill&quot;</span>
-                    <span className="text-[10px] text-[#9EA2E2]/65">Cápsula traslúcida + borde</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Traslúcida + borde · animation=&quot;burst&quot;</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
                     <PrivacySpoiler variant="pill" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
@@ -621,7 +622,7 @@ ${props.join('\n')}
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-[#FFF6DF] font-mono block">variant=&quot;solid&quot;</span>
-                    <span className="text-[10px] text-[#9EA2E2]/65">Fondo 100% sólido a elección</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Fondo 100% sólido · animation=&quot;ripple&quot;</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
                     <PrivacySpoiler
@@ -638,7 +639,7 @@ ${props.join('\n')}
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-[#FFF6DF] font-mono block">variant=&quot;ghost&quot;</span>
-                    <span className="text-[10px] text-[#9EA2E2]/65">Sin fondo, solo partículas</span>
+                    <span className="text-[10px] text-[#9EA2E2]/65">Sin fondo · animation=&quot;sweep&quot;</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-[#FBBF24]">
                     <PrivacySpoiler variant="ghost" maskedWidth="11ch" className="px-2.5 py-0.5 justify-end">
@@ -655,13 +656,13 @@ ${props.join('\n')}
                 <span className="inline-flex items-center gap-1.5 text-xs font-mono font-bold uppercase tracking-wider text-slate-800">
                   <Sun className="w-3.5 h-3.5" /> Modo Claro
                 </span>
-                <span className="text-[10px] font-mono text-slate-500">traslúcida · sólida · sin fondo</span>
+                <span className="text-[10px] font-mono text-slate-500">burst · ripple · sweep</span>
               </div>
               <div className="space-y-3.5">
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-slate-900 font-mono block">variant=&quot;pill&quot;</span>
-                    <span className="text-[10px] text-slate-500">Cápsula traslúcida + borde</span>
+                    <span className="text-[10px] text-slate-500">Traslúcida + borde · burst</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
@@ -678,7 +679,7 @@ ${props.join('\n')}
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-slate-900 font-mono block">variant=&quot;solid&quot;</span>
-                    <span className="text-[10px] text-slate-500">Bloque 100% sólido contrastante</span>
+                    <span className="text-[10px] text-slate-500">100% sólido contrastante · ripple</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
@@ -695,7 +696,7 @@ ${props.join('\n')}
                 <div className="flex items-center justify-between text-xs sm:text-sm">
                   <div>
                     <span className="text-slate-900 font-mono block">variant=&quot;ghost&quot;</span>
-                    <span className="text-[10px] text-slate-500">Sin fondo, solo partículas</span>
+                    <span className="text-[10px] text-slate-500">Sin fondo, solo partículas · sweep</span>
                   </div>
                   <strong className="text-base sm:text-lg font-extrabold text-slate-900">
                     <PrivacySpoiler
@@ -885,6 +886,7 @@ ${props.join('\n')}
               <div className="text-3xl sm:text-4xl font-extrabold text-[#FFF6DF]">
                 <PrivacySpoiler
                   variant={labVariant}
+                  animation={labAnimation === 'auto' ? undefined : labAnimation}
                   backgroundColor={labVariant === 'solid' ? labBgColor : undefined}
                   particleSize={labSize}
                   revealOn={labRevealOn}
@@ -899,6 +901,34 @@ ${props.join('\n')}
                 >
                   $ 1.840.000
                 </PrivacySpoiler>
+              </div>
+            </div>
+
+            {/* Selector de tipo de animación (burst / ripple / sweep) */}
+            <div className="p-3.5 rounded-xl bg-[#120524] border border-[#9EA2E2]/20 flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="space-y-0.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24] block">
+                  animation
+                </span>
+                <span className="text-[11px] text-[#9EA2E2]/75">
+                  Combiná cualquier variante con burst (clásica), ripple (onda circular) o sweep (barrido lateral)
+                </span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {(['auto', 'burst', 'ripple', 'sweep'] as const).map((anim) => (
+                  <button
+                    key={anim}
+                    type="button"
+                    onClick={() => setLabAnimation(anim)}
+                    className={`py-1.5 px-3 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                      labAnimation === anim
+                        ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                        : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                    }`}
+                  >
+                    {anim === 'auto' ? 'auto (según variante)' : anim}
+                  </button>
+                ))}
               </div>
             </div>
 
@@ -1239,7 +1269,13 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#FBBF24]">variant</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">&apos;pill&apos; | &apos;solid&apos; | &apos;ghost&apos;</td>
                   <td className="p-3 font-mono">&apos;pill&apos;</td>
-                  <td className="p-3">Estructura de la máscara: cápsula traslúcida con borde (pill), bloque 100% sólido de color elegible (solid) o sin fondo solo partículas (ghost).</td>
+                  <td className="p-3">Estructura de la máscara: cápsula traslúcida con borde (pill → burst), bloque 100% sólido (solid → ripple) o sin fondo solo partículas (ghost → sweep).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">animation</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;burst&apos; | &apos;ripple&apos; | &apos;sweep&apos;</td>
+                  <td className="p-3 font-mono">Según variant</td>
+                  <td className="p-3">Sobrescribe el efecto al revelar/ocultar: dispersión clásica (burst), onda circular expansiva desde el clic (ripple) o barrido horizontal izquierda/derecha (sweep).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">particleSize</td>

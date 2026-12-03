@@ -2,6 +2,7 @@
 import type React from 'react';
 
 export type PrivacySpoilerVariant = 'pill' | 'solid' | 'ghost';
+export type PrivacySpoilerAnimation = 'burst' | 'ripple' | 'sweep';
 export type PrivacySpoilerParticleSize = 'sm' | 'md' | 'lg' | number;
 
 export interface PrivacySpoilerProps {
@@ -10,11 +11,19 @@ export interface PrivacySpoilerProps {
 
   /**
    * Variante estructural (el color se controla de forma independiente con `particleColor`, `backgroundColor` o clases Tailwind):
-   * - 'pill' (default): Cápsula translúcida con borde sutil.
-   * - 'solid': Cápsula con fondo 100% sólido (sin transparencia) de un color distinto elegible con `backgroundColor`.
-   * - 'ghost': Sin fondo ni borde — solo la nube de partículas flotando directo sobre el espacio del texto.
+   * - 'pill' (default): Cápsula translúcida con borde sutil (animación por defecto: `'burst'`).
+   * - 'solid': Cápsula con fondo 100% sólido elegible con `backgroundColor` (animación por defecto: `'ripple'`).
+   * - 'ghost': Sin fondo ni borde — solo partículas flotando sobre el texto (animación por defecto: `'sweep'`).
    */
   variant?: PrivacySpoilerVariant;
+
+  /**
+   * Estilo de animación al revelar/ocultar (sobrescribe el default de la variante):
+   * - 'burst': Dispersión radial clásica de todas las partículas juntas (default en `pill`).
+   * - 'ripple': Onda circular expansiva desde el punto exacto donde tocás (default en `solid`).
+   * - 'sweep': Barrido horizontal tipo cortina hacia la derecha o izquierda según el lado tocado (default en `ghost`).
+   */
+  animation?: PrivacySpoilerAnimation;
 
   /** Modo controlado: true = visible, false = oculto. Si se omite, lee PrivacyProvider o estado interno. */
   revealed?: boolean;

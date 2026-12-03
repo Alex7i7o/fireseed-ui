@@ -5,6 +5,7 @@ export { PrivacyToggle } from './PrivacyToggle';
 export type {
   PrivacySpoilerProps,
   PrivacySpoilerVariant,
+  PrivacySpoilerAnimation,
   PrivacySpoilerParticleSize,
   PrivacyProviderProps,
   PrivacyContextValue,
