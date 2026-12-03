@@ -205,6 +205,8 @@ export function PrivacySpoiler({
   children,
   variant = 'pill',
   animation,
+  revealAnimation,
+  hideAnimation,
   animationDuration,
   revealed,
   defaultRevealed = false,
@@ -228,8 +230,12 @@ export function PrivacySpoiler({
   const isControlled = revealed !== undefined;
   const prefersReducedMotion = Boolean(useReducedMotion());
 
-  const resolvedAnimation: PrivacySpoilerAnimation =
+  const fallbackAnimation: PrivacySpoilerAnimation =
     animation ?? resolveDefaultAnimation(variant);
+  const effectiveRevealAnimation: PrivacySpoilerAnimation =
+    revealAnimation ?? fallbackAnimation;
+  const effectiveHideAnimation: PrivacySpoilerAnimation =
+    hideAnimation ?? fallbackAnimation;
 
   const tintColor = particleColor ?? 'currentColor';
   const variantBackdropStyle = getVariantBackdropStyle(variant, tintColor, backgroundColor);
@@ -286,15 +292,17 @@ export function PrivacySpoiler({
     sweepDir: 'ltr' | 'rtl';
     width: number;
   }>({
-    animation: resolvedAnimation,
+    animation: effectiveRevealAnimation,
     x: 0,
     y: 0,
     maxRadius: 120,
     sweepDir: 'ltr',
     width: 120
   });
-  const resolvedAnimationRef = useRef<PrivacySpoilerAnimation>(resolvedAnimation);
-  resolvedAnimationRef.current = resolvedAnimation;
+  const revealAnimationRef = useRef<PrivacySpoilerAnimation>(effectiveRevealAnimation);
+  revealAnimationRef.current = effectiveRevealAnimation;
+  const hideAnimationRef = useRef<PrivacySpoilerAnimation>(effectiveHideAnimation);
+  hideAnimationRef.current = effectiveHideAnimation;
   const animationDurationRef = useRef<number | undefined>(animationDuration);
   animationDurationRef.current = animationDuration;
   const hoverLeaveTimerRef = useRef<number | null>(null);
@@ -542,13 +550,14 @@ export function PrivacySpoiler({
     const origin = burstOriginRef.current ?? { x: width / 2, y: height / 2 };
     const maxRadius =
       Math.hypot(Math.max(origin.x, width - origin.x), Math.max(origin.y, height - origin.y)) + 18;
-    const anim = resolvedAnimationRef.current;
-    // Al volver a ocultar en sweep, conservamos la misma dirección del revelado para rebobinar siempre consistente
-    const sweepDir: 'ltr' | 'rtl' = isRevealed
-      ? burstOriginRef.current && origin.x > width * 0.55
-        ? 'rtl'
-        : 'ltr'
-      : activeWaveRef.current.sweepDir;
+    const anim = isRevealed ? revealAnimationRef.current : hideAnimationRef.current;
+    // Si abre y cierra con sweep, conserva la dirección del revelado para rebobinar siempre consistente
+    const sweepDir: 'ltr' | 'rtl' =
+      isRevealed || activeWaveRef.current.animation !== 'sweep'
+        ? burstOriginRef.current && origin.x > width * 0.55
+          ? 'rtl'
+          : 'ltr'
+        : activeWaveRef.current.sweepDir;
 
     activeWaveRef.current = {
       animation: anim,
@@ -897,8 +906,9 @@ export function PrivacySpoiler({
     ariaLabel ??
     (isRevealed ? 'Ocultar dato sensible' : 'Revelar dato sensible protegido');
 
-  const isMaskedWave = resolvedAnimation === 'ripple' || resolvedAnimation === 'sweep';
-  const currentTimings = resolveTimings(resolvedAnimation, animationDuration);
+  const activeTransitionAnim = isRevealed ? effectiveRevealAnimation : effectiveHideAnimation;
+  const isMaskedWave = activeTransitionAnim === 'ripple' || activeTransitionAnim === 'sweep';
+  const currentTimings = resolveTimings(activeTransitionAnim, animationDuration);
   const revealSec = currentTimings.revealMs / 1000;
   const condenseSec = currentTimings.condenseMs / 1000;
 

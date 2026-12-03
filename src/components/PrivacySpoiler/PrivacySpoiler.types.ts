@@ -18,12 +18,24 @@ export interface PrivacySpoilerProps {
   variant?: PrivacySpoilerVariant;
 
   /**
-   * Estilo de animación al revelar/ocultar (sobrescribe el default de la variante):
+   * Estilo de animación general al revelar y ocultar (atajo para ambas; sobrescribe el default de la variante):
    * - 'burst': Dispersión radial clásica de todas las partículas juntas (default en `pill`).
    * - 'ripple': Onda circular expansiva desde el punto exacto donde tocás (default en `solid`).
    * - 'sweep': Barrido horizontal tipo cortina hacia la derecha o izquierda según el lado tocado (default en `ghost`).
    */
   animation?: PrivacySpoilerAnimation;
+
+  /**
+   * Animación específica al revelar el dato (entrada del contenido).
+   * Si se omite, hereda `animation` (o el default de `variant`).
+   */
+  revealAnimation?: PrivacySpoilerAnimation;
+
+  /**
+   * Animación específica al volver a ocultar el dato (salida del contenido).
+   * Si se omite, hereda `animation` (o el default de `variant`).
+   */
+  hideAnimation?: PrivacySpoilerAnimation;
 
   /**
    * Duración en milisegundos de la animación de revelado (al ocultar dura ~74% proporcionalmente).

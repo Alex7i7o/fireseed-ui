@@ -93,11 +93,17 @@ const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
   $ 1.840.000
 </PrivacySpoiler>
 
-{/* También podés combinar cualquier variante con la animación que quieras: */}
+{/* También podés combinar cualquier variante o separar animación de entrada y salida: */}
 <PrivacySpoiler variant="pill" animation="ripple" maskedWidth="10ch">
   $ 945.200
 </PrivacySpoiler>
-<PrivacySpoiler variant="solid" backgroundColor="#1E293B" animation="sweep" maskedWidth="10ch">
+<PrivacySpoiler
+  variant="solid"
+  backgroundColor="#1E293B"
+  revealAnimation="ripple"
+  hideAnimation="sweep"
+  maskedWidth="10ch"
+>
   $ 492.000
 </PrivacySpoiler>`;
 
@@ -412,7 +418,8 @@ function ControlledDemo() {
 export function PrivacySpoilerDocs() {
   // Estado del Laboratorio Interactivo con Generador de Código en Vivo
   const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('solid');
-  const [labAnimation, setLabAnimation] = useState<'auto' | PrivacySpoilerAnimation>('auto');
+  const [labRevealAnim, setLabRevealAnim] = useState<'auto' | PrivacySpoilerAnimation>('auto');
+  const [labHideAnim, setLabHideAnim] = useState<'auto' | PrivacySpoilerAnimation>('auto');
   const [labDuration, setLabDuration] = useState<number>(700);
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
@@ -427,7 +434,12 @@ export function PrivacySpoilerDocs() {
   const generatedLabCode = useMemo(() => {
     const props: string[] = [];
     if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
-    if (labAnimation !== 'auto') props.push(`  animation="${labAnimation}"`);
+    if (labRevealAnim !== 'auto' && labRevealAnim === labHideAnim) {
+      props.push(`  animation="${labRevealAnim}"`);
+    } else {
+      if (labRevealAnim !== 'auto') props.push(`  revealAnimation="${labRevealAnim}"`);
+      if (labHideAnim !== 'auto') props.push(`  hideAnimation="${labHideAnim}"`);
+    }
     if (labDuration !== 700) props.push(`  animationDuration={${labDuration}}`);
     if (labVariant === 'solid' && labBgColor) props.push(`  backgroundColor="${labBgColor}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
@@ -451,7 +463,7 @@ ${props.join('\n')}
     </PrivacySpoiler>
   );
 }`;
-  }, [labVariant, labAnimation, labDuration, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
+  }, [labVariant, labRevealAnim, labHideAnim, labDuration, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
 
   return (
     <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
@@ -888,7 +900,8 @@ ${props.join('\n')}
               <div className="text-3xl sm:text-4xl font-extrabold text-[#FFF6DF]">
                 <PrivacySpoiler
                   variant={labVariant}
-                  animation={labAnimation === 'auto' ? undefined : labAnimation}
+                  revealAnimation={labRevealAnim === 'auto' ? undefined : labRevealAnim}
+                  hideAnimation={labHideAnim === 'auto' ? undefined : labHideAnim}
                   animationDuration={labDuration === 700 ? undefined : labDuration}
                   backgroundColor={labVariant === 'solid' ? labBgColor : undefined}
                   particleSize={labSize}
@@ -907,31 +920,50 @@ ${props.join('\n')}
               </div>
             </div>
 
-            {/* Selector de tipo de animación (burst / ripple / sweep) */}
-            <div className="p-3.5 rounded-xl bg-[#120524] border border-[#9EA2E2]/20 flex flex-wrap items-center justify-between gap-3 text-xs">
-              <div className="space-y-0.5">
+            {/* Selectores separados de animación: entrada (revelar) y salida (ocultar) */}
+            <div className="p-3.5 rounded-xl bg-[#120524] border border-[#9EA2E2]/20 grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+              <div className="space-y-1.5">
                 <span className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24] block">
-                  animation
+                  revealAnimation (al revelar / entrada)
                 </span>
-                <span className="text-[11px] text-[#9EA2E2]/75">
-                  Combiná cualquier variante con burst (clásica), ripple (onda circular) o sweep (barrido lateral)
-                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['auto', 'burst', 'ripple', 'sweep'] as const).map((anim) => (
+                    <button
+                      key={anim}
+                      type="button"
+                      onClick={() => setLabRevealAnim(anim)}
+                      className={`py-1.5 px-2.5 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                        labRevealAnim === anim
+                          ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                          : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                      }`}
+                    >
+                      {anim}
+                    </button>
+                  ))}
+                </div>
               </div>
-              <div className="flex flex-wrap gap-1.5">
-                {(['auto', 'burst', 'ripple', 'sweep'] as const).map((anim) => (
-                  <button
-                    key={anim}
-                    type="button"
-                    onClick={() => setLabAnimation(anim)}
-                    className={`py-1.5 px-3 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
-                      labAnimation === anim
-                        ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
-                        : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
-                    }`}
-                  >
-                    {anim === 'auto' ? 'auto (según variante)' : anim}
-                  </button>
-                ))}
+
+              <div className="space-y-1.5">
+                <span className="font-mono text-[10px] uppercase tracking-wider text-[#FBBF24] block">
+                  hideAnimation (al ocultar / salida)
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {(['auto', 'burst', 'ripple', 'sweep'] as const).map((anim) => (
+                    <button
+                      key={anim}
+                      type="button"
+                      onClick={() => setLabHideAnim(anim)}
+                      className={`py-1.5 px-2.5 rounded-lg font-mono text-[11px] border transition-colors cursor-pointer ${
+                        labHideAnim === anim
+                          ? 'bg-[#FBBF24] text-[#120524] border-[#FBBF24] font-bold'
+                          : 'bg-[#1A0B2E] text-[#9EA2E2] border-[#9EA2E2]/20 hover:text-[#FFF6DF]'
+                      }`}
+                    >
+                      {anim}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -1294,7 +1326,19 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#FBBF24]">animation</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">&apos;burst&apos; | &apos;ripple&apos; | &apos;sweep&apos;</td>
                   <td className="p-3 font-mono">Según variant</td>
-                  <td className="p-3">Sobrescribe el efecto al revelar/ocultar: dispersión clásica (burst), onda circular expansiva desde el clic (ripple) o barrido horizontal izquierda/derecha (sweep).</td>
+                  <td className="p-3">Atajo general para aplicar la misma animación al revelar y ocultar: dispersión clásica (burst), onda circular (ripple) o barrido horizontal (sweep).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">revealAnimation</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;burst&apos; | &apos;ripple&apos; | &apos;sweep&apos;</td>
+                  <td className="p-3 font-mono">Hereda animation</td>
+                  <td className="p-3">Animación específica de entrada (cuando se revela el dato).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">hideAnimation</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">&apos;burst&apos; | &apos;ripple&apos; | &apos;sweep&apos;</td>
+                  <td className="p-3 font-mono">Hereda animation</td>
+                  <td className="p-3">Animación específica de salida (cuando vuelve a ocultarse el dato).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">animationDuration</td>
