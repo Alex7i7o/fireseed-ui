@@ -80,19 +80,19 @@ export interface PrivacySpoilerProps {
   /** Tamaño de las partículas: 'sm' | 'md' | 'lg' o multiplicador numérico (default: 'md') */
   particleSize?: PrivacySpoilerParticleSize;
 
-  /** Densidad de partículas por cada 100px² (default: 0.85 — textura orgánica tipo Telegram / Apple) */
+  /** Densidad de partículas por cada 100px² (default: 1.0 — grilla estratificada con órbitas ancladas sin apilamientos) */
   density?: number;
 
-  /** Velocidad base de deriva orgánica en reposo (default: 0.35) */
+  /** Velocidad base de órbita orgánica en reposo (default: 0.35) */
   speed?: number;
 
-  /** Fuerza de la dispersión radial física al hacer clic (default: 1 — 0 desactiva el impulso radial) */
+  /** Fuerza del impulso radial/lateral de las partículas al revelar (default: 1 — 0 desactiva el impulso) */
   burstStrength?: number;
 
-  /** FPS objetivo de la animación en reposo (default: 30 — fluido con mínimo consumo de batería) */
+  /** FPS objetivo de la animación en reposo (default: 30 — durante revelar/ocultar corre a 60fps) */
   fps?: number;
 
-  /** Radio de borde del contenedor de partículas (default: '0.5rem') */
+  /** Radio de borde explícito por prop (opcional; por defecto hereda `rounded-lg` o cualquier clase `rounded-*` de Tailwind) */
   borderRadius?: string;
 
   className?: string;

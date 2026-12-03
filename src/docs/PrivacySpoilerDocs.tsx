@@ -31,7 +31,11 @@ import {
 // SNIPPETS COPIABLES DE INTEGRACIÓN (100% COMPATIBLES CON fireseed-ui)
 // ==============================================================================
 
-const codigoInstalacion = `npm install fireseed-ui`;
+const codigoInstalacion = `# Incluye peerDependencies requeridas por las animaciones y el botón PrivacyToggle:
+npm install fireseed-ui framer-motion lucide-react
+
+# Si tu proyecto ya tiene framer-motion y lucide-react instalados:
+npm install fireseed-ui`;
 
 const codigoQuickStart = `// 1. En el punto de entrada de tu app (main.tsx / App.tsx), importá los estilos una sola vez:
 import 'fireseed-ui/style.css';
@@ -61,14 +65,14 @@ const codigoAnatomia = `import {
 } from 'fireseed-ui';
 
 <PrivacyProvider storageKey="mi-app:privacy" defaultRevealed={false}>
-  <Header>
+  <header>
     <PrivacyToggle variant="pill" />
-  </Header>
+  </header>
 
-  <Main>
+  <main>
     <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>
     <PrivacySpoiler variant="ghost" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
-  </Main>
+  </main>
 </PrivacyProvider>`;
 
 const codigoVariantes = `import { PrivacySpoiler } from 'fireseed-ui';
@@ -209,22 +213,59 @@ export function EstadisticasDashboard() {
       </header>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <KpiCard
-          title="Facturación del Mes"
-          value={<PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch">$ 1.840.000</PrivacySpoiler>}
-        />
-        <KpiCard
-          title="Ticket Promedio"
-          value={<PrivacySpoiler variant="pill" maskedWidth="8ch">$ 55.000</PrivacySpoiler>}
-        />
-        <KpiCard
-          title="Margen Neto"
-          value={<PrivacySpoiler variant="ghost" maskedWidth="7ch">68,4 %</PrivacySpoiler>}
-        />
+        <div className="p-4 rounded-xl bg-[#1A0B2E] border border-white/10">
+          <span className="text-xs text-[#9EA2E2] block">Facturación del Mes</span>
+          <strong className="text-xl font-bold text-[#FBBF24]">
+            <PrivacySpoiler variant="solid" backgroundColor="#2E1065" maskedWidth="10ch">
+              $ 1.840.000
+            </PrivacySpoiler>
+          </strong>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#1A0B2E] border border-white/10">
+          <span className="text-xs text-[#9EA2E2] block">Ticket Promedio</span>
+          <strong className="text-xl font-bold">
+            <PrivacySpoiler variant="pill" maskedWidth="8ch">$ 55.000</PrivacySpoiler>
+          </strong>
+        </div>
+
+        <div className="p-4 rounded-xl bg-[#1A0B2E] border border-white/10">
+          <span className="text-xs text-[#9EA2E2] block">Margen Neto</span>
+          <strong className="text-xl font-bold text-emerald-400">
+            <PrivacySpoiler variant="ghost" maskedWidth="7ch">68,4 %</PrivacySpoiler>
+          </strong>
+        </div>
       </div>
     </PrivacyProvider>
   );
 }`;
+
+const codigoTipos = `import type {
+  PrivacySpoilerProps,
+  PrivacySpoilerVariant,      // 'pill' | 'solid' | 'ghost'
+  PrivacySpoilerAnimation,    // 'burst' | 'ripple' | 'sweep'
+  PrivacySpoilerParticleSize, // 'sm' | 'md' | 'lg' | number
+  PrivacyProviderProps,
+  PrivacyContextValue,
+  PrivacyToggleProps
+} from 'fireseed-ui';`;
+
+const DEFAULT_DURATION_BY_ANIM: Record<PrivacySpoilerAnimation, number> = {
+  burst: 460,
+  ripple: 700,
+  sweep: 650
+};
+
+const QUICK_NAV_ITEMS = [
+  { id: 'ps-quickstart', label: 'Quick Start' },
+  { id: 'ps-anatomia', label: 'Anatomía' },
+  { id: 'ps-variantes', label: 'Variantes y Animaciones' },
+  { id: 'ps-tailwind', label: 'Tailwind CSS' },
+  { id: 'ps-recetas', label: 'Recetas' },
+  { id: 'ps-lab', label: 'Laboratorio' },
+  { id: 'ps-a11y', label: 'Accesibilidad' },
+  { id: 'ps-api', label: 'API y Tipos' }
+] as const;
 
 const COLOR_PRESETS = [
   { label: 'Auto', value: '' },
@@ -420,7 +461,7 @@ export function PrivacySpoilerDocs() {
   const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('solid');
   const [labRevealAnim, setLabRevealAnim] = useState<'auto' | PrivacySpoilerAnimation>('auto');
   const [labHideAnim, setLabHideAnim] = useState<'auto' | PrivacySpoilerAnimation>('auto');
-  const [labDuration, setLabDuration] = useState<number>(700);
+  const [labDuration, setLabDuration] = useState<number | null>(null);
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
   const [labColor, setLabColor] = useState<string>('#FBBF24');
@@ -431,6 +472,23 @@ export function PrivacySpoilerDocs() {
   const [fps, setFps] = useState(30);
   const [strictMask, setStrictMask] = useState(true);
 
+  const effectiveLabRevealAnim: PrivacySpoilerAnimation =
+    labRevealAnim === 'auto'
+      ? labVariant === 'solid'
+        ? 'ripple'
+        : labVariant === 'ghost'
+          ? 'sweep'
+          : 'burst'
+      : labRevealAnim;
+
+  const defaultDurationForActiveAnim = DEFAULT_DURATION_BY_ANIM[effectiveLabRevealAnim];
+  const sliderDurationValue = labDuration ?? defaultDurationForActiveAnim;
+
+  const scrollToSection = (id: string) => {
+    if (typeof document === 'undefined') return;
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
+
   const generatedLabCode = useMemo(() => {
     const props: string[] = [];
     if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
@@ -440,7 +498,7 @@ export function PrivacySpoilerDocs() {
       if (labRevealAnim !== 'auto') props.push(`  revealAnimation="${labRevealAnim}"`);
       if (labHideAnim !== 'auto') props.push(`  hideAnimation="${labHideAnim}"`);
     }
-    if (labDuration !== 700) props.push(`  animationDuration={${labDuration}}`);
+    if (labDuration !== null) props.push(`  animationDuration={${labDuration}}`);
     if (labVariant === 'solid' && labBgColor) props.push(`  backgroundColor="${labBgColor}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
     if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
@@ -485,8 +543,25 @@ ${props.join('\n')}
           PrivacySpoiler
         </h1>
         <p className="text-lg text-[#FFF6DF]/75 leading-relaxed font-sans">
-          Envoltorio de privacidad estilo <em>Telegram Spoiler</em> / <em>Apple Invisible Ink</em> para ocultar montos, KPIs y datos sensibles durante demos o capturas de pantalla. Combina <strong>HTML5 Canvas 2D</strong> (nube estratificada uniforme + dispersión radial física desde el clic + 0% CPU ocioso) con <strong>Framer Motion springs</strong>.
+          Envoltorio de privacidad estilo <em>Telegram Spoiler</em> / <em>Apple Invisible Ink</em> para ocultar montos, KPIs y datos sensibles durante demos o capturas de pantalla. Combina <strong>HTML5 Canvas 2D</strong> (nube estratificada uniforme + 3 animaciones físicas + 0% CPU ocioso) con <strong>Framer Motion springs</strong>.
         </p>
+
+        {/* Índice compacto de salto rápido (compatible con HashRouter vía scrollIntoView) */}
+        <nav aria-label="En esta página" className="flex flex-wrap items-center gap-1.5 pt-2">
+          <span className="text-[10px] font-mono uppercase tracking-wider text-[#9EA2E2]/70 mr-1">
+            En esta página:
+          </span>
+          {QUICK_NAV_ITEMS.map((item) => (
+            <button
+              key={item.id}
+              type="button"
+              onClick={() => scrollToSection(item.id)}
+              className="px-2.5 py-1 rounded-lg bg-[#1A0B2E]/90 border border-[#9EA2E2]/20 text-[11px] font-mono text-[#9EA2E2] hover:text-[#FBBF24] hover:border-[#FBBF24]/40 transition-colors cursor-pointer"
+            >
+              {item.label}
+            </button>
+          ))}
+        </nav>
       </div>
 
       <hr className="border-[#9EA2E2]/15" />
@@ -521,7 +596,7 @@ ${props.join('\n')}
       {/* ==================================================================== */}
       {/* 3. INSTALACIÓN Y QUICK START (CÓDIGO VISIBLE DIRECTO)                */}
       {/* ==================================================================== */}
-      <section className="space-y-5">
+      <section id="ps-quickstart" className="space-y-5 scroll-mt-24">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Rocket className="w-5 h-5 text-[#FBBF24]" />
@@ -550,7 +625,7 @@ ${props.join('\n')}
       {/* ==================================================================== */}
       {/* 4. ANATOMÍA DEL SISTEMA (CÓMO ENCAJAN LAS 4 PIEZAS)                  */}
       {/* ==================================================================== */}
-      <section className="space-y-5">
+      <section id="ps-anatomia" className="space-y-5 scroll-mt-24">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Layers className="w-5 h-5 text-[#FBBF24]" />
@@ -594,7 +669,7 @@ ${props.join('\n')}
       {/* ==================================================================== */}
       {/* 5. LAS 3 VARIANTES ESTRUCTURALES + MODO CLARO / OSCURO               */}
       {/* ==================================================================== */}
-      <section className="space-y-5">
+      <section id="ps-variantes" className="space-y-5 scroll-mt-24">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Palette className="w-5 h-5 text-[#FBBF24]" />
@@ -607,7 +682,7 @@ ${props.join('\n')}
 
         <ComponentPlayground
           title="Comparativa Estructural y de Animación: pill (burst) · solid (ripple) · ghost (sweep)"
-          description="Hacé clic en cada una — probá tocar a la izquierda o a la derecha en solid y ghost para ver cómo reaccionan desde el punto tocado."
+          description="Hacé clic en cada una: en solid (ripple) probá tocar en distintos puntos para ver nacer el círculo desde el clic; en ghost (sweep) barre siempre de izquierda a derecha. Abrí la pestaña Código para copiar."
           code={codigoVariantes}
           filename="PrivacyVariantes.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
@@ -727,14 +802,12 @@ ${props.join('\n')}
             </div>
           </div>
         </ComponentPlayground>
-
-        <CodeBlock code={codigoVariantes} language="tsx" filename="PrivacyVariantes.tsx" />
       </section>
 
       {/* ==================================================================== */}
       {/* 5B. ESTILIZADO CON TAILWIND CSS                                      */}
       {/* ==================================================================== */}
-      <section className="space-y-5">
+      <section id="ps-tailwind" className="space-y-5 scroll-mt-24">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
             <Wind className="w-5 h-5 text-[#FBBF24]" />
@@ -794,7 +867,7 @@ ${props.join('\n')}
           <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
             <code className="text-[#FBBF24] font-bold">text-* / dark:text-*</code>
             <p className="text-[#FFF6DF]/75 leading-relaxed">
-              Si no pasás <code className="text-[#9EA2E2]">particleColor</code>, el canvas toma el color del texto automáticamente (incluso al cambiar de tema claro/oscuro).
+              Sin <code className="text-[#9EA2E2]">particleColor</code>, hereda <code className="text-[#9EA2E2]">currentColor</code> del texto (excepto en <code className="text-[#9EA2E2]">solid</code> sin <code className="text-[#9EA2E2]">backgroundColor</code>, donde usa <code className="text-[#9EA2E2]">#FFF6DF</code> para asegurar contraste sobre <code className="text-[#9EA2E2]">#241142</code>).
             </p>
           </div>
           <div className="p-3.5 rounded-xl bg-[#1A0B2E]/80 border border-[#9EA2E2]/20 space-y-1">
@@ -816,14 +889,12 @@ ${props.join('\n')}
             </p>
           </div>
         </div>
-
-        <CodeBlock code={codigoTailwind} language="tsx" filename="PrivacyConTailwind.tsx" />
       </section>
 
       {/* ==================================================================== */}
       {/* 6. GUÍA DE INTEGRACIÓN & RECETAS DEL MUNDO REAL                      */}
       {/* ==================================================================== */}
-      <section className="space-y-10">
+      <section id="ps-recetas" className="space-y-10 scroll-mt-24">
         <div className="space-y-1.5">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
             Guía de Integración &amp; Recetas Reales
@@ -845,13 +916,13 @@ ${props.join('\n')}
           </div>
           <ComponentPlayground
             title="Ejemplo Controlado con useState"
+            description="Abrí la pestaña Código para copiar el ejemplo completo con useState."
             code={codigoControlado}
             filename="SaldoControlado.tsx"
             previewClassName="p-6 sm:p-8 bg-[#0B0217]"
           >
             <ControlledDemo />
           </ComponentPlayground>
-          <CodeBlock code={codigoControlado} language="tsx" filename="SaldoControlado.tsx" />
         </div>
 
         {/* Receta B: Dashboard Global + Hook */}
@@ -877,7 +948,7 @@ ${props.join('\n')}
         </div>
 
         {/* Receta C: Laboratorio Interactivo de Físicas + Generador de Código en Vivo */}
-        <div className="space-y-4">
+        <div id="ps-lab" className="space-y-4 scroll-mt-24">
           <div className="space-y-1">
             <h3 className="text-lg font-bold text-[#FFF6DF] flex items-center gap-2">
               <SlidersHorizontal className="w-4 h-4 text-[#FBBF24]" />
@@ -891,8 +962,10 @@ ${props.join('\n')}
           <div className="rounded-2xl border border-[#9EA2E2]/20 bg-[#0B0217] p-5 sm:p-7 space-y-6 shadow-2xl">
             {/* Vista Previa Interactiva del Laboratorio */}
             <div className="flex flex-col items-center justify-center py-8 px-4 rounded-2xl border border-[#9EA2E2]/15 bg-[#120524] gap-3">
-              <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/70">
-                {labRevealOn === 'click' && 'Hacé clic sobre la cifra para probar la dispersión radial'}
+              <span className="text-[11px] font-mono uppercase tracking-wider text-[#9EA2E2]/70 text-center">
+                {labRevealOn === 'click' && effectiveLabRevealAnim === 'burst' && 'Hacé clic sobre la cifra para probar la dispersión radial (burst)'}
+                {labRevealOn === 'click' && effectiveLabRevealAnim === 'ripple' && 'Hacé clic en cualquier punto de la cifra para expandir la onda circular (ripple)'}
+                {labRevealOn === 'click' && effectiveLabRevealAnim === 'sweep' && 'Hacé clic sobre la cifra para probar el barrido izquierda → derecha (sweep)'}
                 {labRevealOn === 'hover' && 'Pasá el mouse por encima para revelar'}
                 {labRevealOn === 'none' && 'Bloqueado al clic individual (revealOn="none")'}
               </span>
@@ -902,7 +975,7 @@ ${props.join('\n')}
                   variant={labVariant}
                   revealAnimation={labRevealAnim === 'auto' ? undefined : labRevealAnim}
                   hideAnimation={labHideAnim === 'auto' ? undefined : labHideAnim}
-                  animationDuration={labDuration === 700 ? undefined : labDuration}
+                  animationDuration={labDuration ?? undefined}
                   backgroundColor={labVariant === 'solid' ? labBgColor : undefined}
                   particleSize={labSize}
                   revealOn={labRevealOn}
@@ -1112,15 +1185,28 @@ ${props.join('\n')}
             <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
               <label className="space-y-1.5 block">
                 <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
-                  <span>animationDuration</span>
-                  <strong className="text-[#FBBF24]">{labDuration} ms</strong>
+                  <span className="flex items-center gap-1.5">
+                    <span>animationDuration</span>
+                    {labDuration !== null && (
+                      <button
+                        type="button"
+                        onClick={() => setLabDuration(null)}
+                        className="px-1.5 py-0.5 rounded bg-[#1A0B2E] border border-[#9EA2E2]/25 text-[9px] text-[#9EA2E2] hover:text-[#FBBF24] cursor-pointer"
+                      >
+                        Auto
+                      </button>
+                    )}
+                  </span>
+                  <strong className="text-[#FBBF24]">
+                    {labDuration === null ? `Auto (${defaultDurationForActiveAnim} ms)` : `${labDuration} ms`}
+                  </strong>
                 </span>
                 <input
                   type="range"
                   min={200}
                   max={1600}
                   step={50}
-                  value={labDuration}
+                  value={sliderDurationValue}
                   onChange={(e) => setLabDuration(Number(e.target.value))}
                   className="w-full accent-[#FBBF24]"
                 />
@@ -1255,7 +1341,7 @@ ${props.join('\n')}
       {/* ==================================================================== */}
       {/* 8. ACCESIBILIDAD, TECLADO Y MOVIMIENTO REDUCIDO                      */}
       {/* ==================================================================== */}
-      <section className="space-y-4">
+      <section id="ps-a11y" className="space-y-4 scroll-mt-24">
         <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] flex items-center gap-2">
           <Keyboard className="w-5 h-5 text-[#FBBF24]" />
           Accesibilidad, Teclado y Rendimiento
@@ -1294,7 +1380,7 @@ ${props.join('\n')}
       {/* ==================================================================== */}
       {/* 9. REFERENCIA COMPLETA DE API (PROPS POR COMPONENTE)                 */}
       {/* ==================================================================== */}
-      <section className="space-y-8">
+      <section id="ps-api" className="space-y-8 scroll-mt-24">
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
             Referencia de API — PrivacySpoiler
@@ -1386,7 +1472,7 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#FBBF24]">fps</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">number</td>
                   <td className="p-3 font-mono">30</td>
-                  <td className="p-3">Tasa de cuadros en reposo (durante la dispersión de 300ms corre a 60fps).</td>
+                  <td className="p-3">Tasa de cuadros en reposo (durante revelar/ocultar corre automáticamente a 60fps según animationDuration).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">revealed / defaultRevealed</td>
@@ -1473,7 +1559,7 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#FBBF24]">usePrivacyMode()</td>
                   <td className="p-3 font-mono text-[#9EA2E2]">{'{ isRevealed, setRevealed, toggle }'}</td>
                   <td className="p-3 font-mono">—</td>
-                  <td className="p-3">Lee o cambia el estado global y resetea todos los overrides individuales.</td>
+                  <td className="p-3">Lee o cambia el estado global y resetea todos los overrides individuales. Lanza un <code className="text-[#9EA2E2]">Error</code> si se invoca fuera de <code className="text-[#9EA2E2]">&lt;PrivacyProvider /&gt;</code>.</td>
                 </tr>
               </tbody>
             </table>
@@ -1529,6 +1615,17 @@ ${props.join('\n')}
               </tbody>
             </table>
           </div>
+        </div>
+
+        {/* Tipos TypeScript Exportados */}
+        <div className="space-y-3">
+          <h3 className="text-xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
+            Tipos TypeScript Exportados
+          </h3>
+          <p className="text-xs text-[#FFF6DF]/75">
+            Si creás tus propios wrappers o tarjetas financieras tipadas, podés importar directamente todas las interfaces desde la raíz del paquete:
+          </p>
+          <CodeBlock code={codigoTipos} language="tsx" filename="TypesImport.ts" />
         </div>
       </section>
     </div>
