@@ -413,6 +413,7 @@ export function PrivacySpoilerDocs() {
   // Estado del Laboratorio Interactivo con Generador de Código en Vivo
   const [labVariant, setLabVariant] = useState<PrivacySpoilerVariant>('solid');
   const [labAnimation, setLabAnimation] = useState<'auto' | PrivacySpoilerAnimation>('auto');
+  const [labDuration, setLabDuration] = useState<number>(700);
   const [labSize, setLabSize] = useState<'sm' | 'md' | 'lg'>('md');
   const [labRevealOn, setLabRevealOn] = useState<'click' | 'hover' | 'none'>('click');
   const [labColor, setLabColor] = useState<string>('#FBBF24');
@@ -427,6 +428,7 @@ export function PrivacySpoilerDocs() {
     const props: string[] = [];
     if (labVariant !== 'pill') props.push(`  variant="${labVariant}"`);
     if (labAnimation !== 'auto') props.push(`  animation="${labAnimation}"`);
+    if (labDuration !== 700) props.push(`  animationDuration={${labDuration}}`);
     if (labVariant === 'solid' && labBgColor) props.push(`  backgroundColor="${labBgColor}"`);
     if (labSize !== 'md') props.push(`  particleSize="${labSize}"`);
     if (labRevealOn !== 'click') props.push(`  revealOn="${labRevealOn}"`);
@@ -449,7 +451,7 @@ ${props.join('\n')}
     </PrivacySpoiler>
   );
 }`;
-  }, [labVariant, labAnimation, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
+  }, [labVariant, labAnimation, labDuration, labBgColor, labSize, labRevealOn, labColor, density, speed, burstStrength, fps, strictMask]);
 
   return (
     <div className="max-w-4xl space-y-14 pb-20 text-[#FFF6DF]">
@@ -887,6 +889,7 @@ ${props.join('\n')}
                 <PrivacySpoiler
                   variant={labVariant}
                   animation={labAnimation === 'auto' ? undefined : labAnimation}
+                  animationDuration={labDuration === 700 ? undefined : labDuration}
                   backgroundColor={labVariant === 'solid' ? labBgColor : undefined}
                   particleSize={labSize}
                   revealOn={labRevealOn}
@@ -1073,8 +1076,24 @@ ${props.join('\n')}
               </div>
             )}
 
-            {/* Sliders numéricos de física */}
-            <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 text-xs">
+            {/* Sliders numéricos de física y duración de animación */}
+            <div className="p-4 rounded-xl bg-[#120524] border border-[#9EA2E2]/15 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 text-xs">
+              <label className="space-y-1.5 block">
+                <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
+                  <span>animationDuration</span>
+                  <strong className="text-[#FBBF24]">{labDuration} ms</strong>
+                </span>
+                <input
+                  type="range"
+                  min={200}
+                  max={1600}
+                  step={50}
+                  value={labDuration}
+                  onChange={(e) => setLabDuration(Number(e.target.value))}
+                  className="w-full accent-[#FBBF24]"
+                />
+              </label>
+
               <label className="space-y-1.5 block">
                 <span className="flex items-center justify-between font-mono text-[11px] text-[#9EA2E2]">
                   <span>density</span>
@@ -1276,6 +1295,12 @@ ${props.join('\n')}
                   <td className="p-3 font-mono text-[#9EA2E2]">&apos;burst&apos; | &apos;ripple&apos; | &apos;sweep&apos;</td>
                   <td className="p-3 font-mono">Según variant</td>
                   <td className="p-3">Sobrescribe el efecto al revelar/ocultar: dispersión clásica (burst), onda circular expansiva desde el clic (ripple) o barrido horizontal izquierda/derecha (sweep).</td>
+                </tr>
+                <tr>
+                  <td className="p-3 font-mono text-[#FBBF24]">animationDuration</td>
+                  <td className="p-3 font-mono text-[#9EA2E2]">number (ms)</td>
+                  <td className="p-3 font-mono">460 / 700 / 650</td>
+                  <td className="p-3">Velocidad / duración en milisegundos del efecto de revelado (de 120ms a 3000ms; al ocultar escala proporcionalmente).</td>
                 </tr>
                 <tr>
                   <td className="p-3 font-mono text-[#FBBF24]">particleSize</td>

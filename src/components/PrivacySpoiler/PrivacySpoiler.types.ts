@@ -25,6 +25,12 @@ export interface PrivacySpoilerProps {
    */
   animation?: PrivacySpoilerAnimation;
 
+  /**
+   * Duración en milisegundos de la animación de revelado (al ocultar dura ~74% proporcionalmente).
+   * Si se omite, usa el ritmo calibrado de cada animación (`460ms` en burst, `700ms` en ripple, `650ms` en sweep).
+   */
+  animationDuration?: number;
+
   /** Modo controlado: true = visible, false = oculto. Si se omite, lee PrivacyProvider o estado interno. */
   revealed?: boolean;
 

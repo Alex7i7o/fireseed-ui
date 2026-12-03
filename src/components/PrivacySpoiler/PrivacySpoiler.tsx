@@ -44,7 +44,6 @@ type CanvasPhase = 'hidden' | 'dispersing' | 'revealed' | 'condensing';
 
 const MIN_PARTICLES = 32;
 const MAX_PARTICLES = 340;
-const PARTICLE_BURST_LIFE_MS = 320;
 
 const ANIMATION_TIMINGS: Record<
   PrivacySpoilerAnimation,
@@ -54,6 +53,23 @@ const ANIMATION_TIMINGS: Record<
   ripple: { revealMs: 700, condenseMs: 520 },
   sweep: { revealMs: 650, condenseMs: 480 }
 };
+
+function resolveTimings(
+  animation: PrivacySpoilerAnimation,
+  customDuration?: number
+): { revealMs: number; condenseMs: number; burstLifeMs: number } {
+  const base = ANIMATION_TIMINGS[animation];
+  const revealMs =
+    typeof customDuration === 'number' && Number.isFinite(customDuration)
+      ? Math.max(120, Math.min(3000, customDuration))
+      : base.revealMs;
+  const condenseMs =
+    typeof customDuration === 'number' && Number.isFinite(customDuration)
+      ? Math.max(100, Math.round(revealMs * 0.74))
+      : base.condenseMs;
+  const burstLifeMs = Math.max(180, Math.min(700, Math.round(revealMs * 0.48)));
+  return { revealMs, condenseMs, burstLifeMs };
+}
 
 function resolveDefaultAnimation(variant: PrivacySpoilerVariant): PrivacySpoilerAnimation {
   switch (variant) {
@@ -189,6 +205,7 @@ export function PrivacySpoiler({
   children,
   variant = 'pill',
   animation,
+  animationDuration,
   revealed,
   defaultRevealed = false,
   onRevealChange,
@@ -278,12 +295,24 @@ export function PrivacySpoiler({
   });
   const resolvedAnimationRef = useRef<PrivacySpoilerAnimation>(resolvedAnimation);
   resolvedAnimationRef.current = resolvedAnimation;
+  const animationDurationRef = useRef<number | undefined>(animationDuration);
+  animationDurationRef.current = animationDuration;
+  const hoverLeaveTimerRef = useRef<number | null>(null);
   const strictMaskRef = useRef<boolean>(strictMask);
   strictMaskRef.current = strictMask;
   const burstStrengthRef = useRef<number>(burstStrength);
   burstStrengthRef.current = burstStrength;
   const prevRevealedRef = useRef<boolean>(isRevealed);
   const [isAnimatingBurst, setIsAnimatingBurst] = useState(false);
+
+  // Limpiar timer de gracia del hover al desmontar
+  useEffect(() => {
+    return () => {
+      if (hoverLeaveTimerRef.current !== null && typeof window !== 'undefined') {
+        window.clearTimeout(hoverLeaveTimerRef.current);
+      }
+    };
+  }, []);
 
   const [isInViewport, setIsInViewport] = useState(true);
   const [isTabVisible, setIsTabVisible] = useState(() =>
@@ -604,7 +633,7 @@ export function PrivacySpoiler({
       ctx.fillStyle = colorRef.current;
       const particles = particlesRef.current;
       const { animation: anim, x: ox, y: oy, maxRadius, sweepDir } = activeWaveRef.current;
-      const timings = ANIMATION_TIMINGS[anim];
+      const timings = resolveTimings(anim, animationDurationRef.current);
 
       let progress = 0;
       let frontDist: number | null = null;
@@ -627,7 +656,7 @@ export function PrivacySpoiler({
           const span = anim === 'ripple' ? maxRadius : width + 22;
           frontDist = easeOutCubic(progress) * span;
 
-          if (elapsed >= timings.revealMs + PARTICLE_BURST_LIFE_MS * 0.65) {
+          if (elapsed >= timings.revealMs + timings.burstLifeMs * 0.65) {
             phaseRef.current = 'revealed';
             applyVisualMasks(1, 'revealed');
             ctx.clearRect(0, 0, width, height);
@@ -675,7 +704,7 @@ export function PrivacySpoiler({
             }
 
             if (p.waveTriggeredAt !== null) {
-              const life = Math.min(1, Math.max(0, (now - p.waveTriggeredAt) / PARTICLE_BURST_LIFE_MS));
+              const life = Math.min(1, Math.max(0, (now - p.waveTriggeredAt) / timings.burstLifeMs));
               if (life >= 1) continue;
               if (advance) {
                 p.x += p.burstVx;
@@ -865,7 +894,9 @@ export function PrivacySpoiler({
     (isRevealed ? 'Ocultar dato sensible' : 'Revelar dato sensible protegido');
 
   const isMaskedWave = resolvedAnimation === 'ripple' || resolvedAnimation === 'sweep';
-  const condenseSec = ANIMATION_TIMINGS[resolvedAnimation].condenseMs / 1000;
+  const currentTimings = resolveTimings(resolvedAnimation, animationDuration);
+  const revealSec = currentTimings.revealMs / 1000;
+  const condenseSec = currentTimings.condenseMs / 1000;
 
   const contentTransition = prefersReducedMotion
     ? { duration: 0.18, ease: 'easeOut' as const }
@@ -873,24 +904,24 @@ export function PrivacySpoiler({
       ? isMaskedWave
         ? {
             opacity: { duration: 0.08, ease: 'easeOut' as const },
-            filter: { duration: 0.28, ease: 'easeOut' as const },
-            scale: { type: 'spring' as const, duration: 0.45, bounce: 0.12 }
+            filter: { duration: Math.min(0.45, revealSec * 0.45), ease: 'easeOut' as const },
+            scale: { type: 'spring' as const, duration: Math.max(0.28, Math.min(0.65, revealSec * 0.65)), bounce: 0.12 }
           }
         : {
-            opacity: { duration: 0.3, ease: 'easeOut' as const },
-            filter: { duration: 0.32, ease: 'easeOut' as const },
-            scale: { type: 'spring' as const, duration: 0.42, bounce: 0.16 }
+            opacity: { duration: Math.max(0.14, revealSec * 0.65), ease: 'easeOut' as const },
+            filter: { duration: Math.max(0.16, revealSec * 0.7), ease: 'easeOut' as const },
+            scale: { type: 'spring' as const, duration: Math.max(0.24, Math.min(0.7, revealSec * 0.9)), bounce: 0.16 }
           }
       : isMaskedWave
         ? {
-            opacity: { delay: Math.max(0.12, condenseSec - 0.14), duration: 0.14, ease: 'easeOut' as const },
-            filter: { duration: 0.25, ease: 'easeOut' as const },
-            scale: { type: 'spring' as const, duration: 0.34, bounce: 0.05 }
+            opacity: { delay: Math.max(0.08, condenseSec - 0.14), duration: 0.14, ease: 'easeOut' as const },
+            filter: { duration: Math.min(0.35, condenseSec * 0.5), ease: 'easeOut' as const },
+            scale: { type: 'spring' as const, duration: Math.max(0.22, Math.min(0.55, condenseSec * 0.65)), bounce: 0.05 }
           }
         : {
-            opacity: { duration: 0.22, ease: 'easeOut' as const },
-            filter: { duration: 0.22, ease: 'easeOut' as const },
-            scale: { type: 'spring' as const, duration: 0.26, bounce: 0.05 }
+            opacity: { duration: Math.max(0.14, condenseSec * 0.65), ease: 'easeOut' as const },
+            filter: { duration: Math.max(0.14, condenseSec * 0.65), ease: 'easeOut' as const },
+            scale: { type: 'spring' as const, duration: Math.max(0.2, condenseSec * 0.75), bounce: 0.05 }
           };
 
   const resolvedBackdropStyle: React.CSSProperties | null = variantBackdropStyle
@@ -931,18 +962,37 @@ export function PrivacySpoiler({
       onMouseEnter={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
           ? (e) => {
-              captureOriginFromPointer(e.clientX, e.clientY);
-              setIsHovered(true);
-              onRevealChange?.(true);
+              if (hoverLeaveTimerRef.current !== null && typeof window !== 'undefined') {
+                window.clearTimeout(hoverLeaveTimerRef.current);
+                hoverLeaveTimerRef.current = null;
+              }
+              if (!isHovered) {
+                captureOriginFromPointer(e.clientX, e.clientY);
+                setIsHovered(true);
+                onRevealChange?.(true);
+              }
             }
           : undefined
       }
       onMouseLeave={
         revealOn === 'hover' && !isControlled && allowIndividualToggle
           ? (e) => {
-              captureOriginFromPointer(e.clientX, e.clientY);
-              setIsHovered(false);
-              onRevealChange?.(false);
+              const leaveX = e.clientX;
+              const leaveY = e.clientY;
+              if (typeof window === 'undefined') {
+                setIsHovered(false);
+                onRevealChange?.(false);
+                return;
+              }
+              if (hoverLeaveTimerRef.current !== null) {
+                window.clearTimeout(hoverLeaveTimerRef.current);
+              }
+              hoverLeaveTimerRef.current = window.setTimeout(() => {
+                hoverLeaveTimerRef.current = null;
+                captureOriginFromPointer(leaveX, leaveY);
+                setIsHovered(false);
+                onRevealChange?.(false);
+              }, 80);
             }
           : undefined
       }
@@ -964,7 +1014,8 @@ export function PrivacySpoiler({
       }
       style={{
         ...(borderRadius ? { borderRadius } : undefined),
-        minWidth: !isRevealed && maskedWidth ? maskedWidth : undefined
+        // En modo hover mantenemos maskedWidth estable para que la caja nunca se achique debajo del cursor (evita bucle enter/leave)
+        minWidth: (!isRevealed || revealOn === 'hover') && maskedWidth ? maskedWidth : undefined
       }}
       className={cn(
         'relative inline-flex items-center align-baseline tabular-nums rounded-lg overflow-hidden',
