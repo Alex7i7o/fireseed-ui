@@ -54,7 +54,11 @@ const codigoThemeCSS = `@import "tailwindcss";
   transition: all 0.3s;
 }`;
 
-const codigoPrimerUso = `import { Button, Card, CardHeader, CardTitle, CardContent, Badge } from 'fireseed-ui';
+const codigoImportCSS = `// En tu punto de entrada (src/main.tsx o src/App.tsx) — una sola línea:
+import 'fireseed-ui/style.css';`;
+
+const codigoPrimerUso = `import 'fireseed-ui/style.css';
+import { Button, Card, CardHeader, CardTitle, CardContent, Badge } from 'fireseed-ui';
 
 export default function MiApp() {
   return (
@@ -120,44 +124,46 @@ export function InstallationDocs() {
         />
       </div>
 
-      {/* 3. PASO 2: CONFIGURACIÓN CSS (THEME.CSS) */}
+      {/* 3. PASO 2: IMPORTAR ESTILOS GLOBALES (Y PERSONALIZACIÓN OPCIONAL) */}
       <div className="space-y-4">
         <div className="flex items-center gap-3">
           <StepBadge variant="glow">2</StepBadge>
           <div>
             <h2 className="text-xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-              Registrar los Colores y Efectos en tu CSS
+              Importar la Hoja de Estilos Oficial
             </h2>
             <p className="text-xs text-[#9EA2E2]/70">
-              ¿Por qué es necesario este paso? Los componentes consumen variables CSS para que puedas cambiar los colores fácilmente.
+              Con una sola línea en tu entrada principal ya cargás todos los tokens, temas y utilidades de resplandor de FireSeed UI.
             </p>
           </div>
         </div>
 
+        <CodeBlock
+          code={codigoImportCSS}
+          language="tsx"
+          filename="src/main.tsx"
+        />
+
         <Callout variant="glow">
           <div className="space-y-2 text-xs leading-relaxed text-[#FFF6DF]/85">
             <p className="font-semibold text-sm text-[#FBBF24] flex items-center gap-1.5">
-              <CheckCircle2 className="w-4 h-4" /> ¿Cómo funciona la hoja de temas?
+              <CheckCircle2 className="w-4 h-4" /> Opcional: Personalización Whitelabel en Tailwind v4
             </p>
             <p>
-              La librería utiliza <strong>Tailwind CSS v4</strong> con la directiva <Inlinecode variant="solid">@theme</Inlinecode>. 
-              Si declarás estas variables en tu archivo CSS principal (por ejemplo <Inlinecode variant="solid">src/theme.css</Inlinecode> o <Inlinecode variant="solid">src/index.css</Inlinecode>), todos los componentes adoptarán automáticamente los fondos oscuros profundos y los botones de alta visibilidad.
-            </p>
-            <p className="text-[#9EA2E2]">
-              <strong>¿Querés usar tus propios colores de marca?</strong> Podés cambiar <Inlinecode variant="solid">--color-accent</Inlinecode> por el color que quieras (azul, verde, rojo, etc.) o sobrescribir cualquier color directamente en cada componente usando <Inlinecode variant="solid">className="bg-..."</Inlinecode>.
+              Si querés sobrescribir los colores por defecto de marca para tu app o cliente, podés redefinir las variables CSS en tu <Inlinecode variant="solid">src/theme.css</Inlinecode> (o usar <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> desde <Link to="/docs/theme" className="text-[#FBBF24] underline">Temas &amp; Tokens</Link>), o ajustar cualquier componente al vuelo con <Inlinecode variant="solid">className="bg-..."</Inlinecode>.
             </p>
           </div>
         </Callout>
 
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs text-[#9EA2E2]/80">
-            <span>Podés copiar el código a continuación o descargarlo listo con un clic:</span>
+            <span>Plantilla opcional de sobrescritura manual de tokens (si no usás los colores por defecto):</span>
           </div>
 
           <CodeBlock
             code={codigoThemeCSS}
             language="css"
-            filename="src/theme.css"
+            filename="src/theme.css (Opcional)"
             allowDownload={true}
             downloadFilename="theme.css"
           />

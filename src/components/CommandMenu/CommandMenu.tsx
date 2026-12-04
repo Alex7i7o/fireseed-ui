@@ -9,25 +9,13 @@ import { haptics } from '../../utils/haptics';
 export interface CommandMenuProps {
   isOpen: boolean;
   onClose: () => void;
+  onToggle?: () => void;
 }
 
-export function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
+export function CommandMenu({ isOpen, onClose, onToggle }: CommandMenuProps) {
   const [query, setQuery] = useState('');
+  const [activeIndex, setActiveIndex] = useState(0);
   const navigate = useNavigate();
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault();
-        onClose(); // toggle
-      }
-      if (e.key === 'Escape' && isOpen) {
-        onClose();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isOpen, onClose]);
 
   const allItems = docsMenu.flatMap((section) =>
     section.items.map((item) => ({ ...item, category: section.title }))
@@ -39,12 +27,47 @@ export function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
       item.category.toLowerCase().includes(query.toLowerCase())
   );
 
+  const safeActiveIndex = filtered.length > 0 ? Math.min(activeIndex, filtered.length - 1) : 0;
+
   const handleSelect = (href: string) => {
     haptics.light();
     navigate(href);
     onClose();
     setQuery('');
+    setActiveIndex(0);
   };
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (onToggle) {
+          onToggle();
+        } else if (isOpen) {
+          onClose();
+        }
+        return;
+      }
+      if (!isOpen) return;
+
+      if (e.key === 'Escape') {
+        onClose();
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        setActiveIndex((prev) => (filtered.length > 0 ? (prev + 1) % filtered.length : 0));
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        setActiveIndex((prev) =>
+          filtered.length > 0 ? (prev - 1 + filtered.length) % filtered.length : 0
+        );
+      } else if (e.key === 'Enter' && filtered[safeActiveIndex]) {
+        e.preventDefault();
+        handleSelect(filtered[safeActiveIndex].href);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isOpen, onClose, onToggle, filtered, safeActiveIndex]);
 
   const getCategoryIcon = (category: string) => {
     if (category.includes('Átomos')) return <Box className="w-3.5 h-3.5 text-accent" />;
@@ -81,7 +104,10 @@ export function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
                 autoFocus
                 type="text"
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  setActiveIndex(0);
+                }}
                 placeholder="Buscar componente, átomo, molécula..."
                 className="w-full bg-transparent text-sm text-white placeholder:text-white/40 outline-none"
               />
@@ -102,27 +128,43 @@ export function CommandMenu({ isOpen, onClose }: CommandMenuProps) {
             {/* List Results */}
             <div className="overflow-y-auto p-2 space-y-1 custom-scrollbar">
               {filtered.length > 0 ? (
-                filtered.map((item) => (
-                  <div
-                    key={item.href}
-                    onClick={() => handleSelect(item.href)}
-                    className="flex items-center justify-between p-3 rounded-xl hover:bg-white/10 cursor-pointer text-white/90 transition-colors group select-none"
-                  >
-                    <div className="flex items-center gap-3">
-                      <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
-                        {getCategoryIcon(item.category)}
+                filtered.map((item, idx) => {
+                  const isActive = idx === safeActiveIndex;
+                  return (
+                    <div
+                      key={item.href}
+                      onClick={() => handleSelect(item.href)}
+                      onMouseEnter={() => setActiveIndex(idx)}
+                      className={`flex items-center justify-between p-3 rounded-xl cursor-pointer text-white/90 transition-colors group select-none ${
+                        isActive ? 'bg-white/10 border border-[#FBBF24]/30' : 'hover:bg-white/10 border border-transparent'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3">
+                        <div className="p-1.5 rounded-lg bg-white/5 border border-white/10">
+                          {getCategoryIcon(item.category)}
+                        </div>
+                        <div>
+                          <span
+                            className={`text-sm font-semibold transition-colors ${
+                              isActive ? 'text-accent' : 'text-white group-hover:text-accent'
+                            }`}
+                          >
+                            {item.label}
+                          </span>
+                          <span className="text-xs text-white/40 block">{item.category}</span>
+                        </div>
                       </div>
-                      <div>
-                        <span className="text-sm font-semibold text-white group-hover:text-accent transition-colors">
-                          {item.label}
-                        </span>
-                        <span className="text-xs text-white/40 block">{item.category}</span>
-                      </div>
-                    </div>
 
-                    <ArrowRight className="w-4 h-4 text-white/20 group-hover:text-accent group-hover:translate-x-1 transition-all" />
-                  </div>
-                ))
+                      <ArrowRight
+                        className={`w-4 h-4 transition-all ${
+                          isActive
+                            ? 'text-accent translate-x-1'
+                            : 'text-white/20 group-hover:text-accent group-hover:translate-x-1'
+                        }`}
+                      />
+                    </div>
+                  );
+                })
               ) : (
                 <div className="p-8 text-center text-sm text-white/40">
                   No se encontraron componentes para "{query}"

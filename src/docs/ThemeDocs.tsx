@@ -3,6 +3,27 @@ import { Callout } from '../components/Callout';
 import { Inlinecode } from '../components/InlineCode/InlineCode';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
 
+const codigoFireSeedProvider = `import 'fireseed-ui/style.css';
+import { FireSeedProvider, useFireSeedTheme, Button } from 'fireseed-ui';
+
+function MiToolbar() {
+  const { themeName, tokens } = useFireSeedTheme();
+  return <span style={{ color: tokens.accentMain }}>Tema activo: {themeName ?? 'custom'}</span>;
+}
+
+export function AppMultiMarca() {
+  return (
+    /* 1. Usar un preset oficial ('fireseed' | 'violettPilates' | 'estetica') */
+    <FireSeedProvider theme="violettPilates" global>
+      <MiToolbar />
+      <Button variant="glow">Acción con tema Violett</Button>
+    </FireSeedProvider>
+
+    /* 2. O inyectar tokens personalizados por marca */
+    // <FireSeedProvider theme={{ accentMain: '#0EA5E9', primaryMain: '#0B1120' }}>...</FireSeedProvider>
+  );
+}`;
+
 const codigoThemeMaster = `@import "tailwindcss";
 
 :root {
@@ -360,13 +381,68 @@ export function ThemeDocs() {
         </div>
       </div>
 
-      {/* 7. ARCHIVO DE CONFIGURACIÓN COMPLETO */}
+      {/* 7. FIRESEED PROVIDER (TEMAS MULTI-MARCA EN RUNTIME) */}
+      <div className="space-y-4">
+        <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] tracking-tight">
+          FireSeedProvider &amp; useFireSeedTheme()
+        </h2>
+        <p className="text-sm text-[#FFF6DF]/75 leading-relaxed">
+          Además de importar <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode> o sobreescribir variables en CSS, podés cambiar de marca dinámicamente en React usando <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> con presets oficiales (<Inlinecode variant="solid">&apos;fireseed&apos; | &apos;violettPilates&apos; | &apos;estetica&apos;</Inlinecode>) o un objeto <Inlinecode variant="solid">FireSeedThemeTokens</Inlinecode>.
+        </p>
+
+        <CodeBlock
+          code={codigoFireSeedProvider}
+          language="tsx"
+          filename="AppMultiMarca.tsx"
+        />
+
+        <div className="overflow-x-auto rounded-2xl border border-[#9EA2E2]/20 bg-[#120524]/80">
+          <table className="w-full text-left border-collapse text-xs text-[#FFF6DF]/85">
+            <thead className="bg-[#241142]/60 font-semibold text-[#FBBF24] uppercase tracking-wider font-mono text-[10px] border-b border-[#9EA2E2]/20">
+              <tr>
+                <th className="p-3">Prop / Export</th>
+                <th className="p-3">Tipo</th>
+                <th className="p-3">Por Defecto</th>
+                <th className="p-3">Descripción</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[#9EA2E2]/15">
+              <tr>
+                <td className="p-3 font-mono text-[#FBBF24]">theme</td>
+                <td className="p-3 font-mono text-[#9EA2E2]">PredefinedTheme | FireSeedThemeTokens</td>
+                <td className="p-3 font-mono">&apos;fireseed&apos;</td>
+                <td className="p-3">Preset predefinido o mapa parcial de tokens de color para whitelabel.</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-mono text-[#FBBF24]">global</td>
+                <td className="p-3 font-mono text-[#9EA2E2]">boolean</td>
+                <td className="p-3 font-mono">false</td>
+                <td className="p-3">Si es <code className="text-[#9EA2E2]">true</code>, inyecta las variables CSS directo en <code className="text-[#9EA2E2]">document.documentElement</code>; si es <code className="text-[#9EA2E2]">false</code>, aísla el tema en un contenedor <code className="text-[#9EA2E2]">div</code>.</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-mono text-[#FBBF24]">className</td>
+                <td className="p-3 font-mono text-[#9EA2E2]">string</td>
+                <td className="p-3 font-mono">undefined</td>
+                <td className="p-3">Clases Tailwind aplicadas al contenedor cuando <code className="text-[#9EA2E2]">global=false</code>.</td>
+              </tr>
+              <tr>
+                <td className="p-3 font-mono text-[#FBBF24]">useFireSeedTheme()</td>
+                <td className="p-3 font-mono text-[#9EA2E2]">{'{ themeName?, tokens }'}</td>
+                <td className="p-3 font-mono">—</td>
+                <td className="p-3">Hook para leer el tema activo y sus tokens de color desde cualquier componente hijo.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* 8. ARCHIVO DE CONFIGURACIÓN COMPLETO */}
       <div className="space-y-4">
         <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif] tracking-tight">
           Configuración Completa de `theme.css`
         </h2>
         <p className="text-sm text-[#FFF6DF]/70">
-          Incluí este bloque en la hoja de estilos raíz de tu proyecto para habilitar todos los tokens y utilidades de la librería:
+          Ya viene incluida al hacer <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode>. Si preferís copiar y personalizar manualmente cada token en tu hoja de estilos raíz:
         </p>
 
         <CodeBlock

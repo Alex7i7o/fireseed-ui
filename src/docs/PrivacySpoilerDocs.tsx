@@ -535,7 +535,7 @@ ${props.join('\n')}
             MOLÉCULA • PRIVACIDAD ANTI-CAPTURA
           </div>
           <Badge variant="success" size="sm" className="font-mono text-[10px]">
-            v0.2.0 · ESTABLE
+            ESTABLE
           </Badge>
         </div>
 

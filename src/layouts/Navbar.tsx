@@ -18,7 +18,7 @@ export function Navbar({ onOpenSearch, onOpenMobileMenu }: NavbarProps) {
 
   const copyInstall = async () => {
     try {
-      await navigator.clipboard.writeText('npm install fireseed-ui');
+      await navigator.clipboard.writeText('npm install fireseed-ui framer-motion lucide-react');
       haptics.success();
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);

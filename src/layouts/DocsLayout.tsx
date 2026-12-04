@@ -10,6 +10,7 @@ import { DocNavigation } from '../docs/DocNavigation';
 import { X } from 'lucide-react';
 import isotypeF3Capas from '../assets/brand/01_Isotipo/Isotipo_F_3Capas_Oficial_Dark.svg';
 import selloEngineered from '../assets/brand/04_Sellos_Subrayados/sello_oficial_engineered_by_fireseed.svg';
+import packageJson from '../../package.json';
 
 export function DocsLayout({ children }: { children: React.ReactNode }) {
   const location = useLocation();
@@ -41,7 +42,11 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
       />
 
       {/* ⌘K Buscador Global Modal */}
-      <CommandMenu isOpen={isSearchOpen} onClose={() => setIsSearchOpen(false)} />
+      <CommandMenu
+        isOpen={isSearchOpen}
+        onClose={() => setIsSearchOpen(false)}
+        onToggle={() => setIsSearchOpen((prev) => !prev)}
+      />
 
       <div className="relative z-10 flex max-w-7xl mx-auto">
         {/* 💻 SIDEBAR PARA ESCRITORIO (Solo visible en md y superiores) */}
@@ -160,7 +165,7 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
               </div>
               <div className="text-center sm:text-right space-y-1">
                 <p className="font-mono text-[#FFF6DF]">
-                  FireSeed UI v0.1.0 • Librería de Componentes Atómicos
+                  FireSeed UI v{packageJson.version} • Librería de Componentes Atómicos
                 </p>
                 <p className="text-[11px] text-[#9EA2E2]/50">
                   React 19 • TypeScript • Tailwind CSS v4 • Framer Motion

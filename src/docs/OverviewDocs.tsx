@@ -25,6 +25,7 @@ import { haptics } from '../utils/haptics';
 
 // Subrayado arquitectónico del diseño de la web
 import subrayado3Capas from '../assets/brand/04_Sellos_Subrayados/subrayado_02_encastre_3capas_crema_oro_periwinkle.svg';
+import packageJson from '../../package.json';
 
 const codigoEjemploRapido = `import {
   Card, CardHeader, CardTitle, CardContent,
@@ -71,7 +72,7 @@ export function OverviewDocs() {
   const [demoSwitch, setDemoSwitch] = useState(true);
 
   const handleCopyInstall = () => {
-    navigator.clipboard.writeText('npm install fireseed-ui framer-motion');
+    navigator.clipboard.writeText('npm install fireseed-ui framer-motion lucide-react');
     haptics.light();
     setCopiedInstall(true);
     setTimeout(() => setCopiedInstall(false), 2000);
@@ -90,7 +91,7 @@ export function OverviewDocs() {
         <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#241142]/90 border border-[#9EA2E2]/30 shadow-[0_0_25px_rgba(251,191,36,0.12)]">
           <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse" />
           <span className="text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase text-[#FBBF24]">
-            ● FIRESEED UI v0.1.0 // SISTEMA DE DISEÑO ATÓMICO
+            ● FIRESEED UI v{packageJson.version} // SISTEMA DE DISEÑO ATÓMICO
           </span>
           <span className="hidden sm:inline text-[#9EA2E2]/40">•</span>
           <span className="hidden sm:inline text-[11px] font-mono font-semibold text-[#FFF6DF]">
@@ -142,7 +143,7 @@ export function OverviewDocs() {
               <span className="flex items-center gap-2.5 truncate">
                 <Terminal className="w-4 h-4 text-[#FBBF24] shrink-0" />
                 <span className="text-[#9EA2E2]/50 select-none">$</span>
-                <span className="truncate">npm i fireseed-ui framer-motion</span>
+                <span className="truncate">npm i fireseed-ui framer-motion lucide-react</span>
               </span>
               <span className="flex items-center gap-1.5 text-xs text-[#9EA2E2]/60 group-hover:text-[#FBBF24] transition-colors shrink-0">
                 {copiedInstall ? (
@@ -204,7 +205,7 @@ export function OverviewDocs() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           <StatCard
             title="Catálogo Modular"
-            value="38+ Legos"
+            value="43+ Legos"
             changePeriod="Átomos, Moléculas y Organismos"
             icon={<Blocks className="w-5 h-5 text-[#FBBF24]" />}
             change="Atomic Design"

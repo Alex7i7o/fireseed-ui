@@ -124,10 +124,12 @@ function App() {
                 <Route path="sidebar" element={<SidebarDocs />} />
                 <Route path="animate-in" element={<AnimateInDocs />} />
                 <Route path="code-block" element={<CodeBlockDocs />} />
+                <Route path="*" element={<Navigate to="/docs/overview" replace />} />
               </Routes>
             </DocsLayout>
           }
         />
+        <Route path="*" element={<Navigate to="/docs/overview" replace />} />
       </Routes>
     </HashRouter>
   );
