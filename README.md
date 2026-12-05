@@ -23,8 +23,9 @@ Una librería de componentes interactivos, modulares y de alto rendimiento, dise
 - **`SelectField`:** Selector desplegable flotante estilizado con esquinas redondeadas y microanimación.
 - **`Checkbox`:** Casilla de verificación con estado indeterminado y microanimación elástica.
 - **`Radio` & `RadioGroup`:** Selector radial con indicador de selección animado por resorte.
-- **`Avatar` & `AvatarGroup`:** Avatares con iniciales automáticas, fallback e indicadores de estado.
-- **`Tooltip`:** Indicador flotante direccional con desenfoque de fondo y retardo configurable.
+- **`Avatar` & `AvatarGroup`:** Avatares con iniciales automáticas, fallback, propagación por contexto e indicadores de estado.
+- **`Textarea`:** Área de texto con auto-resize, contador controlado/no controlado y soporte accesible de errores.
+- **`Tooltip`:** Indicador flotante direccional WCAG 1.4.13 con retardo configurable y cierre con `Escape`.
 - **`Slider`:** Control de rango con posicionamiento geométrico exacto 1:1 y sincronización en tiempo real.
 - **`Separator`:** Divisores sutiles con soporte para gradientes técnicos y etiquetas intermedias.
 - **`Skeleton`:** Efecto de carga shimmer para evitar saltos de pantalla (CLS).
@@ -46,18 +47,20 @@ Una librería de componentes interactivos, modulares y de alto rendimiento, dise
 - **`PasswordRequirements`:** Indicador dinámico en tiempo real de seguridad de contraseñas.
 - **`StarRating`:** Calificador de estrellas interactivo y modo solo lectura.
 - **`Accordion`:** Secciones desplegables animadas con cálculo elástico de altura.
-- **`StatCard`:** Tarjeta de métricas ejecutivas con indicadores de variación porcentual.
+- **`StatCard`:** Tarjeta de métricas ejecutivas componiendo `Card`, `Badge` y `Skeleton`, con soporte para `PrivacySpoiler` en `value`.
 - **`EmptyState`:** Estado visual guiado para listas o grillas vacías.
+- **`PrivacySpoiler` & `PrivacyToggle`:** Enmascarador interactivo de datos sensibles con motor Canvas 2D, 3 animaciones (`burst`, `ripple`, `sweep`) y estado global `PrivacyProvider`.
 
 ### 🔷 Organismos & Utilidades
-- **`Table & DataTable`:** Tablas técnicas con cabeceras estilizadas y contenedor con scroll horizontal seguro.
-- **`Drawer`:** Panel lateral deslizante para navegación y formularios complejos.
+- **`Table & DataTable`:** Tablas técnicas con 8 subcomponentes modulares y contenedor con scroll horizontal seguro.
+- **`Drawer`:** Panel lateral deslizante con preservación de tema en portal, scroll-lock ref-counted y focus trap.
 - **`Card Modular`:** Conjunto modular (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`).
-- **`Callout`:** Alertas y notas destacadas.
-- **`Sidebar`:** Barra lateral adaptable con buscador de legos y acordeones colapsables.
-- **`AnimateIn`:** Envoltorio de entrada acelerado por GPU con física de desaceleración.
-- **`CodeBlock`:** Bloque de código estilo IDE con syntax highlighting Prism, copiado al portapapeles y descarga de archivos.
-- **`FireSeedProvider`:** Proveedor de temas multi-cliente para inyección dinámica de tokens sin recargar.
+- **`Callout`:** Alertas y notas destacadas accesibles (`role="note"` / `role="alert"`).
+- **`Sidebar`:** Barra lateral desacoplada y agnóstica de router con buscador y acordeones colapsables.
+- **`AnimateIn`:** Envoltorio de entrada acelerado por GPU con variante `bare` y física de desaceleración.
+- **`CodeBlock`:** Bloque de código estilo IDE con syntax highlighting Prism, escape anti-XSS, números de línea y descarga.
+- **`Chat` (`ChatView`, `ChatWidget`, `ChatBubble`, `ChatInput`, `TypingIndicator`):** Ecosistema modular de chat whitelabel para asistentes IA y atención humana.
+- **`FireSeedProvider`:** Proveedor de temas multi-marca con presets agnósticos (`'fireseed' | 'dark' | 'light'`) e inyección dinámica de tokens semánticos.
 
 ---
 
@@ -83,7 +86,7 @@ import 'fireseed-ui/style.css';
 
 export default function App() {
   return (
-    // Presets disponibles: 'fireseed' | 'violettPilates' | 'estetica' o customTokens
+    // Presets agnósticos incluidos: 'fireseed' | 'dark' | 'light' o un objeto FireSeedThemeTokens propio
     <FireSeedProvider theme="fireseed">
       <Button variant="solid">Explorar Catálogo</Button>
     </FireSeedProvider>
@@ -93,11 +96,17 @@ export default function App() {
 
 ---
 
+## 📐 Estándar de Desarrollo de Componentes
+
+Todo componente nuevo o modificado debe cumplir el estándar oficial en [COMPONENT_STANDARD.md](./COMPONENT_STANDARD.md) (arquitectura Lego, 100% tokens semánticos whitelabel, WAI-ARIA, `prefers-reduced-motion` y tests en Vitest).
+
+---
+
 ## 💻 Ejemplo de Uso
 
 ```tsx
 import { useState } from 'react';
-import { Button, Modal, FeedbackButton, MultiSelect } from 'fireseed-ui';
+import { Button, Modal, FeedbackButton } from 'fireseed-ui';
 
 export default function MiApp() {
   const [isOpen, setIsOpen] = useState(false);
@@ -109,7 +118,7 @@ export default function MiApp() {
       </Button>
 
       <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Mi Ventana">
-        <p className="text-white/80">Contenido totalmente modular.</p>
+        <p className="text-muted-foreground">Contenido totalmente modular.</p>
         <FeedbackButton
           initialText="Confirmar Acción"
           onClick={async () => {
