@@ -1,51 +1,52 @@
-﻿import { motion } from 'framer-motion';
+﻿/* Developed by FireSeed - Fueling Innovation */
+import React from 'react';
 import { cn } from '../../utils/cn';
-import {type HTMLMotionProps } from 'framer-motion';
 
-interface ComponentNombreProps extends HTMLMotionProps<'button'> {
-  variant?: 'solid' | 'terminal';
-  size?: 'sm' | 'md' | 'lg';
+export type InlineCodeVariant = 'solid' | 'terminal' | 'accent';
+export type InlineCodeSize = 'sm' | 'md' | 'lg';
+
+export interface InlineCodeProps extends React.HTMLAttributes<HTMLElement> {
+  variant?: InlineCodeVariant;
+  size?: InlineCodeSize;
 }
 
-export function Inlinecode({
-  children,
-  className,
-  variant = 'solid',
-  size = 'md',
-  ...props
-}: ComponentNombreProps) {
+const BASE_STYLES = 'inline-block rounded-md font-mono leading-tight align-baseline border';
 
-    const baseStyles = 'rounded px-1.5 py-0.5 font-mono font-mono'
-    
-    const variants = {
-      solid: ' bg-white/5 text-accent text-xs',
-      terminal: 'text-emerald-500 bg-emerald-950 border-b-emerald-700 font-bold',
-    };
+const INLINE_CODE_VARIANTS: Record<InlineCodeVariant, string> = {
+  solid: 'bg-surface-sunken text-foreground border-border',
+  terminal: 'bg-success/10 text-success border-success/30 font-semibold',
+  accent: 'bg-accent/15 text-accent border-accent/30'
+};
 
-  const sizes = {
-    sm: 'Tamaños tailwind',
-    md: 'Tamaños tailwind',
-    lg: 'Tamaños tailwind'
-  };
+const INLINE_CODE_SIZES: Record<InlineCodeSize, string> = {
+  sm: 'text-[11px] px-1.5 py-0.5',
+  md: 'text-xs px-2 py-0.5',
+  lg: 'text-sm px-2.5 py-1'
+};
 
-  const defaultAnimation: HTMLMotionProps<'code'> = {
-    whileHover: { scale: 1.02 },
-    whileTap: { scale: 0.98 },
-    transition: { type: 'spring', stiffness: 400, damping: 15 }
-  };
-  
+export const InlineCode = React.forwardRef<HTMLElement, InlineCodeProps>(
+  ({ children, className, variant = 'solid', size = 'md', ...props }, ref) => {
+    return (
+      <code
+        ref={ref}
+        className={cn(
+          BASE_STYLES,
+          INLINE_CODE_VARIANTS[variant],
+          INLINE_CODE_SIZES[size],
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </code>
+    );
+  }
+);
 
-  return (
-    <motion.code
-      {...defaultAnimation}
-      
-      // 4. Combinamos los estilos base, la variante, el tamaño y lo que venga de afuera
-      className={cn(baseStyles, variants[variant], sizes[size], className,)}
-      {...props}
-    >
-        
-    {children} 
+InlineCode.displayName = 'InlineCode';
 
-    </motion.code>
-  );
-}
+/** @deprecated Usá InlineCode */
+export const Inlinecode = InlineCode;
+
+/** @deprecated Usá InlineCodeProps */
+export type InlinecodeProps = InlineCodeProps;

@@ -4,7 +4,7 @@
   /* ==========================================================================
      TOKENS SEMÁNTICOS (ESTÁNDAR PROFESIONAL DE DISEÑO)
      Tokens funcionales que definen la semántica y jerarquía de la interfaz.
-     Cualquier cliente (ej: Violett Pilates) los sobreescribe sin tocar nombres literales.
+     Cualquier cliente los sobreescribe sin tocar nombres literales.
      ========================================================================== */
   --color-background: #0D041A;
   --color-foreground: #FFF6DF;
@@ -33,7 +33,7 @@
 
   /* Neutros, Bordes y Foco */
   --color-muted: #9EA2E2;
-  --color-muted-foreground: rgba(255, 246, 223, 0.7);
+  --color-muted-foreground: rgba(255, 246, 223, 0.72);
   --color-border: rgba(158, 162, 226, 0.22);
   --color-border-hover: rgba(251, 191, 36, 0.4);
   --color-ring: #FBBF24;
@@ -90,65 +90,78 @@
   --shadow-card-elevated: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
-/* 🎨 UTILIDADES MAESTRAS DE SUPERFICIE */
+/* Keyframes globales */
+@keyframes shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
 
-/* Superficie de Acento Dorado */
+@media (prefers-reduced-motion: reduce) {
+  .animate-\[shimmer_2s_infinite\] {
+    animation: none !important;
+  }
+}
+
+/* 🎨 UTILIDADES MAESTRAS DE SUPERFICIE (100% Whitelabel via var(--color-*)) */
+
+/* Superficie de Acento */
 @utility fs-surface-gold {
-  background: linear-gradient(160deg, #FBBF24 0%, #E67E22 100%);
-  color: #120524;
+  background: linear-gradient(160deg, var(--color-accent, #FBBF24) 0%, var(--color-accent-active, #E67E22) 100%);
+  color: var(--color-accent-foreground, #120524);
   border-radius: 24px;
   border: none;
 }
 
 /* Botón Primario de Acento */
 @utility fs-btn-gold {
-  background: linear-gradient(90deg, #FBBF24 0%, #E67E22 100%);
-  color: #120524;
+  background: linear-gradient(90deg, var(--color-accent, #FBBF24) 0%, var(--color-accent-active, #E67E22) 100%);
+  color: var(--color-accent-foreground, #120524);
   font-weight: 700;
   border-radius: 9999px;
-  box-shadow: 0 0 20px rgba(251, 191, 36, 0.35);
+  box-shadow: 0 0 20px var(--color-accent-glow, rgba(251, 191, 36, 0.35));
   transition: all 0.2s ease-in-out;
 }
 
 /* Superficie Radial Hero */
 @utility fs-surface-hero {
-  background: radial-gradient(circle at 20% 20%, #241142 0%, #120524 75%);
-  color: #FFF6DF;
+  background: radial-gradient(circle at 20% 20%, var(--color-card, #241142) 0%, var(--color-primary, #120524) 75%);
+  color: var(--color-foreground, #FFF6DF);
   border-radius: 24px;
-  border: 1px solid rgba(158, 162, 226, 0.22);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.22));
 }
 
 @utility fs-surface-violet-hero {
-  background: radial-gradient(circle at 20% 20%, #241142 0%, #120524 75%);
-  color: #FFF6DF;
+  background: radial-gradient(circle at 20% 20%, var(--color-card, #241142) 0%, var(--color-primary, #120524) 75%);
+  color: var(--color-foreground, #FFF6DF);
   border-radius: 24px;
-  border: 1px solid rgba(158, 162, 226, 0.22);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.22));
 }
 
 /* Superficie Elevada para Tarjetas */
 @utility fs-surface-card {
-  background: linear-gradient(180deg, #241142 0%, #150726 100%);
-  color: #FFF6DF;
+  background: linear-gradient(180deg, var(--color-card, #241142) 0%, var(--color-surface-sunken, #120524) 100%);
+  color: var(--color-card-foreground, #FFF6DF);
   border-radius: 20px;
-  border: 1px solid rgba(158, 162, 226, 0.20);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.20));
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 @utility fs-surface-violet-card {
-  background: linear-gradient(180deg, #241142 0%, #150726 100%);
-  color: #FFF6DF;
+  background: linear-gradient(180deg, var(--color-card, #241142) 0%, var(--color-surface-sunken, #120524) 100%);
+  color: var(--color-card-foreground, #FFF6DF);
   border-radius: 20px;
-  border: 1px solid rgba(158, 162, 226, 0.20);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.20));
   box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
 }
 
 /* Grilla Técnica de Puntos (Dot Matrix) */
 @utility fs-surface-tech-grid {
-  background-color: #120524;
-  background-image: radial-gradient(rgba(158, 162, 226, 0.22) 1.5px, transparent 1.5px);
+  background-color: var(--color-surface-sunken, #120524);
+  background-image: radial-gradient(var(--color-border, rgba(158, 162, 226, 0.22)) 1.5px, transparent 1.5px);
   background-size: 20px 20px;
   border-radius: 24px;
-  border: 1px solid rgba(158, 162, 226, 0.28);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.28));
 }
 
 /* Sombras y Resplandores (Glow Effects) */
@@ -219,31 +232,28 @@
   }
 }
 
-/* Glassmorphism */
+/* Glassmorphism sin atenuar el texto hijo (usa color-mix en el fondo) */
 @utility glass-panel {
-  background-color: var(--color-primary, #120524);
-  opacity: 0.95;
+  background-color: color-mix(in srgb, var(--color-primary, #120524) 92%, transparent);
   backdrop-filter: blur(24px);
   -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.22));
+  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
 }
 
 @utility glass-card {
-  background-color: var(--color-card, #241142);
-  opacity: 0.85;
+  background-color: color-mix(in srgb, var(--color-card, #241142) 85%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  transition: all 200ms ease;
+  border: 1px solid var(--color-border, rgba(158, 162, 226, 0.22));
+  transition: border-color 200ms ease, background-color 200ms ease;
   &:hover {
-    border-color: var(--color-accent, #FBBF24);
+    border-color: var(--color-border-hover, var(--color-accent, #FBBF24));
   }
 }
 
 /* ==========================================================================
    RESALTADO DE SINTAXIS (PRISM THEME - FIRESEED DARK)
-   Resuelve el texto en blanco en bloques de código dotando de colores de marca.
    ========================================================================== */
 code[class*="language-"],
 pre[class*="language-"] {
@@ -279,12 +289,12 @@ pre[class*="language-"] {
 .token.constant,
 .token.symbol,
 .token.deleted {
-  color: #F87171 !important; /* Coral / Rose */
+  color: #F87171 !important;
 }
 
 .token.boolean,
 .token.number {
-  color: #FB923C !important; /* Flame Amber / Naranja */
+  color: #FB923C !important;
 }
 
 .token.selector,
@@ -293,31 +303,31 @@ pre[class*="language-"] {
 .token.char,
 .token.builtin,
 .token.inserted {
-  color: #34D399 !important; /* Esmeralda / Menta */
+  color: #34D399 !important;
 }
 
 .token.operator,
 .token.entity,
 .token.url {
-  color: #F472B6 !important; /* Pink / Magenta */
+  color: #F472B6 !important;
 }
 
 .token.atrule,
 .token.attr-value,
 .token.keyword {
-  color: #FBBF24 !important; /* Solar Gold / Accent */
+  color: #FBBF24 !important;
   font-weight: 600;
 }
 
 .token.function,
 .token.class-name {
-  color: #60A5FA !important; /* Azul Eléctrico */
+  color: #60A5FA !important;
 }
 
 .token.regex,
 .token.important,
 .token.variable {
-  color: #C084FC !important; /* Púrpura Orquídea */
+  color: #C084FC !important;
 }
 
 .token.important,
@@ -328,7 +338,7 @@ pre[class*="language-"] {
   font-style: italic;
 }
 
-/* Scrollbar refinado para Modal, Drawer y Dropdown de fireseed-ui */
+/* Scrollbar refinado para Modal, Drawer, Table y Dropdown de fireseed-ui */
 .custom-scrollbar::-webkit-scrollbar {
   width: 5px;
   height: 5px;
@@ -337,7 +347,7 @@ pre[class*="language-"] {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(158, 162, 226, 0.25);
+  background: var(--color-border, rgba(158, 162, 226, 0.25));
   border-radius: 9999px;
   transition: background 0.2s;
 }
@@ -346,5 +356,14 @@ pre[class*="language-"] {
 }
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(158, 162, 226, 0.25) transparent;
+  scrollbar-color: var(--color-border, rgba(158, 162, 226, 0.25)) transparent;
+}
+
+/* Oculta scrollbar manteniendo el desplazamiento táctil/rueda */
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.hide-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }

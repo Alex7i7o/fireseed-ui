@@ -1,14 +1,7 @@
 /* Developed by FireSeed - Fueling Innovation */
+import type { MenuItem, MenuSection } from '../components/Sidebar';
 
-export interface MenuItem {
-  label: string;
-  href: string;
-}
-
-export interface MenuSection {
-  title: string;
-  items: MenuItem[];
-}
+export type { MenuItem, MenuSection };
 
 export const docsMenu: MenuSection[] = [
   {

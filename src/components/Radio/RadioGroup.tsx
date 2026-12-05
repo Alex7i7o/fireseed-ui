@@ -1,23 +1,11 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React, { createContext, useContext } from 'react';
+import React, { useCallback, useId, useMemo, useState } from 'react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { RadioGroupContext, type RadioGroupContextType } from './RadioContext';
 
-interface RadioGroupContextType {
-  name: string;
-  value?: string;
-  onChange?: (val: string) => void;
-  disabled?: boolean;
-  enableHaptics?: boolean;
-}
-
-const RadioGroupContext = createContext<RadioGroupContextType | null>(null);
-
-export function useRadioGroup() {
-  return useContext(RadioGroupContext);
-}
-
-export interface RadioGroupProps {
+export interface RadioGroupProps
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, 'onChange' | 'defaultValue'> {
   name?: string;
   value?: string;
   defaultValue?: string;
@@ -27,60 +15,104 @@ export interface RadioGroupProps {
   enableHaptics?: boolean;
   children: React.ReactNode;
   className?: string;
-  label?: string;
+  label?: React.ReactNode;
+  error?: string;
 }
 
-export function RadioGroup({
-  name: propName,
-  value: controlledValue,
-  defaultValue,
-  onChange,
-  orientation = 'vertical',
-  disabled = false,
-  enableHaptics = true,
-  children,
-  className,
-  label
-}: RadioGroupProps) {
-  const generatedName = React.useId();
-  const name = propName || generatedName;
-  const [internalValue, setInternalValue] = React.useState(defaultValue);
+export const RadioGroup = React.forwardRef<HTMLDivElement, RadioGroupProps>(
+  (
+    {
+      name: propName,
+      value: controlledValue,
+      defaultValue,
+      onChange,
+      orientation = 'vertical',
+      disabled = false,
+      enableHaptics = true,
+      children,
+      className,
+      label,
+      error,
+      'aria-labelledby': ariaLabelledBy,
+      'aria-describedby': ariaDescribedBy,
+      'aria-invalid': ariaInvalid,
+      ...props
+    },
+    ref
+  ) => {
+    const generatedId = useId();
+    const name = propName ?? `radio-group-${generatedId}`;
+    const labelId = `${generatedId}-label`;
+    const errorId = `${generatedId}-error`;
 
-  const value = controlledValue !== undefined ? controlledValue : internalValue;
+    const [internalValue, setInternalValue] = useState<string | undefined>(defaultValue);
+    const isControlled = controlledValue !== undefined;
+    const value = isControlled ? controlledValue : internalValue;
 
-  const handleChange = (val: string) => {
-    if (disabled) return;
-    if (enableHaptics) haptics.light();
-    if (controlledValue === undefined) {
-      setInternalValue(val);
-    }
-    onChange?.(val);
-  };
+    const handleChange = useCallback(
+      (val: string) => {
+        if (disabled) return;
+        if (enableHaptics) haptics.light();
+        if (!isControlled) {
+          setInternalValue(val);
+        }
+        onChange?.(val);
+      },
+      [disabled, enableHaptics, isControlled, onChange]
+    );
 
-  return (
-    <RadioGroupContext.Provider
-      value={{ name, value, onChange: handleChange, disabled, enableHaptics }}
-    >
-      <div
-        role="radiogroup"
-        aria-label={label}
-        className={cn('flex flex-col gap-2', className)}
-      >
-        {label && (
-          <span className="text-xs font-semibold text-muted uppercase tracking-wider mb-1">
-            {label}
-          </span>
-        )}
+    const contextValue = useMemo<RadioGroupContextType>(
+      () => ({
+        name,
+        value,
+        onChange: handleChange,
+        disabled,
+        enableHaptics
+      }),
+      [name, value, handleChange, disabled, enableHaptics]
+    );
+
+    const describedBy =
+      [ariaDescribedBy, error ? errorId : undefined].filter(Boolean).join(' ') || undefined;
+
+    return (
+      <RadioGroupContext.Provider value={contextValue}>
         <div
-          className={cn(
-            'flex gap-3',
-            orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap'
-          )}
+          ref={ref}
+          role="radiogroup"
+          aria-orientation={orientation}
+          aria-labelledby={ariaLabelledBy ?? (label ? labelId : undefined)}
+          aria-describedby={describedBy}
+          aria-invalid={ariaInvalid ?? (error ? true : undefined)}
+          aria-disabled={disabled || undefined}
+          className={cn('flex flex-col gap-2', className)}
+          {...props}
         >
-          {children}
+          {label && (
+            <span
+              id={labelId}
+              className="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-1"
+            >
+              {label}
+            </span>
+          )}
+          <div
+            className={cn(
+              'flex gap-3',
+              orientation === 'vertical' ? 'flex-col' : 'flex-row flex-wrap'
+            )}
+          >
+            {children}
+          </div>
+          {error && (
+            <span id={errorId} role="alert" className="text-[11px] font-mono text-destructive mt-1">
+              {error}
+            </span>
+          )}
         </div>
-      </div>
-    </RadioGroupContext.Provider>
-  );
-}
+      </RadioGroupContext.Provider>
+    );
+  }
+);
 
+RadioGroup.displayName = 'RadioGroup';

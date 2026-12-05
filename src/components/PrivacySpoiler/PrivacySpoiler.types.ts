@@ -1,5 +1,6 @@
 /* Developed by FireSeed - Fueling Innovation */
 import type React from 'react';
+import type { HTMLMotionProps } from 'framer-motion';
 
 export type PrivacySpoilerVariant = 'pill' | 'solid' | 'ghost';
 export type PrivacySpoilerAnimation = 'burst' | 'ripple' | 'sweep';
@@ -97,11 +98,15 @@ export interface PrivacySpoilerProps {
 
   className?: string;
   ariaLabel?: string;
+  /** Etiqueta ARIA por defecto cuando el dato está visible (default: "Ocultar dato sensible") */
+  hideAriaLabel?: string;
+  /** Etiqueta ARIA por defecto cuando el dato está oculto (default: "Revelar dato sensible protegido") */
+  revealAriaLabel?: string;
 }
 
 export interface PrivacyProviderProps {
   children: React.ReactNode;
-  /** Estado inicial si no hay valor guardado en localStorage (default: false = montos ocultos) */
+  /** Estado inicial si no hay valor guardado en localStorage (default: false = contenido oculto) */
   defaultRevealed?: boolean;
   /** Clave opcional de localStorage (ej: "fireseed:privacy-mode") para recordar preferencia */
   storageKey?: string;
@@ -113,16 +118,16 @@ export interface PrivacyContextValue {
   toggle: () => void;
 }
 
-export interface PrivacyToggleProps {
+export interface PrivacyToggleProps extends Omit<HTMLMotionProps<'button'>, 'children'> {
   /** Si se usa sin PrivacyProvider, se puede controlar manualmente */
   revealed?: boolean;
   onToggle?: () => void;
-  /** Texto opcional al lado del ojito cuando los montos están ocultos (ej: "Mostrar montos") */
+  /** Texto opcional al lado del ícono cuando el contenido está oculto (default: "Mostrar contenido") */
   labelHidden?: string;
-  /** Texto opcional al lado del ojito cuando los montos están visibles (ej: "Ocultar montos") */
+  /** Texto opcional al lado del ícono cuando el contenido está visible (default: "Ocultar contenido") */
   labelVisible?: string;
   /** Mostrar solo el ícono o pill con texto */
   variant?: 'icon' | 'pill' | 'ghost';
   size?: 'sm' | 'md';
-  className?: string;
+  enableHaptics?: boolean;
 }

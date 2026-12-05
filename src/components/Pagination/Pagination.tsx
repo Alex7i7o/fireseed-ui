@@ -4,143 +4,174 @@ import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
-export interface PaginationProps {
+export interface PaginationLabels {
+  navigation?: string;
+  previous?: string;
+  next?: string;
+  page?: (page: number) => string;
+}
+
+export interface PaginationProps extends React.HTMLAttributes<HTMLElement> {
   currentPage: number;
   totalPages: number;
   onPageChange: (page: number) => void;
   siblingCount?: number;
-  className?: string;
   enableHaptics?: boolean;
+  labels?: PaginationLabels;
 }
 
-export function Pagination({
-  currentPage,
-  totalPages,
-  onPageChange,
-  siblingCount = 1,
-  className,
-  enableHaptics = true
-}: PaginationProps) {
-  const handlePage = (page: number) => {
-    if (page < 1 || page > totalPages || page === currentPage) return;
-    if (enableHaptics) haptics.light();
-    onPageChange(page);
-  };
+const DEFAULT_LABELS: Required<PaginationLabels> = {
+  navigation: 'Paginación',
+  previous: 'Página anterior',
+  next: 'Página siguiente',
+  page: (page: number) => `Ir a la página ${page}`
+};
 
-  // Algoritmo de cálculo de rango con elipsis
-  const paginationRange = React.useMemo(() => {
-    const totalPageNumbers = siblingCount + 5;
+export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
+  (
+    {
+      currentPage,
+      totalPages,
+      onPageChange,
+      siblingCount = 1,
+      className,
+      enableHaptics = true,
+      labels,
+      'aria-label': ariaLabelProp,
+      ...props
+    },
+    ref
+  ) => {
+    const resolvedLabels = {
+      navigation: labels?.navigation ?? DEFAULT_LABELS.navigation,
+      previous: labels?.previous ?? DEFAULT_LABELS.previous,
+      next: labels?.next ?? DEFAULT_LABELS.next,
+      page: labels?.page ?? DEFAULT_LABELS.page
+    };
 
-    if (totalPageNumbers >= totalPages) {
-      return Array.from({ length: totalPages }, (_, i) => i + 1);
-    }
+    const handlePage = (page: number) => {
+      if (page < 1 || page > totalPages || page === currentPage) return;
+      if (enableHaptics) haptics.light();
+      onPageChange(page);
+    };
 
-    const leftSiblingIndex = Math.max(currentPage - siblingCount, 1);
-    const rightSiblingIndex = Math.min(currentPage + siblingCount, totalPages);
+    // Algoritmo de cálculo de rango con elipsis
+    const paginationRange = React.useMemo<Array<number | 'dots-left' | 'dots-right'>>(() => {
+      if (totalPages <= 0) return [];
 
-    const shouldShowLeftDots = leftSiblingIndex > 2;
-    const shouldShowRightDots = rightSiblingIndex < totalPages - 2;
+      const safeSiblings = Math.max(0, Math.floor(siblingCount));
+      const safeCurrent = Math.min(Math.max(1, currentPage), totalPages);
+      const totalPageNumbers = 2 * safeSiblings + 5;
 
-    const firstPageIndex = 1;
-    const lastPageIndex = totalPages;
+      if (totalPageNumbers >= totalPages) {
+        return Array.from({ length: totalPages }, (_, i) => i + 1);
+      }
 
-    if (!shouldShowLeftDots && shouldShowRightDots) {
-      const leftItemCount = 3 + 2 * siblingCount;
-      const leftRange = Array.from({ length: leftItemCount }, (_, i) => i + 1);
-      return [...leftRange, 'dots-right', totalPages];
-    }
+      const leftSiblingIndex = Math.max(safeCurrent - safeSiblings, 1);
+      const rightSiblingIndex = Math.min(safeCurrent + safeSiblings, totalPages);
 
-    if (shouldShowLeftDots && !shouldShowRightDots) {
-      const rightItemCount = 3 + 2 * siblingCount;
-      const rightRange = Array.from(
-        { length: rightItemCount },
-        (_, i) => totalPages - rightItemCount + i + 1
-      );
-      return [firstPageIndex, 'dots-left', ...rightRange];
-    }
+      const shouldShowLeftDots = leftSiblingIndex > 2;
+      const shouldShowRightDots = rightSiblingIndex < totalPages - 2;
 
-    if (shouldShowLeftDots && shouldShowRightDots) {
+      const firstPageIndex = 1;
+      const lastPageIndex = totalPages;
+
+      if (!shouldShowLeftDots && shouldShowRightDots) {
+        const leftItemCount = 3 + 2 * safeSiblings;
+        const leftRange = Array.from({ length: leftItemCount }, (_, i) => i + 1);
+        return [...leftRange, 'dots-right', totalPages];
+      }
+
+      if (shouldShowLeftDots && !shouldShowRightDots) {
+        const rightItemCount = 3 + 2 * safeSiblings;
+        const rightRange = Array.from(
+          { length: rightItemCount },
+          (_, i) => totalPages - rightItemCount + i + 1
+        );
+        return [firstPageIndex, 'dots-left', ...rightRange];
+      }
+
       const middleRange = Array.from(
         { length: rightSiblingIndex - leftSiblingIndex + 1 },
         (_, i) => leftSiblingIndex + i
       );
       return [firstPageIndex, 'dots-left', ...middleRange, 'dots-right', lastPageIndex];
-    }
+    }, [totalPages, siblingCount, currentPage]);
 
-    return [];
-  }, [totalPages, siblingCount, currentPage]);
+    if (totalPages <= 1) return null;
 
-  if (totalPages <= 1) return null;
+    const isFirstPage = currentPage <= 1;
+    const isLastPage = currentPage >= totalPages;
 
-  return (
-    <nav
-      role="navigation"
-      aria-label="Paginación"
-      className={cn('flex items-center justify-center gap-1.5 select-none', className)}
-    >
-      {/* Botón Anterior */}
-      <button
-        type="button"
-        onClick={() => handlePage(currentPage - 1)}
-        disabled={currentPage === 1}
-        aria-label="Página anterior"
-        className={cn(
-          'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all cursor-pointer border',
-          'bg-primary border-white/15 text-foreground hover:border-accent/50 hover:bg-card',
-          currentPage === 1 && 'opacity-30 cursor-not-allowed hover:border-white/15 hover:bg-primary'
-        )}
+    const navButtonClasses =
+      'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all motion-reduce:transition-none cursor-pointer border bg-primary border-border text-foreground hover:border-border-hover hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:bg-primary';
+
+    return (
+      <nav
+        ref={ref}
+        aria-label={ariaLabelProp ?? resolvedLabels.navigation}
+        className={cn('flex items-center justify-center gap-1.5 select-none', className)}
+        {...props}
       >
-        <ChevronLeft className="w-4 h-4" />
-      </button>
+        {/* Botón Anterior */}
+        <button
+          type="button"
+          onClick={() => handlePage(currentPage - 1)}
+          disabled={isFirstPage}
+          aria-label={resolvedLabels.previous}
+          className={navButtonClasses}
+        >
+          <ChevronLeft aria-hidden="true" className="w-4 h-4" />
+        </button>
 
-      {/* Páginas y Puntos */}
-      {paginationRange.map((pageNumber, idx) => {
-        if (typeof pageNumber === 'string') {
+        {/* Páginas y Puntos */}
+        {paginationRange.map((pageNumber, idx) => {
+          if (typeof pageNumber === 'string') {
+            return (
+              <span
+                key={`${pageNumber}-${idx}`}
+                aria-hidden="true"
+                className="w-8 h-9 flex items-center justify-center text-muted/50"
+              >
+                <MoreHorizontal aria-hidden="true" className="w-4 h-4" />
+              </span>
+            );
+          }
+
+          const isCurrent = pageNumber === currentPage;
+
           return (
-            <div
-              key={`dots-${idx}`}
-              className="w-8 h-9 flex items-center justify-center text-muted/50"
+            <button
+              key={pageNumber}
+              type="button"
+              onClick={() => handlePage(pageNumber)}
+              aria-current={isCurrent ? 'page' : undefined}
+              aria-label={resolvedLabels.page(pageNumber)}
+              className={cn(
+                'min-w-[36px] h-9 px-2 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-all motion-reduce:transition-none cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                isCurrent
+                  ? 'bg-accent border-accent text-accent-foreground shadow-md shadow-accent/30'
+                  : 'bg-primary border-border text-foreground hover:border-border-hover hover:bg-card'
+              )}
             >
-              <MoreHorizontal className="w-4 h-4" />
-            </div>
+              {pageNumber}
+            </button>
           );
-        }
+        })}
 
-        const isCurrent = pageNumber === currentPage;
+        {/* Botón Siguiente */}
+        <button
+          type="button"
+          onClick={() => handlePage(currentPage + 1)}
+          disabled={isLastPage}
+          aria-label={resolvedLabels.next}
+          className={navButtonClasses}
+        >
+          <ChevronRight aria-hidden="true" className="w-4 h-4" />
+        </button>
+      </nav>
+    );
+  }
+);
 
-        return (
-          <button
-            key={pageNumber}
-            type="button"
-            onClick={() => handlePage(pageNumber)}
-            aria-current={isCurrent ? 'page' : undefined}
-            className={cn(
-              'min-w-[36px] h-9 px-2 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-all cursor-pointer border',
-              isCurrent
-                ? 'bg-accent border-accent text-primary shadow-md shadow-accent/30'
-                : 'bg-primary border-white/15 text-foreground hover:border-accent/50 hover:bg-card'
-            )}
-          >
-            {pageNumber}
-          </button>
-        );
-      })}
-
-      {/* Botón Siguiente */}
-      <button
-        type="button"
-        onClick={() => handlePage(currentPage + 1)}
-        disabled={currentPage === totalPages}
-        aria-label="Página siguiente"
-        className={cn(
-          'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all cursor-pointer border',
-          'bg-primary border-white/15 text-foreground hover:border-accent/50 hover:bg-card',
-          currentPage === totalPages && 'opacity-30 cursor-not-allowed hover:border-white/15 hover:bg-primary'
-        )}
-      >
-        <ChevronRight className="w-4 h-4" />
-      </button>
-    </nav>
-  );
-}
-
+Pagination.displayName = 'Pagination';

@@ -1,23 +1,43 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { lockBodyScroll } from '../../utils/scrollLock';
+import { useFireSeedTheme } from '../Provider';
+import { Button } from '../Button';
+
+export type DrawerPosition = 'left' | 'right';
+
+export type DrawerSize = 'sm' | 'md' | 'lg' | 'xl';
 
 export interface DrawerProps {
   isOpen: boolean;
   onClose: () => void;
   title?: string;
   description?: string;
-  position?: 'left' | 'right';
-  size?: 'sm' | 'md' | 'lg' | 'xl';
+  position?: DrawerPosition;
+  size?: DrawerSize;
   children: React.ReactNode;
+  footer?: React.ReactNode;
   showCloseButton?: boolean;
+  closeLabel?: string;
+  ariaLabel?: string;
   className?: string;
   enableHaptics?: boolean;
 }
+
+const DRAWER_SIZE_CLASSES: Record<DrawerSize, string> = {
+  sm: 'max-w-xs',
+  md: 'max-w-md',
+  lg: 'max-w-lg',
+  xl: 'max-w-2xl',
+};
+
+const FOCUSABLE_SELECTOR =
+  'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"]):not([disabled])';
 
 export function Drawer({
   isOpen,
@@ -27,52 +47,65 @@ export function Drawer({
   position = 'right',
   size = 'md',
   children,
+  footer,
   showCloseButton = true,
+  closeLabel = 'Cerrar panel',
+  ariaLabel,
   className,
-  enableHaptics = true
+  enableHaptics = true,
 }: DrawerProps) {
   const titleId = useId();
   const descId = useId();
+  const prefersReducedMotion = useReducedMotion();
+  const { cssVariables } = useFireSeedTheme();
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
+  const enableHapticsRef = useRef(enableHaptics);
 
-  // Bloqueo de scroll y gestión de foco al abrir/cerrar
   useEffect(() => {
-    if (typeof document === 'undefined') return;
-    if (isOpen) {
-      previousActiveElementRef.current = document.activeElement as HTMLElement;
-      if (enableHaptics) haptics.light();
-      const scrollbarWidth = window.innerWidth - document.documentElement.clientWidth;
-      document.body.style.paddingRight = `${scrollbarWidth}px`;
-      document.body.style.overflow = 'hidden';
+    enableHapticsRef.current = enableHaptics;
+  }, [enableHaptics]);
 
-      // Poner foco dentro del drawer
-      setTimeout(() => {
-        if (drawerRef.current) {
-          const focusable = drawerRef.current.querySelectorAll<HTMLElement>(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-          );
-          if (focusable.length > 0) {
-            focusable[0].focus();
-          } else {
-            drawerRef.current.focus();
-          }
-        }
-      }, 50);
-    } else {
-      document.body.style.paddingRight = '0px';
-      document.body.style.overflow = 'unset';
-      if (previousActiveElementRef.current) {
+  // Bloqueo de scroll ref-counted (nunca altera el body cuando monta cerrado)
+  useEffect(() => {
+    if (!isOpen) return;
+    return lockBodyScroll();
+  }, [isOpen]);
+
+  // Gestión de foco, háptica y restauración limpia al cerrar o desmontar
+  useEffect(() => {
+    if (typeof document === 'undefined' || !isOpen) return;
+
+    previousActiveElementRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+
+    if (enableHapticsRef.current) {
+      haptics.light();
+    }
+
+    const focusTimer = window.setTimeout(() => {
+      if (!drawerRef.current) return;
+      const focusables = drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+      if (focusables.length > 0) {
+        focusables[0].focus();
+      } else {
+        drawerRef.current.focus();
+      }
+    }, 50);
+
+    return () => {
+      window.clearTimeout(focusTimer);
+      if (
+        previousActiveElementRef.current &&
+        previousActiveElementRef.current.isConnected
+      ) {
         previousActiveElementRef.current.focus();
       }
-    }
-    return () => {
-      document.body.style.paddingRight = '0px';
-      document.body.style.overflow = 'unset';
+      previousActiveElementRef.current = null;
     };
-  }, [isOpen, enableHaptics]);
+  }, [isOpen]);
 
-  // Accesibilidad WAI-ARIA: Soporte de tecla Escape y Trampa de Foco (Focus Trap)
+  // Accesibilidad WAI-ARIA: Escape y Focus Trap completo
   useEffect(() => {
     if (!isOpen) return;
 
@@ -84,21 +117,31 @@ export function Drawer({
       }
 
       if (e.key === 'Tab' && drawerRef.current) {
-        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(
-          'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'
-        );
-        if (focusables.length === 0) return;
+        const focusables = drawerRef.current.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR);
+        if (focusables.length === 0) {
+          e.preventDefault();
+          drawerRef.current.focus();
+          return;
+        }
 
         const firstElement = focusables[0];
         const lastElement = focusables[focusables.length - 1];
+        const activeElement = document.activeElement;
 
         if (e.shiftKey) {
-          if (document.activeElement === firstElement) {
+          if (
+            activeElement === firstElement ||
+            activeElement === drawerRef.current ||
+            !drawerRef.current.contains(activeElement)
+          ) {
             e.preventDefault();
             lastElement.focus();
           }
         } else {
-          if (document.activeElement === lastElement) {
+          if (
+            activeElement === lastElement ||
+            !drawerRef.current.contains(activeElement)
+          ) {
             e.preventDefault();
             firstElement.focus();
           }
@@ -110,28 +153,25 @@ export function Drawer({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const sizeClasses = {
-    sm: 'max-w-xs',
-    md: 'max-w-md',
-    lg: 'max-w-lg',
-    xl: 'max-w-2xl'
-  };
-
   const isRight = position === 'right';
+  const hiddenX = isRight ? '100%' : '-100%';
 
   const drawerContent = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex pointer-events-none">
+        <div
+          style={cssVariables as React.CSSProperties}
+          className="fixed inset-0 z-50 flex pointer-events-none"
+        >
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
+            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
             onClick={onClose}
             aria-hidden="true"
-            className="fixed inset-0 bg-black/60 backdrop-blur-sm pointer-events-auto"
+            className="fixed inset-0 bg-background/75 backdrop-blur-sm pointer-events-auto"
           />
 
           {/* Panel Lateral con Roles WAI-ARIA */}
@@ -140,41 +180,53 @@ export function Drawer({
             role="dialog"
             aria-modal="true"
             aria-labelledby={title ? titleId : undefined}
+            aria-label={!title ? ariaLabel : undefined}
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
-            initial={{ x: isRight ? '100%' : '-100%' }}
-            animate={{ x: 0 }}
-            exit={{ x: isRight ? '100%' : '-100%' }}
-            transition={{ type: 'spring', damping: 30, stiffness: 350 }}
+            initial={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
+            animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
+            transition={
+              prefersReducedMotion
+                ? { duration: 0.01 }
+                : { type: 'spring', damping: 30, stiffness: 350 }
+            }
             className={cn(
-              'relative z-50 w-full h-full bg-primary border-border text-foreground shadow-2xl flex flex-col pointer-events-auto overflow-hidden custom-scrollbar outline-none',
+              'relative z-50 w-full h-full bg-primary border-border text-foreground shadow-glass flex flex-col pointer-events-auto overflow-hidden custom-scrollbar outline-none',
               isRight ? 'ml-auto border-l' : 'mr-auto border-r',
-              sizeClasses[size],
+              DRAWER_SIZE_CLASSES[size],
               className
             )}
           >
             {/* Cabecera */}
-            {(title || showCloseButton) && (
+            {(title || description || showCloseButton) && (
               <div className="flex items-center justify-between border-b border-border px-6 py-4 shrink-0 bg-card">
-                <div className="pr-3">
+                <div className="pr-3 min-w-0">
                   {title && (
-                    <h2 id={titleId} className="text-lg font-bold font-['PosteramaCustom',sans-serif] tracking-tight text-foreground">
+                    <h2
+                      id={titleId}
+                      className="text-lg font-bold font-display tracking-tight text-card-foreground truncate"
+                    >
                       {title}
                     </h2>
                   )}
                   {description && (
-                    <p id={descId} className="text-xs text-muted mt-0.5">{description}</p>
+                    <p id={descId} className="text-xs text-muted-foreground mt-0.5">
+                      {description}
+                    </p>
                   )}
                 </div>
                 {showCloseButton && (
-                  <button
-                    type="button"
+                  <Button
+                    variant="ghost"
+                    size="icon"
                     onClick={onClose}
-                    className="rounded-full p-2 text-muted hover:text-foreground hover:bg-white/10 transition-colors cursor-pointer"
-                    aria-label="Cerrar panel"
+                    enableHaptics={enableHaptics}
+                    aria-label={closeLabel}
+                    className="rounded-full text-muted-foreground hover:text-foreground hover:bg-card/70"
                   >
-                    <X size={18} />
-                  </button>
+                    <X className="w-4 h-4" aria-hidden="true" />
+                  </Button>
                 )}
               </div>
             )}
@@ -183,6 +235,13 @@ export function Drawer({
             <div className="p-6 overflow-y-auto flex-1 min-h-0 custom-scrollbar">
               {children}
             </div>
+
+            {/* Pie opcional */}
+            {footer && (
+              <div className="border-t border-border px-6 py-4 shrink-0 bg-card">
+                {footer}
+              </div>
+            )}
           </motion.div>
         </div>
       )}

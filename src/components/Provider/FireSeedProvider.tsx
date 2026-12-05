@@ -2,88 +2,245 @@
 import React, { createContext, useContext, useMemo, useEffect } from 'react';
 
 export interface FireSeedThemeTokens {
-  primaryMain?: string;
-  primarySurface?: string;
-  primaryHover?: string;
-  accentMain?: string;
-  accentHover?: string;
-  accentAmber?: string;
-  accentGlow?: string;
-  techPeriwinkle?: string;
-  creamSilk?: string;
+  /** Superficie principal de la app / canvas */
   background?: string;
-  card?: string;
+  /** Texto principal de alto contraste */
   foreground?: string;
+  /** Superficie de tarjetas y contenedores elevados */
+  card?: string;
+  /** Texto sobre tarjetas */
+  cardForeground?: string;
+  /** Superficie hundida (inputs, bloques de código, áreas internas) */
+  surfaceSunken?: string;
+  /** Superficie elevada (popovers, modales, dropdowns) */
+  surfaceElevated?: string;
+  /** Color de marca primario */
+  primary?: string;
+  /** Texto sobre superficie primaria */
+  primaryForeground?: string;
+  /** Hover de superficie primaria */
+  primaryHover?: string;
+  /** Color de marca secundario */
+  secondary?: string;
+  /** Texto sobre superficie secundaria */
+  secondaryForeground?: string;
+  /** Hover de superficie secundaria */
+  secondaryHover?: string;
+  /** Color de acento de alto impacto (CTAs, estados activos) */
+  accent?: string;
+  /** Texto sobre el color de acento */
+  accentForeground?: string;
+  /** Hover del color de acento */
+  accentHover?: string;
+  /** Estado active / gradiente final del acento */
+  accentActive?: string;
+  /** Color de resplandor / sombra de acento */
+  accentGlow?: string;
+  /** Color neutro secundario (etiquetas, íconos sutiles) */
+  muted?: string;
+  /** Texto descriptivo atenuado */
+  mutedForeground?: string;
+  /** Color de borde estándar */
   border?: string;
+  /** Color de borde en hover */
+  borderHover?: string;
+  /** Color del anillo de foco accesible (focus-visible) */
+  ring?: string;
+  /** Color semántico de éxito */
+  success?: string;
+  /** Color semántico de advertencia */
+  warning?: string;
+  /** Color semántico de error / acción destructiva */
+  destructive?: string;
+
+  /* Aliases retrocompatibles (se recomienda usar los tokens semánticos arriba) */
+  /** @deprecated Usá `primary` en su lugar */
+  primaryMain?: string;
+  /** @deprecated Usá `surfaceElevated` o `card` en su lugar */
+  primarySurface?: string;
+  /** @deprecated Usá `accent` en su lugar */
+  accentMain?: string;
+  /** @deprecated Usá `accentActive` en su lugar */
+  accentAmber?: string;
+  /** @deprecated Usá `muted` en su lugar */
+  techPeriwinkle?: string;
+  /** @deprecated Usá `foreground` en su lugar */
+  creamSilk?: string;
 }
 
-export type PredefinedTheme = 'fireseed' | 'violettPilates' | 'estetica';
+/**
+ * Presets agnósticos incluidos en el motor FireSeed UI.
+ * Para marcas de clientes específicas (ej. Pilates, Estética, SaaS),
+ * pasá directamente un objeto `FireSeedThemeTokens` cargado desde tu configuración.
+ */
+export type PredefinedTheme = 'fireseed' | 'dark' | 'light';
 
 export const fireseedThemes: Record<PredefinedTheme, FireSeedThemeTokens> = {
   fireseed: {
-    primaryMain: '#120524',
-    primarySurface: '#241142',
-    primaryHover: '#31165a',
-    accentMain: '#FBBF24',
-    accentHover: '#f59e0b',
-    accentAmber: '#E67E22',
-    accentGlow: 'rgba(251, 191, 36, 0.35)',
-    techPeriwinkle: '#9EA2E2',
-    creamSilk: '#FFF6DF',
     background: '#0D041A',
-    card: '#120524',
     foreground: '#FFF6DF',
-    border: 'rgba(158, 162, 226, 0.22)'
+    card: '#241142',
+    cardForeground: '#FFF6DF',
+    surfaceSunken: '#120524',
+    surfaceElevated: '#241142',
+    primary: '#120524',
+    primaryForeground: '#FFF6DF',
+    primaryHover: '#31165a',
+    secondary: '#241142',
+    secondaryForeground: '#FFF6DF',
+    secondaryHover: '#31165a',
+    accent: '#FBBF24',
+    accentForeground: '#120524',
+    accentHover: '#F59E0B',
+    accentActive: '#E67E22',
+    accentGlow: 'rgba(251, 191, 36, 0.35)',
+    muted: '#9EA2E2',
+    mutedForeground: 'rgba(255, 246, 223, 0.72)',
+    border: 'rgba(158, 162, 226, 0.22)',
+    borderHover: 'rgba(251, 191, 36, 0.4)',
+    ring: '#FBBF24',
+    success: '#10B981',
+    warning: '#F59E0B',
+    destructive: '#EF4444',
   },
-  violettPilates: {
-    primaryMain: '#1E0826',       // Ciruela / Violeta Imperial
-    primarySurface: '#2E103B',    // Púrpura de Estudio
-    primaryHover: '#3E164F',
-    accentMain: '#E0A96D',        // Champagne / Oro Rosado
-    accentHover: '#C68B4E',
-    accentAmber: '#D97706',
-    accentGlow: 'rgba(224, 169, 109, 0.35)',
-    techPeriwinkle: '#C084FC',    // Lavanda Suave
-    creamSilk: '#FFF8EE',         // Seda Marfil
-    background: '#14051B',
-    card: '#1E0826',
-    foreground: '#FFF8EE',
-    border: 'rgba(192, 132, 252, 0.22)'
+  dark: {
+    background: '#09090B',
+    foreground: '#FAFAFA',
+    card: '#18181B',
+    cardForeground: '#FAFAFA',
+    surfaceSunken: '#111114',
+    surfaceElevated: '#27272A',
+    primary: '#18181B',
+    primaryForeground: '#FAFAFA',
+    primaryHover: '#27272A',
+    secondary: '#27272A',
+    secondaryForeground: '#FAFAFA',
+    secondaryHover: '#3F3F46',
+    accent: '#3B82F6',
+    accentForeground: '#FFFFFF',
+    accentHover: '#2563EB',
+    accentActive: '#1D4ED8',
+    accentGlow: 'rgba(59, 130, 246, 0.35)',
+    muted: '#A1A1AA',
+    mutedForeground: 'rgba(250, 250, 250, 0.7)',
+    border: 'rgba(161, 161, 170, 0.24)',
+    borderHover: 'rgba(59, 130, 246, 0.45)',
+    ring: '#3B82F6',
+    success: '#10B981',
+    warning: '#F59E0B',
+    destructive: '#EF4444',
   },
-  estetica: {
-    primaryMain: '#0F172A',       // Slate Marino Nocturno
-    primarySurface: '#1E293B',    // Pizarra Elevada
-    primaryHover: '#334155',
-    accentMain: '#F43F5E',        // Rosa Carmesí Estética
-    accentHover: '#E11D48',
-    accentAmber: '#FB7185',
-    accentGlow: 'rgba(244, 63, 94, 0.35)',
-    techPeriwinkle: '#94A3B8',    // Plateado Clínico
-    creamSilk: '#F8FAFC',         // Blanco Nube
-    background: '#090D16',
-    card: '#0F172A',
-    foreground: '#F8FAFC',
-    border: 'rgba(148, 163, 184, 0.22)'
-  }
+  light: {
+    background: '#F8FAFC',
+    foreground: '#0F172A',
+    card: '#FFFFFF',
+    cardForeground: '#0F172A',
+    surfaceSunken: '#F1F5F9',
+    surfaceElevated: '#FFFFFF',
+    primary: '#0F172A',
+    primaryForeground: '#F8FAFC',
+    primaryHover: '#1E293B',
+    secondary: '#E2E8F0',
+    secondaryForeground: '#0F172A',
+    secondaryHover: '#CBD5E1',
+    accent: '#D97706',
+    accentForeground: '#FFFFFF',
+    accentHover: '#B45309',
+    accentActive: '#92400E',
+    accentGlow: 'rgba(217, 119, 6, 0.25)',
+    muted: '#64748B',
+    mutedForeground: '#475569',
+    border: 'rgba(15, 23, 42, 0.14)',
+    borderHover: 'rgba(217, 119, 6, 0.45)',
+    ring: '#D97706',
+    success: '#059669',
+    warning: '#D97706',
+    destructive: '#DC2626',
+  },
 };
 
-interface FireSeedContextType {
+export interface FireSeedContextType {
   themeName?: PredefinedTheme;
   tokens: FireSeedThemeTokens;
+  /** Variables CSS listas para re-inyectar en Portals (Modal, Drawer, Popover) */
+  cssVariables: Record<string, string>;
 }
 
+function buildCssVariables(tokens: FireSeedThemeTokens): Record<string, string> {
+  const vars: Record<string, string> = {};
+
+  const background = tokens.background;
+  const foreground = tokens.foreground ?? tokens.creamSilk;
+  const card = tokens.card ?? tokens.primarySurface;
+  const cardForeground = tokens.cardForeground ?? foreground;
+  const surfaceSunken = tokens.surfaceSunken;
+  const surfaceElevated = tokens.surfaceElevated ?? card;
+  const primary = tokens.primary ?? tokens.primaryMain;
+  const primaryForeground = tokens.primaryForeground ?? foreground;
+  const primaryHover = tokens.primaryHover;
+  const secondary = tokens.secondary;
+  const secondaryForeground = tokens.secondaryForeground ?? foreground;
+  const secondaryHover = tokens.secondaryHover;
+  const accent = tokens.accent ?? tokens.accentMain;
+  const accentForeground = tokens.accentForeground;
+  const accentHover = tokens.accentHover;
+  const accentActive = tokens.accentActive ?? tokens.accentAmber;
+  const accentGlow = tokens.accentGlow;
+  const muted = tokens.muted ?? tokens.techPeriwinkle;
+  const mutedForeground = tokens.mutedForeground;
+  const border = tokens.border;
+  const borderHover = tokens.borderHover;
+  const ring = tokens.ring ?? accent;
+  const success = tokens.success;
+  const warning = tokens.warning;
+  const destructive = tokens.destructive;
+
+  if (background) vars['--color-background'] = background;
+  if (foreground) vars['--color-foreground'] = foreground;
+  if (card) vars['--color-card'] = card;
+  if (cardForeground) vars['--color-card-foreground'] = cardForeground;
+  if (surfaceSunken) vars['--color-surface-sunken'] = surfaceSunken;
+  if (surfaceElevated) vars['--color-surface-elevated'] = surfaceElevated;
+  if (primary) vars['--color-primary'] = primary;
+  if (primaryForeground) vars['--color-primary-foreground'] = primaryForeground;
+  if (primaryHover) vars['--color-primary-hover'] = primaryHover;
+  if (secondary) vars['--color-secondary'] = secondary;
+  if (secondaryForeground) vars['--color-secondary-foreground'] = secondaryForeground;
+  if (secondaryHover) vars['--color-secondary-hover'] = secondaryHover;
+  if (accent) vars['--color-accent'] = accent;
+  if (accentForeground) vars['--color-accent-foreground'] = accentForeground;
+  if (accentHover) vars['--color-accent-hover'] = accentHover;
+  if (accentActive) vars['--color-accent-active'] = accentActive;
+  if (accentGlow) vars['--color-accent-glow'] = accentGlow;
+  if (muted) vars['--color-muted'] = muted;
+  if (mutedForeground) vars['--color-muted-foreground'] = mutedForeground;
+  if (border) vars['--color-border'] = border;
+  if (borderHover) vars['--color-border-hover'] = borderHover;
+  if (ring) vars['--color-ring'] = ring;
+  if (success) vars['--color-success'] = success;
+  if (warning) vars['--color-warning'] = warning;
+  if (destructive) vars['--color-destructive'] = destructive;
+
+  return vars;
+}
+
+const defaultCssVariables = buildCssVariables(fireseedThemes.fireseed);
+
 const FireSeedContext = createContext<FireSeedContextType>({
-  tokens: fireseedThemes.fireseed
+  themeName: 'fireseed',
+  tokens: fireseedThemes.fireseed,
+  cssVariables: defaultCssVariables,
 });
 
-export function useFireSeedTheme() {
+export function useFireSeedTheme(): FireSeedContextType {
   return useContext(FireSeedContext);
 }
 
 export interface FireSeedProviderProps {
   theme?: PredefinedTheme | FireSeedThemeTokens;
   children: React.ReactNode;
-  global?: boolean; // Inyecta las variables en document.documentElement si es true
+  /** Inyecta las variables CSS en document.documentElement con limpieza automática al desmontar */
+  global?: boolean;
   className?: string;
 }
 
@@ -91,46 +248,47 @@ export function FireSeedProvider({
   theme = 'fireseed',
   children,
   global = false,
-  className
+  className,
 }: FireSeedProviderProps) {
-  const tokens = useMemo(() => {
+  const tokens = useMemo<FireSeedThemeTokens>(() => {
     if (typeof theme === 'string') {
       return fireseedThemes[theme] || fireseedThemes.fireseed;
     }
     return { ...fireseedThemes.fireseed, ...theme };
   }, [theme]);
 
-  const cssVariables = useMemo(() => {
-    const vars: Record<string, string> = {};
-    if (tokens.primaryMain) vars['--color-primary'] = tokens.primaryMain;
-    if (tokens.primarySurface) vars['--color-card'] = tokens.primarySurface;
-    if (tokens.primaryHover) vars['--color-primary-hover'] = tokens.primaryHover;
-    if (tokens.accentMain) vars['--color-accent'] = tokens.accentMain;
-    if (tokens.accentHover) vars['--color-accent-hover'] = tokens.accentHover;
-    if (tokens.accentAmber) vars['--color-accent-active'] = tokens.accentAmber;
-    if (tokens.accentGlow) vars['--color-accent-glow'] = tokens.accentGlow;
-    if (tokens.techPeriwinkle) vars['--color-muted'] = tokens.techPeriwinkle;
-    if (tokens.creamSilk) vars['--color-foreground'] = tokens.creamSilk;
-    if (tokens.background) vars['--color-background'] = tokens.background;
-    if (tokens.card) vars['--color-card'] = tokens.card;
-    if (tokens.foreground) vars['--color-foreground'] = tokens.foreground;
-    if (tokens.border) vars['--color-border'] = tokens.border;
-    return vars;
-  }, [tokens]);
+  const cssVariables = useMemo(() => buildCssVariables(tokens), [tokens]);
 
   useEffect(() => {
-    if (global && typeof document !== 'undefined') {
-      const root = document.documentElement;
-      Object.entries(cssVariables).forEach(([key, val]) => {
-        root.style.setProperty(key, val);
+    if (!global || typeof document === 'undefined') return;
+    const root = document.documentElement;
+    const previousValues: Array<[string, string]> = [];
+
+    Object.entries(cssVariables).forEach(([key, val]) => {
+      previousValues.push([key, root.style.getPropertyValue(key)]);
+      root.style.setProperty(key, val);
+    });
+
+    return () => {
+      previousValues.forEach(([key, prev]) => {
+        if (prev) {
+          root.style.setProperty(key, prev);
+        } else {
+          root.style.removeProperty(key);
+        }
       });
-    }
+    };
   }, [global, cssVariables]);
 
   const themeName = typeof theme === 'string' ? theme : undefined;
 
+  const contextValue = useMemo<FireSeedContextType>(
+    () => ({ themeName, tokens, cssVariables }),
+    [themeName, tokens, cssVariables]
+  );
+
   return (
-    <FireSeedContext.Provider value={{ themeName, tokens }}>
+    <FireSeedContext.Provider value={contextValue}>
       {global ? (
         children
       ) : (
@@ -145,4 +303,3 @@ export function FireSeedProvider({
     </FireSeedContext.Provider>
   );
 }
-

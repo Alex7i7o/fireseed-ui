@@ -1,2 +1,3 @@
 /* Developed by FireSeed - Fueling Innovation */
-export * from './InputField';
+export { InputField } from './InputField';
+export type { InputFieldProps } from './InputField';

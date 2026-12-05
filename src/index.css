@@ -15,8 +15,8 @@
 }
 
 body {
-  background-color: #0D041A;
-  color: #FFF6DF;
+  background-color: var(--color-background, #0D041A);
+  color: var(--color-foreground, #FFF6DF);
   font-family: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -53,92 +53,22 @@ body {
   height: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #0D041A;
+  background: var(--color-background, #0D041A);
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(158, 162, 226, 0.22);
+  background: var(--color-border, rgba(158, 162, 226, 0.22));
   border-radius: 9999px;
   transition: background 0.2s;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #FBBF24;
+  background: var(--color-accent, #FBBF24);
 }
 
 /* Patrón de tablero técnico para preview de componentes */
 .preview-checkers {
   background-size: 20px 20px;
   background-position: 0 0, 10px 10px;
-  background-color: #120524;
+  background-color: var(--color-surface-sunken, #120524);
   background-image: 
-    radial-gradient(rgba(158, 162, 226, 0.15) 1px, transparent 1px);
-}
-
-/* ============================================================
-   ESTILOS IDE PARA BLOQUES DE CÓDIGO (PRISM SYNTAX HIGHLIGHTING)
-   ============================================================ */
-.token.comment,
-.token.prolog,
-.token.doctype,
-.token.cdata {
-  color: #64748b;
-  font-style: italic;
-}
-
-.token.punctuation {
-  color: #9EA2E2;
-  opacity: 0.85;
-}
-
-.token.property,
-.token.boolean,
-.token.number,
-.token.constant,
-.token.symbol,
-.token.deleted {
-  color: #fb923c;
-}
-
-.token.tag {
-  color: #f43f5e;
-  font-weight: 600;
-}
-
-.token.tag .token.punctuation {
-  color: #f43f5e;
-}
-
-.token.selector,
-.token.attr-name,
-.token.string,
-.token.char,
-.token.builtin,
-.token.inserted {
-  color: #FBBF24;
-}
-
-.token.operator,
-.token.entity,
-.token.url,
-.language-css .token.string,
-.style .token.string {
-  color: #38bdf8;
-}
-
-.token.atrule,
-.token.attr-value,
-.token.keyword {
-  color: #c084fc;
-  font-weight: 600;
-}
-
-.token.function,
-.token.class-name {
-  color: #60a5fa;
-  font-weight: 500;
-}
-
-.token.regex,
-.token.important,
-.token.variable {
-  color: #FFF6DF;
+    radial-gradient(var(--color-border, rgba(158, 162, 226, 0.15)) 1px, transparent 1px);
 }

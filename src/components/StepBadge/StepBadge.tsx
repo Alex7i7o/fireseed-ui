@@ -1,53 +1,48 @@
-﻿import { motion } from 'framer-motion';
+﻿/* Developed by FireSeed - Fueling Innovation */
+import React from 'react';
 import { cn } from '../../utils/cn';
-import {type HTMLMotionProps } from 'framer-motion';
 
-interface StepBadgeProps extends HTMLMotionProps<'div'> {
-  variant?: 'solid' | 'glow' | 'inset';
-  size?: 'sm' | 'md' | 'lg';
+export type StepBadgeVariant = 'solid' | 'glow' | 'inset' | 'outline';
+export type StepBadgeSize = 'sm' | 'md' | 'lg';
+
+export interface StepBadgeProps extends React.HTMLAttributes<HTMLDivElement> {
+  variant?: StepBadgeVariant;
+  size?: StepBadgeSize;
 }
 
-export function StepBadge({
-  children,
-  className,
-  variant = 'solid',
-  size = 'md',
-  ...props
-}: StepBadgeProps) {
+const BASE_STYLES =
+  'inline-flex shrink-0 items-center justify-center rounded-full font-bold font-mono select-none';
 
-    const baseStyles = 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-bold text-xs font-mono'
-    
-    const variants = {
-      solid: 'bg-accent text-primary',
-      glow: ' bg-accent/10 text-accent border border-accent/20 glow-bottom',
-      inset: 'inset-shadow-sm inset-shadow-black/70 bg-primary bg-linear-to-t from-white/5 to-white/0 text-white'
-  
-    };
+const STEP_BADGE_VARIANTS: Record<StepBadgeVariant, string> = {
+  solid: 'bg-accent text-accent-foreground',
+  glow: 'bg-accent/15 text-accent border border-accent/30 shadow-glow',
+  inset: 'bg-surface-sunken text-foreground border border-border inset-shadow-sm',
+  outline: 'border border-border text-muted-foreground bg-transparent'
+};
 
-  const sizes = {
-    sm: 'Tamaños tailwind',
-    md: 'Tamaños tailwind',
-    lg: 'Tamaños tailwind'
-  };
+const STEP_BADGE_SIZES: Record<StepBadgeSize, string> = {
+  sm: 'h-5 w-5 text-[10px]',
+  md: 'h-6 w-6 text-xs',
+  lg: 'h-8 w-8 text-sm'
+};
 
-  const defaultAnimation: HTMLMotionProps<'div'> = {
-    whileHover: { scale: 1.02 },
-    whileTap: { scale: 0.98 },
-    transition: { type: 'spring', stiffness: 400, damping: 15 }
-  };
-  
+export const StepBadge = React.forwardRef<HTMLDivElement, StepBadgeProps>(
+  ({ children, className, variant = 'solid', size = 'md', ...props }, ref) => {
+    return (
+      <div
+        ref={ref}
+        className={cn(
+          BASE_STYLES,
+          STEP_BADGE_VARIANTS[variant],
+          STEP_BADGE_SIZES[size],
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </div>
+    );
+  }
+);
 
-  return (
-    <motion.div
-      {...defaultAnimation}
-      
-      // 4. Combinamos los estilos base, la variante, el tamaño y lo que venga de afuera
-      className={cn(baseStyles, variants[variant], sizes[size], className,)}
-      {...props}
-    >
-        
-    {children} 
-
-    </motion.div>
-  );
-}
+StepBadge.displayName = 'StepBadge';

@@ -1,2 +1,3 @@
 /* Developed by FireSeed - Fueling Innovation */
-export * from './Drawer';
+export { Drawer } from './Drawer';
+export type { DrawerProps, DrawerPosition, DrawerSize } from './Drawer';

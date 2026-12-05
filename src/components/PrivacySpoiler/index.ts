@@ -1,6 +1,7 @@
 /* Developed by FireSeed - Fueling Innovation */
 export { PrivacySpoiler } from './PrivacySpoiler';
-export { PrivacyProvider, usePrivacyMode } from './PrivacyContext';
+export { PrivacyProvider } from './PrivacyContext';
+export { usePrivacyMode } from './usePrivacyMode';
 export { PrivacyToggle } from './PrivacyToggle';
 export type {
   PrivacySpoilerProps,

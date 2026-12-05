@@ -1,6 +1,11 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import type { ChatActionPill, ChatSenderRole } from '../ChatBubble';
+import type {
+  ChatActionPill,
+  ChatBubbleVariant,
+  ChatMessageStatus,
+  ChatSenderRole,
+} from '../ChatBubble';
 
 export interface ChatMessage {
   id: string;
@@ -8,14 +13,63 @@ export interface ChatMessage {
   sender: ChatSenderRole;
   senderName?: string;
   timestamp?: string;
-  status?: 'sending' | 'sent' | 'delivered' | 'read';
+  status?: ChatMessageStatus;
   toolsExecuted?: string[];
   actions?: ChatActionPill[];
+  /** Avatar opcional del remitente propagado a ChatBubble */
+  avatar?: React.ReactNode;
 }
 
 export type ChatStatus = 'online' | 'typing' | 'paused_human' | 'offline';
 
-export interface ChatViewProps {
+export interface ChatLabels {
+  /** Etiqueta de estado cuando la IA está pausada para atención humana */
+  statusPausedHuman?: string;
+  /** Etiqueta de estado cuando la IA o interlocutor está escribiendo */
+  statusTyping?: string;
+  /** Etiqueta de estado en línea */
+  statusOnline?: string;
+  /** Etiqueta de estado desconectado */
+  statusOffline?: string;
+  /** Etiqueta del botón para pausar la IA */
+  pauseAI?: string;
+  /** Etiqueta del botón para reanudar la IA */
+  resumeAI?: string;
+  /** Tooltip del botón para pausar la IA */
+  pauseAITitle?: string;
+  /** Tooltip del botón para reanudar la IA */
+  resumeAITitle?: string;
+  /** Etiqueta accesible / tooltip del botón copiar conversación */
+  copyChat?: string;
+  /** Etiqueta accesible / tooltip del botón cerrar chat */
+  closeChat?: string;
+  /** Texto visible del botón flotante para bajar al último mensaje */
+  scrollToBottom?: string;
+  /** Etiqueta accesible del botón flotante para bajar al último mensaje */
+  scrollToBottomAria?: string;
+  /** Título del estado vacío por defecto */
+  emptyTitle?: string;
+  /** Descripción del estado vacío por defecto */
+  emptyDescription?: string;
+  /** Etiqueta accesible de la región de mensajes (role="log") */
+  messagesRegionAria?: string;
+  /** Etiqueta accesible del disparador de ChatWidget cuando está cerrado */
+  openWidgetAria?: string;
+  /** Etiqueta accesible del disparador de ChatWidget cuando está abierto */
+  closeWidgetAria?: string;
+  /** Etiqueta accesible para el campo de entrada de ChatInput */
+  inputAriaLabel?: string;
+  /** Etiqueta accesible para el botón enviar de ChatInput */
+  sendAriaLabel?: string;
+  /** Etiqueta accesible para el botón adjuntar de ChatInput */
+  attachAriaLabel?: string;
+  /** Etiquetas por rol propagadas a cada ChatBubble */
+  senderLabels?: Partial<Record<ChatSenderRole, string>>;
+  /** Etiquetas de estado de entrega propagadas a cada ChatBubble */
+  statusLabels?: Partial<Record<ChatMessageStatus, string>>;
+}
+
+export interface ChatViewProps extends Omit<React.HTMLAttributes<HTMLDivElement>, 'title'> {
   /** Lista de mensajes a renderizar */
   messages: ChatMessage[];
   /** Título del chat (ej: "Asistente Virtual" o nombre del cliente) */
@@ -34,6 +88,10 @@ export interface ChatViewProps {
   quickPrompts?: string[];
   /** Callback al enviar un mensaje */
   onSendMessage?: (text: string) => void;
+  /** Callback opcional para adjuntar archivos desde ChatInput */
+  onAttach?: () => void;
+  /** Permitir múltiples líneas en ChatInput (auto-resize) */
+  multiline?: boolean;
   /** Callback opcional al pausar/reanudar la IA (para intervención humana) */
   onTogglePauseAI?: () => void;
   /** Si la IA está actualmente pausada para atención humana */
@@ -44,10 +102,12 @@ export interface ChatViewProps {
   onCopyChat?: () => void;
   /** Placeholder para el campo de texto */
   inputPlaceholder?: string;
-  /** Altura del contenedor (por defecto '100%' o adaptable a pantalla) */
-  className?: string;
+  /** Estado vacío personalizado cuando `messages` está vacío */
+  emptyState?: React.ReactNode;
+  /** Textos personalizables para internacionalización y accesibilidad */
+  labels?: ChatLabels;
   /** Variante visual de las burbujas */
-  bubbleVariant?: 'default' | 'whatsapp' | 'glow';
+  bubbleVariant?: ChatBubbleVariant;
 }
 
 export interface ChatWidgetProps extends Omit<ChatViewProps, 'onClose'> {
@@ -63,6 +123,10 @@ export interface ChatWidgetProps extends Omit<ChatViewProps, 'onClose'> {
   badgeCount?: number;
   /** Icono personalizado para el botón lanzador */
   triggerIcon?: React.ReactNode;
-  /** Texto tooltip del botón lanzador */
+  /** Texto accesible y tooltip del botón lanzador cuando el chat está cerrado */
   triggerLabel?: string;
+  /** Texto accesible y tooltip del botón lanzador cuando el chat está abierto */
+  closeTriggerLabel?: string;
+  /** Renderiza el widget en un Portal sobre document.body preservando tokens de FireSeedProvider */
+  portal?: boolean;
 }

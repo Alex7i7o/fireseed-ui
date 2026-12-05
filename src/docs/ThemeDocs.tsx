@@ -8,19 +8,19 @@ import { FireSeedProvider, useFireSeedTheme, Button } from 'fireseed-ui';
 
 function MiToolbar() {
   const { themeName, tokens } = useFireSeedTheme();
-  return <span style={{ color: tokens.accentMain }}>Tema activo: {themeName ?? 'custom'}</span>;
+  return <span style={{ color: tokens.accent }}>Tema activo: {themeName ?? 'custom'}</span>;
 }
 
 export function AppMultiMarca() {
   return (
-    /* 1. Usar un preset oficial ('fireseed' | 'violettPilates' | 'estetica') */
-    <FireSeedProvider theme="violettPilates" global>
+    /* 1. Usar un preset agnóstico incluido ('fireseed' | 'dark' | 'light') */
+    <FireSeedProvider theme="light" global>
       <MiToolbar />
-      <Button variant="glow">Acción con tema Violett</Button>
+      <Button variant="glow">Acción whitelabel</Button>
     </FireSeedProvider>
 
-    /* 2. O inyectar tokens personalizados por marca */
-    // <FireSeedProvider theme={{ accentMain: '#0EA5E9', primaryMain: '#0B1120' }}>...</FireSeedProvider>
+    /* 2. O inyectar tokens de cualquier cliente desde client-config.json */
+    // <FireSeedProvider theme={{ accent: '#E0A96D', primary: '#1E0826', card: '#2E103B' }}>...</FireSeedProvider>
   );
 }`;
 
@@ -387,7 +387,7 @@ export function ThemeDocs() {
           FireSeedProvider &amp; useFireSeedTheme()
         </h2>
         <p className="text-sm text-[#FFF6DF]/75 leading-relaxed">
-          Además de importar <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode> o sobreescribir variables en CSS, podés cambiar de marca dinámicamente en React usando <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> con presets oficiales (<Inlinecode variant="solid">&apos;fireseed&apos; | &apos;violettPilates&apos; | &apos;estetica&apos;</Inlinecode>) o un objeto <Inlinecode variant="solid">FireSeedThemeTokens</Inlinecode>.
+          Además de importar <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode> o sobreescribir variables en CSS, podés cambiar de marca dinámicamente en React usando <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> con presets agnósticos (<Inlinecode variant="solid">&apos;fireseed&apos; | &apos;dark&apos; | &apos;light&apos;</Inlinecode>) o un objeto <Inlinecode variant="solid">FireSeedThemeTokens</Inlinecode> cargado desde tu configuración de cliente.
         </p>
 
         <CodeBlock

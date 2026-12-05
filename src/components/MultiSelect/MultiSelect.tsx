@@ -1,8 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useId } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { X, Check, Search, ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { Badge } from '../Badge';
 
 export interface MultiSelectOption {
   value: string;
@@ -16,45 +18,99 @@ export interface MultiSelectProps<T = MultiSelectOption> {
   onChange: (values: string[]) => void;
   getValue?: (item: T) => string;
   getLabel?: (item: T) => string;
+  getDescription?: (item: T) => string | undefined;
   placeholder?: string;
   label?: string;
   error?: string;
+  emptyText?: string;
+  disabled?: boolean;
   className?: string;
   enableHaptics?: boolean;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+function defaultGetValue<T>(item: T): string {
+  if (isRecord(item) && typeof item.value === 'string') {
+    return item.value;
+  }
+  return String(item);
+}
+
+function defaultGetLabel<T>(item: T): string {
+  if (isRecord(item) && typeof item.label === 'string') {
+    return item.label;
+  }
+  return String(item);
+}
+
+function defaultGetDescription<T>(item: T): string | undefined {
+  if (isRecord(item) && typeof item.description === 'string') {
+    return item.description;
+  }
+  return undefined;
 }
 
 export function MultiSelect<T = MultiSelectOption>({
   items,
   selectedValues = [],
   onChange,
-  getValue = (item: any) => item.value,
-  getLabel = (item: any) => item.label,
+  getValue = defaultGetValue,
+  getLabel = defaultGetLabel,
+  getDescription = defaultGetDescription,
   placeholder = 'Buscar y seleccionar...',
   label,
   error,
+  emptyText = 'No se encontraron resultados',
+  disabled = false,
   className,
   enableHaptics = true
 }: MultiSelectProps<T>) {
+  const prefersReducedMotion = useReducedMotion();
+  const baseId = useId();
+  const inputId = `${baseId}-input`;
+  const listboxId = `${baseId}-listbox`;
+  const errorId = `${baseId}-error`;
+
   const [search, setSearch] = useState('');
   const [isOpen, setIsOpen] = useState(false);
+  const [activeIndex, setActiveIndex] = useState(-1);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
 
+  // Suscribir click-outside solo cuando el menú está abierto
   useEffect(() => {
+    if (!isOpen) return;
+
     function handleClickOutside(event: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(event.target as Node)) {
         setIsOpen(false);
+        setActiveIndex(-1);
       }
     }
+
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
+  }, [isOpen]);
 
-  const filteredItems = items.filter((item) =>
-    getLabel(item).toLowerCase().includes(search.toLowerCase())
-  );
+  const query = search.trim().toLowerCase();
+  const filteredItems = items.filter((item) => {
+    if (!query) return true;
+    const itemLabel = getLabel(item).toLowerCase();
+    const itemDesc = getDescription(item)?.toLowerCase() ?? '';
+    return itemLabel.includes(query) || itemDesc.includes(query);
+  });
+
+  const safeActiveIndex =
+    activeIndex >= 0 && activeIndex < filteredItems.length ? activeIndex : -1;
+
+  const activeDescendantId =
+    isOpen && safeActiveIndex >= 0 ? `${listboxId}-opt-${safeActiveIndex}` : undefined;
 
   const toggleItem = (val: string) => {
+    if (disabled) return;
     if (enableHaptics) {
       haptics.light();
     }
@@ -67,26 +123,104 @@ export function MultiSelect<T = MultiSelectOption>({
 
   const removeItem = (e: React.MouseEvent, val: string) => {
     e.stopPropagation();
+    if (disabled) return;
     if (enableHaptics) {
       haptics.light();
     }
     onChange(selectedValues.filter((x) => x !== val));
   };
 
+  const handleToggleOpen = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.stopPropagation();
+    if (disabled) return;
+    setIsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        inputRef.current?.focus();
+      } else {
+        setActiveIndex(-1);
+      }
+      return next;
+    });
+  };
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+    if (disabled) return;
+
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setActiveIndex(filteredItems.length > 0 ? 0 : -1);
+      } else if (filteredItems.length > 0) {
+        setActiveIndex((prev) => (prev + 1) % filteredItems.length);
+      }
+      return;
+    }
+
+    if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!isOpen) {
+        setIsOpen(true);
+        setActiveIndex(filteredItems.length > 0 ? filteredItems.length - 1 : -1);
+      } else if (filteredItems.length > 0) {
+        setActiveIndex((prev) => (prev <= 0 ? filteredItems.length - 1 : prev - 1));
+      }
+      return;
+    }
+
+    if (e.key === 'Enter') {
+      if (isOpen && safeActiveIndex >= 0 && filteredItems[safeActiveIndex]) {
+        e.preventDefault();
+        toggleItem(getValue(filteredItems[safeActiveIndex]));
+        setSearch('');
+      }
+      return;
+    }
+
+    if (e.key === 'Escape') {
+      if (isOpen) {
+        e.preventDefault();
+        setIsOpen(false);
+        setActiveIndex(-1);
+      }
+      return;
+    }
+
+    if (e.key === 'Backspace' && search === '' && selectedValues.length > 0) {
+      e.preventDefault();
+      if (enableHaptics) {
+        haptics.light();
+      }
+      onChange(selectedValues.slice(0, -1));
+    }
+  };
+
+  const dropdownTransition = prefersReducedMotion
+    ? { duration: 0 }
+    : { duration: 0.15, ease: 'easeOut' as const };
+
   return (
     <div className={cn('relative w-full space-y-1.5', className)} ref={wrapperRef}>
       {label && (
-        <label className="block text-xs font-semibold uppercase tracking-wider text-white/80">
+        <label
+          htmlFor={inputId}
+          className="block text-xs font-semibold uppercase tracking-wider text-muted-foreground"
+        >
           {label}
         </label>
       )}
 
       <div
         className={cn(
-          'min-h-[44px] w-full p-2 rounded-xl border bg-black/40 text-sm cursor-text flex flex-wrap gap-1.5 items-center transition-all focus-within:ring-2 focus-within:ring-accent/50 focus-within:border-accent',
-          error ? 'border-rose-500/80' : 'border-white/10 hover:border-white/20'
+          'min-h-[44px] w-full p-2 rounded-xl border bg-surface-sunken text-foreground text-sm flex flex-wrap gap-1.5 items-center transition-all motion-reduce:transition-none focus-within:ring-2 focus-within:ring-ring focus-within:border-accent',
+          disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-text',
+          error
+            ? 'border-destructive focus-within:ring-destructive/40 focus-within:border-destructive'
+            : 'border-border hover:border-border-hover'
         )}
         onClick={() => {
+          if (disabled) return;
           setIsOpen(true);
           inputRef.current?.focus();
         }}
@@ -94,75 +228,143 @@ export function MultiSelect<T = MultiSelectOption>({
         {selectedValues.map((val) => {
           const item = items.find((i) => getValue(i) === val);
           if (!item) return null;
+          const itemLabel = getLabel(item);
           return (
-            <span
+            <Badge
               key={val}
-              className="bg-accent/15 text-accent border border-accent/20 px-2.5 py-1 rounded-lg text-xs font-medium flex items-center gap-1.5 select-none"
+              variant="outline"
+              size="md"
+              className="bg-accent/15 text-accent border-accent/25 rounded-lg gap-1.5 pr-1.5"
             >
-              <span>{getLabel(item)}</span>
+              <span>{itemLabel}</span>
               <button
                 type="button"
+                disabled={disabled}
                 onClick={(e) => removeItem(e, val)}
-                className="hover:text-rose-400 p-0.5 rounded transition-colors focus:outline-none"
+                aria-label={`Quitar ${itemLabel}`}
+                className="hover:text-destructive p-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:pointer-events-none"
               >
-                <X className="w-3 h-3" />
+                <X className="w-3 h-3" aria-hidden="true" />
               </button>
-            </span>
+            </Badge>
           );
         })}
 
-        <div className="flex-1 flex items-center min-w-[140px]">
+        <div className="flex-1 flex items-center min-w-[120px]">
           <input
             ref={inputRef}
+            id={inputId}
             type="text"
+            role="combobox"
+            aria-expanded={isOpen}
+            aria-controls={listboxId}
+            aria-autocomplete="list"
+            aria-activedescendant={activeDescendantId}
+            aria-invalid={Boolean(error) || undefined}
+            aria-describedby={error ? errorId : undefined}
+            disabled={disabled}
             placeholder={selectedValues.length === 0 ? placeholder : ''}
-            className="w-full outline-none text-sm bg-transparent text-white placeholder:text-white/30 px-1"
+            className="w-full outline-none text-sm bg-transparent text-foreground placeholder:text-muted-foreground/60 px-1 disabled:cursor-not-allowed"
             value={search}
             onChange={(e) => {
               setSearch(e.target.value);
               setIsOpen(true);
+              setActiveIndex(0);
             }}
-            onFocus={() => setIsOpen(true)}
+            onFocus={() => !disabled && setIsOpen(true)}
+            onKeyDown={handleKeyDown}
           />
         </div>
 
-        <ChevronDown className="w-4 h-4 text-white/40 shrink-0 ml-auto mr-1" />
+        <button
+          type="button"
+          tabIndex={-1}
+          disabled={disabled}
+          onClick={handleToggleOpen}
+          aria-label={isOpen ? 'Cerrar opciones' : 'Abrir opciones'}
+          className="p-1 rounded-md text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ml-auto cursor-pointer disabled:pointer-events-none"
+        >
+          <ChevronDown
+            aria-hidden="true"
+            className={cn(
+              'w-4 h-4 transition-transform duration-200 motion-reduce:transition-none',
+              isOpen && 'rotate-180'
+            )}
+          />
+        </button>
       </div>
 
-      {isOpen && (
-        <div className="absolute z-50 w-full mt-1.5 max-h-60 overflow-y-auto bg-[#180a2b] border border-white/15 rounded-xl shadow-2xl custom-scrollbar overscroll-contain">
-          {filteredItems.length > 0 ? (
-            filteredItems.map((item) => {
-              const val = getValue(item);
-              const isSelected = selectedValues.includes(val);
-              return (
-                <div
-                  key={val}
-                  className={cn(
-                    'p-3 px-4 text-sm cursor-pointer hover:bg-white/10 flex items-center justify-between transition-colors text-white/90',
-                    isSelected ? 'bg-white/5 font-semibold text-accent' : ''
-                  )}
-                  onClick={() => {
-                    toggleItem(val);
-                    setSearch('');
-                  }}
-                >
-                  <span>{getLabel(item)}</span>
-                  {isSelected && <Check className="w-4 h-4 text-accent" />}
-                </div>
-              );
-            })
-          ) : (
-            <div className="p-4 text-sm text-white/40 text-center flex flex-col items-center gap-1">
-              <Search className="w-4 h-4 opacity-50 mb-1" />
-              <span>No se encontraron resultados</span>
-            </div>
-          )}
-        </div>
-      )}
+      <AnimatePresence>
+        {isOpen && !disabled && (
+          <motion.div
+            id={listboxId}
+            role="listbox"
+            aria-multiselectable="true"
+            aria-label={label || 'Opciones disponibles'}
+            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+            transition={dropdownTransition}
+            className="absolute z-50 w-full mt-1.5 max-h-60 overflow-y-auto bg-surface-elevated border border-border rounded-xl shadow-glass custom-scrollbar overscroll-contain"
+          >
+            {filteredItems.length > 0 ? (
+              filteredItems.map((item, index) => {
+                const val = getValue(item);
+                const itemLabel = getLabel(item);
+                const itemDesc = getDescription(item);
+                const isSelected = selectedValues.includes(val);
+                const isHighlighted = index === safeActiveIndex;
 
-      {error && <p className="text-xs font-medium text-rose-400 mt-1">{error}</p>}
+                return (
+                  <div
+                    key={val}
+                    id={`${listboxId}-opt-${index}`}
+                    role="option"
+                    aria-selected={isSelected}
+                    className={cn(
+                      'p-3 px-4 text-sm cursor-pointer flex items-center justify-between gap-3 transition-colors motion-reduce:transition-none text-foreground',
+                      isHighlighted ? 'bg-accent/15' : 'hover:bg-card/80',
+                      isSelected && 'bg-accent/10 font-semibold text-accent'
+                    )}
+                    onMouseEnter={() => setActiveIndex(index)}
+                    onMouseDown={(e) => {
+                      e.preventDefault();
+                    }}
+                    onClick={() => {
+                      toggleItem(val);
+                      setSearch('');
+                      inputRef.current?.focus();
+                    }}
+                  >
+                    <div className="min-w-0">
+                      <span className="block truncate">{itemLabel}</span>
+                      {itemDesc && (
+                        <span className="block text-xs font-normal text-muted-foreground mt-0.5 truncate">
+                          {itemDesc}
+                        </span>
+                      )}
+                    </div>
+                    {isSelected && (
+                      <Check className="w-4 h-4 text-accent shrink-0" aria-hidden="true" />
+                    )}
+                  </div>
+                );
+              })
+            ) : (
+              <div className="p-4 text-sm text-muted-foreground text-center flex flex-col items-center gap-1">
+                <Search className="w-4 h-4 opacity-60 mb-1" aria-hidden="true" />
+                <span>{emptyText}</span>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {error && (
+        <p id={errorId} role="alert" className="text-xs font-medium text-destructive mt-1">
+          {error}
+        </p>
+      )}
     </div>
   );
 }
-

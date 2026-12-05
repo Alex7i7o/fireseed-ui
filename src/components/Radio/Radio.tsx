@@ -1,10 +1,11 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React from 'react';
-import { motion } from 'framer-motion';
+import React, { useId } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { cn } from '../../utils/cn';
-import { useRadioGroup } from './RadioGroup';
+import { useRadioGroup } from './RadioContext';
 
-export interface RadioProps {
+export interface RadioProps
+  extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'type' | 'value'> {
   value: string;
   label?: React.ReactNode;
   description?: string;
@@ -13,86 +14,118 @@ export interface RadioProps {
   id?: string;
 }
 
-export function Radio({
-  value,
-  label,
-  description,
-  disabled: propDisabled,
-  className,
-  id
-}: RadioProps) {
-  const group = useRadioGroup();
-  const inputId = id || React.useId();
+export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
+  (
+    {
+      value,
+      label,
+      description,
+      disabled: propDisabled,
+      className,
+      id,
+      name: propName,
+      checked: propChecked,
+      onChange: propOnChange,
+      'aria-describedby': ariaDescribedBy,
+      ...props
+    },
+    ref
+  ) => {
+    const group = useRadioGroup();
+    const generatedId = useId();
+    const inputId = id ?? generatedId;
+    const descriptionId = `${inputId}-description`;
+    const shouldReduceMotion = useReducedMotion();
 
-  const isChecked = group?.value === value;
-  const isDisabled = propDisabled || group?.disabled || false;
+    const resolvedName = propName ?? group?.name;
+    const isChecked = propChecked !== undefined ? propChecked : group ? group.value === value : false;
+    const isDisabled = Boolean(propDisabled || group?.disabled);
 
-  const handleClick = () => {
-    if (isDisabled) return;
-    group?.onChange?.(value);
-  };
+    const handleChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+      if (isDisabled) return;
+      group?.onChange?.(value);
+      propOnChange?.(event);
+    };
 
-  return (
-    <label
-      htmlFor={inputId}
-      onClick={(e) => {
-        e.preventDefault();
-        handleClick();
-      }}
-      className={cn(
-        'inline-flex items-start gap-3 select-none cursor-pointer group',
-        isDisabled && 'opacity-40 cursor-not-allowed pointer-events-none',
-        className
-      )}
-    >
-      {/* Círculo Exterior */}
-      <div
-        role="radio"
-        id={inputId}
-        aria-checked={isChecked}
-        aria-disabled={isDisabled}
-        tabIndex={isDisabled ? -1 : 0}
-        onKeyDown={(e) => {
-          if (e.key === ' ' || e.key === 'Enter') {
-            e.preventDefault();
-            handleClick();
-          }
-        }}
+    const describedBy =
+      [ariaDescribedBy, description ? descriptionId : undefined].filter(Boolean).join(' ') ||
+      undefined;
+
+    return (
+      <label
+        htmlFor={inputId}
         className={cn(
-          'relative shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border transition-all duration-200',
-          'focus:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-primary',
-          isChecked
-            ? 'border-accent bg-primary shadow-md shadow-accent/20'
-            : 'border-white/20 bg-primary group-hover:border-accent/60'
+          'relative inline-flex items-start gap-3 cursor-pointer group',
+          isDisabled && 'opacity-50 cursor-not-allowed',
+          className
         )}
       >
-        {/* Punto Interior Animado */}
-        {isChecked && (
-          <motion.div
-            initial={{ scale: 0 }}
-            animate={{ scale: 1 }}
-            transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-            className="w-2.5 h-2.5 rounded-full bg-accent shadow-sm shadow-accent/50"
-          />
+        <input
+          ref={ref}
+          id={inputId}
+          type="radio"
+          name={resolvedName}
+          value={value}
+          checked={isChecked}
+          disabled={isDisabled}
+          onChange={handleChange}
+          aria-describedby={describedBy}
+          className="peer sr-only"
+          {...props}
+        />
+
+        {/* Círculo Exterior */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'relative shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border select-none transition-all duration-200 motion-reduce:transition-none',
+            'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background',
+            isChecked
+              ? 'border-accent bg-accent shadow-sm'
+              : 'border-border bg-surface-sunken group-hover:border-border-hover',
+            isDisabled && 'group-hover:border-border'
+          )}
+        >
+          {/* Punto Interior Animado */}
+          <AnimatePresence initial={false}>
+            {isChecked && (
+              <motion.span
+                key="dot"
+                initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+                animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
+                transition={
+                  shouldReduceMotion
+                    ? { duration: 0.08 }
+                    : { type: 'spring', stiffness: 500, damping: 30 }
+                }
+                className="w-2 h-2 rounded-full bg-accent-foreground"
+              />
+            )}
+          </AnimatePresence>
+        </span>
+
+        {/* Textos */}
+        {(label || description) && (
+          <span className="flex flex-col text-left">
+            {label && (
+              <span className="text-xs sm:text-sm font-medium text-foreground transition-colors motion-reduce:transition-none">
+                {label}
+              </span>
+            )}
+            {description && (
+              <span
+                id={descriptionId}
+                className="text-[11px] sm:text-xs text-muted-foreground leading-normal mt-0.5"
+              >
+                {description}
+              </span>
+            )}
+          </span>
         )}
-      </div>
+      </label>
+    );
+  }
+);
 
-      {/* Textos */}
-      {(label || description) && (
-        <div className="flex flex-col text-left">
-          {label && (
-            <span className="text-xs sm:text-sm font-medium text-foreground group-hover:text-white transition-colors">
-              {label}
-            </span>
-          )}
-          {description && (
-            <span className="text-[11px] sm:text-xs text-muted/80 leading-normal mt-0.5">
-              {description}
-            </span>
-          )}
-        </div>
-      )}
-    </label>
-  );
-}
-
+Radio.displayName = 'Radio';

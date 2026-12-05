@@ -1,2 +1,3 @@
 /* Developed by FireSeed - Fueling Innovation */
-export * from './CodeBlock';
+export { CodeBlock } from './CodeBlock';
+export type { CodeBlockProps, CodeBlockLanguage } from './CodeBlock';

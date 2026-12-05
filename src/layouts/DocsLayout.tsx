@@ -5,7 +5,7 @@ import { Sidebar, SidebarMenu } from '../components/Sidebar';
 import { docsMenu } from '../doc-router/docsMenu';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Navbar } from './Navbar';
-import { CommandMenu } from '../components/CommandMenu';
+import { CommandMenu } from './CommandMenu';
 import { DocNavigation } from '../docs/DocNavigation';
 import { X } from 'lucide-react';
 import isotypeF3Capas from '../assets/brand/01_Isotipo/Isotipo_F_3Capas_Oficial_Dark.svg';

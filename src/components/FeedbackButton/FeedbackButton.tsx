@@ -1,172 +1,292 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React, { useState, useRef } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
-import { type ButtonProps } from '../Button';
+import { Button, type ButtonProps } from '../Button';
 
-export interface FeedbackButtonProps extends Omit<ButtonProps, 'onClick'> {
-  initialText: React.ReactNode;
-  loadingText?: string;
-  successText?: string;
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+export type FeedbackButtonStatus = 'idle' | 'loading' | 'success';
+
+export interface FeedbackButtonProps extends Omit<ButtonProps, 'onClick' | 'isLoading' | 'children'> {
+  children?: React.ReactNode;
+  initialText?: React.ReactNode;
+  loadingText?: React.ReactNode;
+  successText?: React.ReactNode;
   successIcon?: React.ReactNode;
-  status?: 'idle' | 'loading' | 'success';
+  status?: FeedbackButtonStatus;
   successDurationMs?: number;
   preserveWidth?: boolean;
+  onError?: (error: unknown) => void;
   onClick?: (e: React.MouseEvent<HTMLButtonElement>) => Promise<unknown> | void;
 }
 
-export function FeedbackButton({
-  children,
-  initialText,
-  loadingText,
-  successText = 'Completado',
-  successIcon,
-  className,
-  variant = 'solid',
-  size = 'md',
-  status: externalStatus,
-  successDurationMs = 2000,
-  preserveWidth = true,
-  enableHaptics = true,
-  disabled,
-  onClick,
-  style,
-  ...props
-}: FeedbackButtonProps) {
-  const [internalStatus, setInternalStatus] = useState<'idle' | 'loading' | 'success'>('idle');
-  const [lockedWidth, setLockedWidth] = useState<number | undefined>(undefined);
-  const buttonRef = useRef<HTMLButtonElement | null>(null);
+export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButtonProps>(
+  (
+    {
+      children,
+      initialText,
+      loadingText = 'Cargando...',
+      successText = 'Completado',
+      successIcon,
+      leftIcon,
+      rightIcon,
+      className,
+      variant = 'solid',
+      size = 'md',
+      status: externalStatus,
+      successDurationMs = 2000,
+      preserveWidth = true,
+      enableHaptics = true,
+      disabled,
+      onError,
+      onClick,
+      style,
+      ...props
+    },
+    ref
+  ) => {
+    const prefersReducedMotion = useReducedMotion();
+    const [internalStatus, setInternalStatus] = useState<FeedbackButtonStatus>('idle');
+    const internalRef = useRef<HTMLButtonElement | null>(null);
+    const idleWidthRef = useRef<number | undefined>(undefined);
+    const successTimerRef = useRef<number | null>(null);
+    const releaseWidthTimerRef = useRef<number | null>(null);
+    const isMountedRef = useRef(true);
 
-  const status = externalStatus !== undefined ? externalStatus : internalStatus;
+    const currentStatus: FeedbackButtonStatus =
+      externalStatus !== undefined ? externalStatus : internalStatus;
 
-  React.useEffect(() => {
-    if (status === 'success' && enableHaptics) {
-      haptics.success();
-    }
-    if (status === 'idle') {
-      // Liberar ancho bloqueado suavemente
-      const timer = setTimeout(() => setLockedWidth(undefined), 300);
-      return () => clearTimeout(timer);
-    }
-  }, [status, enableHaptics]);
+    const setRefs = useCallback(
+      (node: HTMLButtonElement | null) => {
+        internalRef.current = node;
+        if (typeof ref === 'function') {
+          ref(node);
+        } else if (ref) {
+          ref.current = node;
+        }
+      },
+      [ref]
+    );
 
-  const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
-    if (status !== 'idle' || disabled) {
-      e.preventDefault();
-      return;
-    }
+    // Cleanup de timers al desmontar
+    useEffect(() => {
+      isMountedRef.current = true;
+      return () => {
+        isMountedRef.current = false;
+        if (successTimerRef.current !== null && typeof window !== 'undefined') {
+          window.clearTimeout(successTimerRef.current);
+          successTimerRef.current = null;
+        }
+        if (releaseWidthTimerRef.current !== null && typeof window !== 'undefined') {
+          window.clearTimeout(releaseWidthTimerRef.current);
+          releaseWidthTimerRef.current = null;
+        }
+      };
+    }, []);
 
-    if (enableHaptics) {
-      haptics.light();
-    }
+    // Haptics en transición a success
+    useEffect(() => {
+      if (currentStatus === 'success' && enableHaptics) {
+        haptics.success();
+      }
+    }, [currentStatus, enableHaptics]);
 
-    // Bloquear el ancho actual para que NUNCA se achique abruptamente ni comprima elementos contiguos
-    if (preserveWidth && buttonRef.current) {
-      setLockedWidth(buttonRef.current.offsetWidth);
-    }
+    // Medir y preservar el ancho tanto en modo controlado como no controlado
+    useIsomorphicLayoutEffect(() => {
+      const el = internalRef.current;
+      if (!el) return;
 
-    if (onClick) {
-      if (externalStatus === undefined) setInternalStatus('loading');
+      const rawMinWidth = style?.minWidth;
+      const userMinWidth =
+        typeof rawMinWidth === 'number'
+          ? `${rawMinWidth}px`
+          : typeof rawMinWidth === 'string'
+            ? rawMinWidth
+            : '';
+
+      if (!preserveWidth) {
+        el.style.minWidth = userMinWidth;
+        idleWidthRef.current = undefined;
+        return;
+      }
+
+      if (releaseWidthTimerRef.current !== null) {
+        window.clearTimeout(releaseWidthTimerRef.current);
+        releaseWidthTimerRef.current = null;
+      }
+
+      if (currentStatus === 'idle') {
+        if (el.style.minWidth && el.style.minWidth !== userMinWidth) {
+          releaseWidthTimerRef.current = window.setTimeout(() => {
+            releaseWidthTimerRef.current = null;
+            if (!internalRef.current) return;
+            internalRef.current.style.minWidth = userMinWidth;
+            idleWidthRef.current = internalRef.current.offsetWidth;
+          }, 300);
+        } else {
+          idleWidthRef.current = el.offsetWidth;
+        }
+      } else if (idleWidthRef.current !== undefined && idleWidthRef.current > 0) {
+        el.style.minWidth = `${idleWidthRef.current}px`;
+      }
+    }, [preserveWidth, currentStatus, initialText, children, size, variant, style?.minWidth]);
+
+    const handleClick = async (e: React.MouseEvent<HTMLButtonElement>) => {
+      if (currentStatus !== 'idle' || disabled) {
+        e.preventDefault();
+        return;
+      }
+
+      if (preserveWidth && internalRef.current) {
+        const width = internalRef.current.offsetWidth;
+        idleWidthRef.current = width;
+        if (width > 0) {
+          internalRef.current.style.minWidth = `${width}px`;
+        }
+      }
+
+      if (!onClick) return;
+
+      if (externalStatus === undefined) {
+        setInternalStatus('loading');
+      }
+
       try {
         const result = onClick(e);
         if (result instanceof Promise) {
           await result;
         }
+        if (!isMountedRef.current) return;
+
         if (externalStatus === undefined) {
           setInternalStatus('success');
-          setTimeout(() => {
-            setInternalStatus('idle');
+          if (successTimerRef.current !== null) {
+            window.clearTimeout(successTimerRef.current);
+          }
+          successTimerRef.current = window.setTimeout(() => {
+            successTimerRef.current = null;
+            if (isMountedRef.current) {
+              setInternalStatus('idle');
+            }
           }, successDurationMs);
         }
       } catch (err) {
         if (enableHaptics) {
           haptics.error();
         }
-        if (externalStatus === undefined) setInternalStatus('idle');
-        throw err;
+        if (isMountedRef.current && externalStatus === undefined) {
+          setInternalStatus('idle');
+        }
+        onError?.(err);
       }
-    }
-  };
+    };
 
-  const variants: Record<string, string> = {
-    solid: 'bg-accent text-primary hover:brightness-105 active:brightness-95 shadow-sm font-semibold',
-    glow: 'bg-accent border border-black/20 text-primary glow-bottom font-semibold',
-    inset: 'inset-shadow-sm inset-shadow-black/70 bg-primary bg-gradient-to-t from-white/10 to-transparent text-white border border-white/10',
-    outline: 'border border-primary/20 bg-transparent text-foreground hover:bg-primary/5 dark:border-white/20 dark:text-white',
-    ghost: 'bg-transparent text-foreground hover:bg-black/5 dark:text-white',
-    destructive: 'bg-rose-500 text-white hover:bg-rose-600 shadow-sm font-semibold'
-  };
+    const motionVariants = prefersReducedMotion
+      ? {
+          initial: { opacity: 1 },
+          animate: { opacity: 1 },
+          exit: { opacity: 1 }
+        }
+      : {
+          initial: { opacity: 0, scale: 0.95 },
+          animate: { opacity: 1, scale: 1 },
+          exit: { opacity: 0, scale: 0.95 }
+        };
 
-  const sizes: Record<string, string> = {
-    sm: 'min-h-[36px] h-9 px-3 text-xs',
-    md: 'min-h-[44px] h-11 px-5 text-sm',
-    lg: 'min-h-[48px] h-12 px-7 text-base'
-  };
+    const motionTransition = prefersReducedMotion
+      ? { duration: 0 }
+      : { duration: 0.2, ease: 'easeOut' as const };
 
-  return (
-    <motion.button
-      ref={buttonRef}
-      disabled={disabled || status !== 'idle'}
-      onClick={handleClick}
-      style={{
-        minWidth: lockedWidth ? `${lockedWidth}px` : undefined,
-        ...style
-      }}
-      className={cn(
-        'relative inline-flex items-center justify-center font-medium rounded-xl select-none overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-accent disabled:opacity-85 disabled:pointer-events-none cursor-pointer whitespace-nowrap shrink-0',
-        // Transición elástica de ancho suave (evita saltos bruscos)
-        'transition-[background-color,border-color,color,min-width,width,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]',
-        variants[variant] || variants.solid,
-        sizes[size] || sizes.md,
-        className
-      )}
-      {...props}
-    >
-      <AnimatePresence mode="wait" initial={false}>
-        {status === 'idle' && (
-          <motion.span
-            key="idle"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex items-center justify-center gap-2"
-          >
-            {initialText || children}
-          </motion.span>
+    const idleContent = initialText !== undefined ? initialText : children;
+
+    return (
+      <Button
+        ref={setRefs}
+        variant={variant}
+        size={size}
+        enableHaptics={enableHaptics}
+        isLoading={false}
+        disabled={disabled || currentStatus !== 'idle'}
+        aria-busy={currentStatus === 'loading' || undefined}
+        onClick={handleClick}
+        style={style}
+        className={cn(
+          'relative overflow-hidden transition-[background-color,border-color,color,min-width,width,box-shadow] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none',
+          currentStatus !== 'idle' && 'disabled:opacity-90',
+          className
         )}
+        {...props}
+      >
+        <span aria-live="polite" className="inline-flex items-center justify-center">
+          <AnimatePresence mode="wait" initial={false}>
+            {currentStatus === 'idle' && (
+              <motion.span
+                key="idle"
+                initial={motionVariants.initial}
+                animate={motionVariants.animate}
+                exit={motionVariants.exit}
+                transition={motionTransition}
+                className="inline-flex items-center justify-center gap-2"
+              >
+                {leftIcon && (
+                  <span aria-hidden="true" className="shrink-0">
+                    {leftIcon}
+                  </span>
+                )}
+                <span>{idleContent}</span>
+                {rightIcon && (
+                  <span aria-hidden="true" className="shrink-0">
+                    {rightIcon}
+                  </span>
+                )}
+              </motion.span>
+            )}
 
-        {status === 'loading' && (
-          <motion.span
-            key="loading"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex items-center justify-center gap-2"
-          >
-            <Loader2 className="h-4 w-4 animate-spin shrink-0 text-current" />
-            <span>{loadingText || initialText || 'Cargando...'}</span>
-          </motion.span>
-        )}
+            {currentStatus === 'loading' && (
+              <motion.span
+                key="loading"
+                initial={motionVariants.initial}
+                animate={motionVariants.animate}
+                exit={motionVariants.exit}
+                transition={motionTransition}
+                className="inline-flex items-center justify-center gap-2"
+              >
+                <Loader2
+                  aria-hidden="true"
+                  className="h-4 w-4 animate-spin motion-reduce:animate-none shrink-0 text-current"
+                />
+                {size !== 'icon' && <span>{loadingText}</span>}
+              </motion.span>
+            )}
 
-        {status === 'success' && (
-          <motion.span
-            key="success"
-            initial={{ opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0, scale: 0.95 }}
-            transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="flex items-center justify-center gap-1.5 font-bold"
-          >
-            {successIcon || <Check className="w-4 h-4 stroke-[3] shrink-0" />}
-            <span>{successText}</span>
-          </motion.span>
-        )}
-      </AnimatePresence>
-    </motion.button>
-  );
-}
+            {currentStatus === 'success' && (
+              <motion.span
+                key="success"
+                initial={motionVariants.initial}
+                animate={motionVariants.animate}
+                exit={motionVariants.exit}
+                transition={motionTransition}
+                className="inline-flex items-center justify-center gap-1.5 font-bold"
+              >
+                {successIcon ? (
+                  <span aria-hidden="true" className="shrink-0">
+                    {successIcon}
+                  </span>
+                ) : (
+                  <Check aria-hidden="true" className="w-4 h-4 stroke-[3] shrink-0" />
+                )}
+                {size !== 'icon' && <span>{successText}</span>}
+              </motion.span>
+            )}
+          </AnimatePresence>
+        </span>
+      </Button>
+    );
+  }
+);
 
+FeedbackButton.displayName = 'FeedbackButton';

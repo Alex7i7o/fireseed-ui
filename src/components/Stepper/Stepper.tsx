@@ -1,115 +1,209 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { Check } from 'lucide-react';
+import { AlertCircle, Check } from 'lucide-react';
+import { StepBadge, type StepBadgeVariant } from '../StepBadge';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+
+export type StepStatus = 'completed' | 'current' | 'pending' | 'error';
 
 export interface StepItem {
   title: string;
   description?: string;
   icon?: React.ReactNode;
+  disabled?: boolean;
+  status?: StepStatus;
 }
 
-export interface StepperProps {
+export interface StepperProps extends React.OlHTMLAttributes<HTMLOListElement> {
   steps: StepItem[];
   currentStep: number;
   onStepClick?: (stepIndex: number) => void;
   orientation?: 'horizontal' | 'vertical';
-  className?: string;
   enableHaptics?: boolean;
 }
 
-export function Stepper({
-  steps,
-  currentStep,
-  onStepClick,
-  orientation = 'horizontal',
-  className,
-  enableHaptics = true
-}: StepperProps) {
-  const isVertical = orientation === 'vertical';
+function resolveBadgeVariant(status: StepStatus): StepBadgeVariant {
+  switch (status) {
+    case 'completed':
+      return 'solid';
+    case 'current':
+      return 'glow';
+    case 'error':
+      return 'outline';
+    case 'pending':
+    default:
+      return 'inset';
+  }
+}
 
-  const handleStep = (idx: number) => {
-    if (!onStepClick) return;
-    if (enableHaptics) haptics.light();
-    onStepClick(idx);
-  };
+export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
+  (
+    {
+      steps,
+      currentStep,
+      onStepClick,
+      orientation = 'horizontal',
+      className,
+      enableHaptics = true,
+      ...props
+    },
+    ref
+  ) => {
+    const isVertical = orientation === 'vertical';
 
-  return (
-    <div
-      className={cn(
-        'w-full select-none',
-        isVertical ? 'flex flex-col gap-4' : 'flex items-center justify-between',
-        className
-      )}
-    >
-      {steps.map((step, idx) => {
-        const isCompleted = idx < currentStep;
-        const isCurrent = idx === currentStep;
-        const isLast = idx === steps.length - 1;
+    const handleStep = (idx: number, disabled?: boolean) => {
+      if (!onStepClick || disabled) return;
+      if (enableHaptics) haptics.light();
+      onStepClick(idx);
+    };
 
-        return (
-          <React.Fragment key={idx}>
-            <div
-              onClick={() => handleStep(idx)}
-              className={cn(
-                'flex items-center gap-3',
-                onStepClick && 'cursor-pointer group'
-              )}
-            >
-              {/* Círculo del Paso */}
-              <div
+    return (
+      <ol
+        ref={ref}
+        className={cn(
+          'w-full select-none',
+          isVertical ? 'flex flex-col' : 'flex items-center justify-between',
+          className
+        )}
+        {...props}
+      >
+        {steps.map((step, idx) => {
+          const status: StepStatus =
+            step.status ??
+            (idx < currentStep ? 'completed' : idx === currentStep ? 'current' : 'pending');
+          const isCompleted = status === 'completed';
+          const isCurrent = status === 'current';
+          const isError = status === 'error';
+          const isLast = idx === steps.length - 1;
+          const isInteractive = Boolean(onStepClick);
+
+          const indicatorContent = isCompleted ? (
+            <Check aria-hidden="true" className="w-4 h-4 stroke-[3]" />
+          ) : isError && !step.icon ? (
+            <AlertCircle aria-hidden="true" className="w-4 h-4" />
+          ) : step.icon ? (
+            <span aria-hidden="true" className="inline-flex items-center justify-center">
+              {step.icon}
+            </span>
+          ) : (
+            idx + 1
+          );
+
+          const stepBody = (
+            <>
+              <StepBadge
+                variant={resolveBadgeVariant(status)}
+                size="lg"
+                aria-hidden="true"
                 className={cn(
-                  'w-9 h-9 rounded-xl flex items-center justify-center font-mono font-bold text-xs shrink-0 transition-all duration-200 border',
+                  'w-9 h-9 rounded-xl text-xs transition-all duration-200 motion-reduce:transition-none border',
                   isCompleted &&
-                    'bg-accent border-accent text-primary shadow-md shadow-accent/20',
+                    'bg-accent border-accent text-accent-foreground shadow-md shadow-accent/20',
                   isCurrent &&
-                    'bg-card border-accent text-accent ring-2 ring-accent/30 shadow-lg shadow-accent/30 animate-pulse',
-                  !isCompleted &&
-                    !isCurrent &&
-                    'bg-primary border-white/15 text-muted/60'
+                    'bg-card border-accent text-accent ring-2 ring-accent/30 shadow-lg shadow-accent/30 animate-pulse motion-reduce:animate-none',
+                  isError &&
+                    'bg-destructive/15 border-destructive text-destructive',
+                  status === 'pending' &&
+                    'bg-surface-sunken border-border text-muted-foreground'
                 )}
               >
-                {isCompleted ? (
-                  <Check className="w-4 h-4 stroke-[3]" />
-                ) : step.icon ? (
-                  step.icon
-                ) : (
-                  idx + 1
-                )}
-              </div>
+                {indicatorContent}
+              </StepBadge>
 
-              {/* Título y Descripción */}
               <div className="flex flex-col text-left">
                 <span
                   className={cn(
-                    'text-xs sm:text-sm font-semibold transition-colors',
-                    isCurrent ? 'text-accent' : isCompleted ? 'text-foreground' : 'text-muted/60'
+                    'text-xs sm:text-sm font-semibold transition-colors motion-reduce:transition-none',
+                    isCurrent
+                      ? 'text-accent'
+                      : isCompleted
+                        ? 'text-foreground'
+                        : isError
+                          ? 'text-destructive'
+                          : 'text-muted-foreground'
                   )}
                 >
                   {step.title}
                 </span>
                 {step.description && (
-                  <span className="text-[11px] text-muted/60 font-normal leading-tight">
+                  <span className="text-[11px] text-muted-foreground font-normal leading-tight">
                     {step.description}
                   </span>
                 )}
               </div>
-            </div>
+            </>
+          );
 
-            {/* Barra conectora horizontal */}
-            {!isLast && !isVertical && (
-              <div className="flex-1 mx-3 h-0.5 bg-white/10 relative overflow-hidden rounded-full">
+          return (
+            <li
+              key={idx}
+              aria-current={isCurrent ? 'step' : undefined}
+              className={cn(
+                isVertical
+                  ? 'flex flex-col'
+                  : isLast
+                    ? 'flex items-center shrink-0'
+                    : 'flex-1 flex items-center'
+              )}
+            >
+              {isInteractive ? (
+                <button
+                  type="button"
+                  disabled={step.disabled}
+                  aria-disabled={step.disabled || undefined}
+                  onClick={() => handleStep(idx, step.disabled)}
+                  className={cn(
+                    'flex items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity motion-reduce:transition-none',
+                    step.disabled
+                      ? 'opacity-45 cursor-not-allowed'
+                      : 'cursor-pointer group'
+                  )}
+                >
+                  {stepBody}
+                </button>
+              ) : (
                 <div
-                  className="h-full bg-accent transition-all duration-300"
-                  style={{ width: isCompleted ? '100%' : '0%' }}
-                />
-              </div>
-            )}
-          </React.Fragment>
-        );
-      })}
-    </div>
-  );
-}
+                  className={cn(
+                    'flex items-center gap-3',
+                    step.disabled && 'opacity-45'
+                  )}
+                >
+                  {stepBody}
+                </div>
+              )}
 
+              {/* Barra conectora horizontal */}
+              {!isLast && !isVertical && (
+                <div
+                  aria-hidden="true"
+                  className="flex-1 mx-3 h-0.5 bg-border relative overflow-hidden rounded-full"
+                >
+                  <div
+                    className="h-full bg-accent transition-all duration-300 motion-reduce:transition-none"
+                    style={{ width: isCompleted ? '100%' : '0%' }}
+                  />
+                </div>
+              )}
+
+              {/* Barra conectora vertical */}
+              {!isLast && isVertical && (
+                <div
+                  aria-hidden="true"
+                  className="ml-[17px] my-1.5 w-0.5 h-6 bg-border relative overflow-hidden rounded-full"
+                >
+                  <div
+                    className="w-full bg-accent transition-all duration-300 motion-reduce:transition-none"
+                    style={{ height: isCompleted ? '100%' : '0%' }}
+                  />
+                </div>
+              )}
+            </li>
+          );
+        })}
+      </ol>
+    );
+  }
+);
+
+Stepper.displayName = 'Stepper';

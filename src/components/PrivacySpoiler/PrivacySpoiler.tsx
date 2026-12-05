@@ -1,18 +1,20 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { motion, useReducedMotion } from 'framer-motion';
-
-const useIsomorphicLayoutEffect =
-  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
-import { useOptionalPrivacyContext } from './PrivacyContext';
+import { useOptionalPrivacyContext } from './usePrivacyMode';
 import type {
   PrivacySpoilerAnimation,
   PrivacySpoilerParticleSize,
   PrivacySpoilerProps,
   PrivacySpoilerVariant
 } from './PrivacySpoiler.types';
+
+const useIsomorphicLayoutEffect =
+  typeof window !== 'undefined' ? useLayoutEffect : useEffect;
+
+const CANVAS_FALLBACK_COLOR = 'rgb(255, 246, 223)';
 
 interface Particle {
   /** Posición base anclada en la grilla estratificada (evita apilamientos para siempre) */
@@ -185,7 +187,7 @@ function getVariantBackdropStyle(
       return customBackground ? { backgroundColor: customBackground } : null;
     case 'solid':
       return {
-        backgroundColor: customBackground ?? '#241142'
+        backgroundColor: customBackground ?? 'var(--color-card)'
       };
     case 'pill':
     default:
@@ -224,7 +226,9 @@ export function PrivacySpoiler({
   fps = 30,
   borderRadius,
   className,
-  ariaLabel
+  ariaLabel,
+  hideAriaLabel = 'Ocultar dato sensible',
+  revealAriaLabel = 'Revelar dato sensible protegido'
 }: PrivacySpoilerProps) {
   const privacyCtx = useOptionalPrivacyContext();
   const isControlled = revealed !== undefined;
@@ -240,7 +244,8 @@ export function PrivacySpoiler({
   const tintColor = particleColor ?? 'currentColor';
   const variantBackdropStyle = getVariantBackdropStyle(variant, tintColor, backgroundColor);
   const effectiveParticleColor =
-    particleColor ?? (variant === 'solid' && !backgroundColor ? '#FFF6DF' : undefined);
+    particleColor ??
+    (variant === 'solid' && !backgroundColor ? 'var(--color-foreground)' : undefined);
   const sizeMultiplier = resolveSizeMultiplier(particleSize);
 
   const [uncontrolledRevealed, setUncontrolledRevealed] = useState<boolean>(defaultRevealed);
@@ -279,7 +284,7 @@ export function PrivacySpoiler({
     dpr: 1,
     left: null
   });
-  const colorRef = useRef<string>('#FFF6DF');
+  const colorRef = useRef<string>(CANVAS_FALLBACK_COLOR);
 
   const phaseRef = useRef<CanvasPhase>(isRevealed ? 'revealed' : 'hidden');
   const transitionStartRef = useRef<number>(0);
@@ -298,18 +303,27 @@ export function PrivacySpoiler({
     width: 120
   });
   const revealAnimationRef = useRef<PrivacySpoilerAnimation>(effectiveRevealAnimation);
-  revealAnimationRef.current = effectiveRevealAnimation;
   const hideAnimationRef = useRef<PrivacySpoilerAnimation>(effectiveHideAnimation);
-  hideAnimationRef.current = effectiveHideAnimation;
   const animationDurationRef = useRef<number | undefined>(animationDuration);
-  animationDurationRef.current = animationDuration;
   const hoverLeaveTimerRef = useRef<number | null>(null);
   const strictMaskRef = useRef<boolean>(strictMask);
-  strictMaskRef.current = strictMask;
   const burstStrengthRef = useRef<number>(burstStrength);
-  burstStrengthRef.current = burstStrength;
   const prevRevealedRef = useRef<boolean>(isRevealed);
   const [isAnimatingBurst, setIsAnimatingBurst] = useState(false);
+
+  useIsomorphicLayoutEffect(() => {
+    revealAnimationRef.current = effectiveRevealAnimation;
+    hideAnimationRef.current = effectiveHideAnimation;
+    animationDurationRef.current = animationDuration;
+    strictMaskRef.current = strictMask;
+    burstStrengthRef.current = burstStrength;
+  }, [
+    effectiveRevealAnimation,
+    effectiveHideAnimation,
+    animationDuration,
+    strictMask,
+    burstStrength
+  ]);
 
   // Limpiar timer de gracia del hover al desmontar
   useEffect(() => {
@@ -327,6 +341,8 @@ export function PrivacySpoiler({
 
   const canClickToggle =
     revealOn === 'click' && (!privacyCtx || allowIndividualToggle);
+  const canHoverReveal =
+    revealOn === 'hover' && !isControlled && allowIndividualToggle;
 
   const captureOriginFromPointer = (clientX: number, clientY: number) => {
     const el = containerRef.current;
@@ -341,7 +357,7 @@ export function PrivacySpoiler({
   const handleToggle = useCallback(
     (e?: React.MouseEvent<HTMLSpanElement>) => {
       if (!canClickToggle) return;
-      if (e && e.clientX !== 0 && e.clientY !== 0) {
+      if (e && e.detail !== 0) {
         captureOriginFromPointer(e.clientX, e.clientY);
       } else {
         burstOriginRef.current = null;
@@ -371,7 +387,7 @@ export function PrivacySpoiler({
     }
   };
 
-  // Resolver color efectivo de las partículas (particleColor > currentColor del contenedor)
+  // Resolver color efectivo de las partículas (particleColor > currentColor > CSS vars del tema)
   const resolveColor = useCallback(() => {
     if (typeof window === 'undefined') return;
     const el = canvasRef.current ?? containerRef.current;
@@ -385,7 +401,14 @@ export function PrivacySpoiler({
     const computed = window.getComputedStyle(el).color;
     if (computed) {
       colorRef.current = computed;
+      return;
     }
+
+    const rootStyles = window.getComputedStyle(document.documentElement);
+    const themeColor =
+      rootStyles.getPropertyValue('--color-foreground').trim() ||
+      rootStyles.getPropertyValue('--color-accent').trim();
+    colorRef.current = themeColor || CANVAS_FALLBACK_COLOR;
   }, [effectiveParticleColor]);
 
   // Pausar animación en pestañas en segundo plano
@@ -829,7 +852,9 @@ export function PrivacySpoiler({
       drawFrame(typeof performance !== 'undefined' ? performance.now() : 0, false);
     };
 
-    particlesRef.current = [];
+    if (phaseRef.current !== 'dispersing') {
+      particlesRef.current = [];
+    }
     syncSize();
 
     if (typeof ResizeObserver !== 'undefined') {
@@ -880,8 +905,7 @@ export function PrivacySpoiler({
   }, [isRevealed, isAnimatingBurst, prefersReducedMotion, isInViewport, isTabVisible, fps, drawFrame]);
 
   const effectiveAriaLabel =
-    ariaLabel ??
-    (isRevealed ? 'Ocultar dato sensible' : 'Revelar dato sensible protegido');
+    ariaLabel ?? (isRevealed ? hideAriaLabel : revealAriaLabel);
 
   const activeTransitionAnim = isRevealed ? effectiveRevealAnimation : effectiveHideAnimation;
   const isMaskedWave = activeTransitionAnim === 'ripple' || activeTransitionAnim === 'sweep';
@@ -943,15 +967,15 @@ export function PrivacySpoiler({
     <motion.span
       ref={containerRef}
       role={canClickToggle ? 'button' : undefined}
-      tabIndex={canClickToggle ? 0 : undefined}
+      tabIndex={canClickToggle || canHoverReveal ? 0 : undefined}
       aria-pressed={canClickToggle ? isRevealed : undefined}
-      aria-label={canClickToggle ? effectiveAriaLabel : ariaLabel}
+      aria-label={canClickToggle || canHoverReveal ? effectiveAriaLabel : ariaLabel}
       onClick={canClickToggle ? handleToggle : undefined}
       onKeyDown={canClickToggle ? handleKeyDown : undefined}
       whileTap={canClickToggle && !prefersReducedMotion ? { scale: 0.96 } : undefined}
       transition={{ type: 'spring', duration: 0.22, bounce: 0.15 }}
       onMouseEnter={
-        revealOn === 'hover' && !isControlled && allowIndividualToggle
+        canHoverReveal
           ? (e) => {
               if (hoverLeaveTimerRef.current !== null && typeof window !== 'undefined') {
                 window.clearTimeout(hoverLeaveTimerRef.current);
@@ -966,7 +990,7 @@ export function PrivacySpoiler({
           : undefined
       }
       onMouseLeave={
-        revealOn === 'hover' && !isControlled && allowIndividualToggle
+        canHoverReveal
           ? (e) => {
               const leaveX = e.clientX;
               const leaveY = e.clientY;
@@ -988,18 +1012,28 @@ export function PrivacySpoiler({
           : undefined
       }
       onFocus={
-        revealOn === 'hover' && !isControlled && allowIndividualToggle
+        canHoverReveal
           ? () => {
+              if (hoverLeaveTimerRef.current !== null && typeof window !== 'undefined') {
+                window.clearTimeout(hoverLeaveTimerRef.current);
+                hoverLeaveTimerRef.current = null;
+              }
               burstOriginRef.current = null;
-              setIsHovered(true);
+              if (!isHovered) {
+                setIsHovered(true);
+                onRevealChange?.(true);
+              }
             }
           : undefined
       }
       onBlur={
-        revealOn === 'hover' && !isControlled && allowIndividualToggle
+        canHoverReveal
           ? () => {
               burstOriginRef.current = null;
-              setIsHovered(false);
+              if (isHovered) {
+                setIsHovered(false);
+                onRevealChange?.(false);
+              }
             }
           : undefined
       }
@@ -1010,11 +1044,9 @@ export function PrivacySpoiler({
       }}
       className={cn(
         'relative inline-flex items-center align-baseline tabular-nums rounded-lg overflow-hidden',
-        canClickToggle
-          ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#FBBF24]/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent'
-          : revealOn === 'hover' && allowIndividualToggle
-            ? 'cursor-pointer'
-            : 'cursor-default',
+        canClickToggle || canHoverReveal
+          ? 'cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-ring/70 focus-visible:ring-offset-1 focus-visible:ring-offset-transparent'
+          : 'cursor-default',
         className
       )}
     >
@@ -1022,6 +1054,7 @@ export function PrivacySpoiler({
       <motion.span
         ref={contentRef}
         aria-hidden={!isRevealed}
+        inert={!isRevealed ? true : undefined}
         initial={false}
         animate={
           isRevealed

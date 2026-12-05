@@ -10,64 +10,114 @@ export interface BreadcrumbItem {
   onClick?: () => void;
 }
 
-export interface BreadcrumbProps {
+export interface BreadcrumbProps extends React.HTMLAttributes<HTMLElement> {
   items: BreadcrumbItem[];
   separator?: React.ReactNode;
-  className?: string;
+  ariaLabel?: string;
+  renderLink?: (
+    item: BreadcrumbItem,
+    index: number,
+    content: React.ReactNode,
+    className: string
+  ) => React.ReactNode;
 }
 
-export function Breadcrumb({
-  items,
-  separator = <ChevronRight className="w-3.5 h-3.5 text-muted/50" />,
-  className
-}: BreadcrumbProps) {
-  return (
-    <nav aria-label="Breadcrumb" className={cn('flex items-center select-none', className)}>
-      <ol className="flex items-center gap-1.5 flex-wrap text-xs font-medium">
-        {items.map((item, idx) => {
-          const isLast = idx === items.length - 1;
+const INTERACTIVE_ITEM_CLASSES =
+  'inline-flex items-center gap-1.5 text-muted hover:text-foreground transition-colors motion-reduce:transition-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm';
 
-          return (
-            <li key={idx} className="inline-flex items-center gap-1.5">
-              {idx > 0 && <span className="shrink-0">{separator}</span>}
+export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
+  (
+    {
+      items,
+      separator = <ChevronRight aria-hidden="true" className="w-3.5 h-3.5 text-muted/50" />,
+      ariaLabel = 'Breadcrumb',
+      renderLink,
+      className,
+      'aria-label': ariaLabelProp,
+      ...props
+    },
+    ref
+  ) => {
+    if (items.length === 0) {
+      return null;
+    }
 
-              {isLast ? (
-                <span
-                  aria-current="page"
-                  className="flex items-center gap-1.5 text-accent font-semibold"
-                >
-                  {item.icon && <span className="w-3.5 h-3.5 shrink-0">{item.icon}</span>}
-                  <span>{item.label}</span>
-                </span>
-              ) : item.href ? (
-                <a
-                  href={item.href}
-                  onClick={(e) => {
-                    if (item.onClick) {
-                      e.preventDefault();
-                      item.onClick();
-                    }
-                  }}
-                  className="flex items-center gap-1.5 text-muted hover:text-foreground transition-colors"
-                >
-                  {item.icon && <span className="w-3.5 h-3.5 shrink-0">{item.icon}</span>}
-                  <span>{item.label}</span>
-                </a>
-              ) : (
-                <button
-                  type="button"
-                  onClick={item.onClick}
-                  className="flex items-center gap-1.5 text-muted hover:text-foreground transition-colors cursor-pointer"
-                >
-                  {item.icon && <span className="w-3.5 h-3.5 shrink-0">{item.icon}</span>}
-                  <span>{item.label}</span>
-                </button>
-              )}
-            </li>
-          );
-        })}
-      </ol>
-    </nav>
-  );
-}
+    return (
+      <nav
+        ref={ref}
+        aria-label={ariaLabelProp ?? ariaLabel}
+        className={cn('flex items-center select-none', className)}
+        {...props}
+      >
+        <ol className="flex items-center gap-1.5 flex-wrap text-xs font-medium">
+          {items.map((item, idx) => {
+            const isLast = idx === items.length - 1;
+            const itemContent = (
+              <>
+                {item.icon && (
+                  <span
+                    aria-hidden="true"
+                    className="w-3.5 h-3.5 shrink-0 inline-flex items-center justify-center"
+                  >
+                    {item.icon}
+                  </span>
+                )}
+                <span>{item.label}</span>
+              </>
+            );
 
+            return (
+              <li key={idx} className="inline-flex items-center gap-1.5">
+                {idx > 0 && (
+                  <span aria-hidden="true" className="shrink-0 inline-flex items-center">
+                    {separator}
+                  </span>
+                )}
+
+                {isLast ? (
+                  <span
+                    aria-current="page"
+                    className="inline-flex items-center gap-1.5 text-accent font-semibold"
+                  >
+                    {itemContent}
+                  </span>
+                ) : renderLink && item.href ? (
+                  renderLink(item, idx, itemContent, INTERACTIVE_ITEM_CLASSES)
+                ) : item.href ? (
+                  <a
+                    href={item.href}
+                    onClick={(e) => {
+                      if (item.onClick) {
+                        if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
+                          e.preventDefault();
+                          item.onClick();
+                        }
+                      }
+                    }}
+                    className={INTERACTIVE_ITEM_CLASSES}
+                  >
+                    {itemContent}
+                  </a>
+                ) : item.onClick ? (
+                  <button
+                    type="button"
+                    onClick={item.onClick}
+                    className={cn(INTERACTIVE_ITEM_CLASSES, 'cursor-pointer')}
+                  >
+                    {itemContent}
+                  </button>
+                ) : (
+                  <span className="inline-flex items-center gap-1.5 text-muted">
+                    {itemContent}
+                  </span>
+                )}
+              </li>
+            );
+          })}
+        </ol>
+      </nav>
+    );
+  }
+);
+
+Breadcrumb.displayName = 'Breadcrumb';

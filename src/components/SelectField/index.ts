@@ -1,2 +1,3 @@
 /* Developed by FireSeed - Fueling Innovation */
-export * from './SelectField';
+export { SelectField } from './SelectField';
+export type { SelectFieldProps, SelectOption } from './SelectField';

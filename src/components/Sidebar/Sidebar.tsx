@@ -1,41 +1,58 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
+import React from 'react';
 import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../utils/cn';
 
+export type SidebarVariant = 'solid' | 'glow' | 'inset';
+
+export type SidebarSize = 'sm' | 'md' | 'lg';
+
 export interface SidebarProps extends HTMLMotionProps<'aside'> {
-  variant?: 'solid' | 'glow' | 'inset';
-  size?: 'sm' | 'md' | 'lg';
+  variant?: SidebarVariant;
+  size?: SidebarSize;
+  stickyOffsetClass?: string;
 }
 
-export function Sidebar({
-  children,
-  className,
-  variant = 'solid',
-  size = 'md',
-  ...props
-}: SidebarProps) {
-  const baseStyles =
-    'sticky top-16 h-[calc(100vh-4rem)] shrink-0 overflow-y-auto p-4 sm:p-5 border-r border-white/10 bg-primary/75 backdrop-blur-2xl transition-all duration-300 custom-scrollbar text-foreground';
+const SIDEBAR_VARIANTS: Record<SidebarVariant, string> = {
+  solid: 'border-border bg-primary/75 text-foreground',
+  glow: 'border-accent/30 bg-primary/75 text-foreground shadow-glow',
+  inset: 'border-border bg-surface-sunken/90 text-foreground',
+};
 
-  const variants: Record<string, string> = {
-    solid: 'text-foreground',
-    glow: 'border-r border-accent/30 text-foreground shadow-[0_0_25px_rgba(251,191,36,0.1)]',
-    inset: 'bg-primary/90 text-foreground'
-  };
+const SIDEBAR_SIZES: Record<SidebarSize, string> = {
+  sm: 'w-60',
+  md: 'w-68',
+  lg: 'w-76',
+};
 
-  const sizes: Record<string, string> = {
-    sm: 'w-60',
-    md: 'w-68',
-    lg: 'w-76'
-  };
+export const Sidebar = React.forwardRef<HTMLElement, SidebarProps>(
+  (
+    {
+      children,
+      className,
+      variant = 'solid',
+      size = 'md',
+      stickyOffsetClass = 'top-16 h-[calc(100vh-4rem)]',
+      ...props
+    },
+    ref
+  ) => {
+    return (
+      <motion.aside
+        ref={ref}
+        className={cn(
+          'sticky shrink-0 overflow-y-auto p-4 sm:p-5 border-r backdrop-blur-2xl transition-colors duration-300 motion-reduce:transition-none custom-scrollbar',
+          stickyOffsetClass,
+          SIDEBAR_VARIANTS[variant],
+          SIDEBAR_SIZES[size],
+          className
+        )}
+        {...props}
+      >
+        {children}
+      </motion.aside>
+    );
+  }
+);
 
-  return (
-    <motion.aside
-      className={cn(baseStyles, variants[variant], sizes[size], className)}
-      {...props}
-    >
-      {children}
-    </motion.aside>
-  );
-}
-
+Sidebar.displayName = 'Sidebar';

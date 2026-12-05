@@ -1,2 +1,3 @@
 /* Developed by FireSeed - Fueling Innovation */
-export * from './Switch';
+export { Switch } from './Switch';
+export type { SwitchProps } from './Switch';
