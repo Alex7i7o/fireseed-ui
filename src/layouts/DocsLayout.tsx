@@ -9,6 +9,7 @@ import { CommandMenu } from './CommandMenu';
 import { DocNavigation } from '../docs/DocNavigation';
 import { X } from 'lucide-react';
 import isotypeF3Capas from '../assets/brand/01_Isotipo/Isotipo_F_3Capas_Oficial_Dark.svg';
+import logoFireSeedUI from '../assets/brand/02_Logos/Logo_V1_FIRESEED_UI_Dark.svg';
 import selloEngineered from '../assets/brand/04_Sellos_Subrayados/sello_oficial_engineered_by_fireseed.svg';
 import packageJson from '../../package.json';
 
@@ -87,19 +88,18 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
                     <div className="flex items-center gap-2.5 shrink-0">
                       <img
                         src={isotypeF3Capas}
-                        alt="FireSeed Isotipo Oficial F de 3 Capas"
+                        alt=""
+                        aria-hidden="true"
                         className="w-7 h-7 object-contain drop-shadow-[0_0_10px_rgba(251,191,36,0.4)]"
                       />
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="font-['PosteramaCustom',sans-serif] font-extrabold tracking-wider text-[#FFF6DF] text-base">
-                          FIRE<span className="text-[#FBBF24]">SEED</span>
-                        </span>
-                        <span className="text-[10px] font-mono font-bold tracking-widest text-[#120524] bg-gradient-to-r from-[#FBBF24] to-[#E67E22] px-1.5 py-0.5 rounded shadow-sm">
-                          UI
-                        </span>
-                      </div>
+                      <img
+                        src={logoFireSeedUI}
+                        alt="FireSeed UI"
+                        className="h-[16px] w-auto object-contain block"
+                      />
                     </div>
                     <button
+                      type="button"
                       onClick={() => setIsMobileMenuOpen(false)}
                       className="p-2 rounded-xl text-[#9EA2E2] hover:text-[#FFF6DF] hover:bg-white/5 min-w-[40px] min-h-[40px] flex items-center justify-center transition-colors"
                       aria-label="Cerrar menú"
@@ -107,14 +107,6 @@ export function DocsLayout({ children }: { children: React.ReactNode }) {
                       <X className="w-5 h-5" />
                     </button>
                   </div>
-
-                  {/* Acceso a la web corporativa desde menú móvil */}
-                  <a
-                    href="/"
-                    className="flex items-center justify-center gap-2 px-3 py-2.5 mb-4 rounded-xl bg-gradient-to-r from-[#FBBF24]/20 to-[#E67E22]/20 border border-[#FBBF24]/40 text-xs font-bold text-[#FFF6DF] shadow-sm"
-                  >
-                    <span>← Ir a la Web fireseed.tech</span>
-                  </a>
 
                   <SidebarMenu
                     sections={docsMenu}
