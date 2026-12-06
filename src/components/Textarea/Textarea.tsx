@@ -1,6 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export interface TextareaProps
   extends React.TextareaHTMLAttributes<HTMLTextAreaElement> {
@@ -47,6 +49,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     const textareaId = id ?? generatedId;
     const errorId = `${textareaId}-error`;
     const hintId = `${textareaId}-hint`;
+    const m = useFireSeedMotion();
 
     const internalRef = useRef<HTMLTextAreaElement | null>(null);
     const [internalLength, setInternalLength] = useState<number>(() =>
@@ -84,7 +87,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
     };
 
     const currentLength = value !== undefined ? getTextLength(value) : internalLength;
-    const showFooter = Boolean(error || hint || (showCount && maxLength !== undefined));
+    const hasStaticFooter = Boolean(hint || (showCount && maxLength !== undefined));
 
     const describedBy =
       [ariaDescribedBy, error ? errorId : hint ? hintId : undefined].filter(Boolean).join(' ') ||
@@ -128,18 +131,29 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         </div>
 
         {/* Footer con Error / Hint y Contador */}
-        {showFooter && (
+        {hasStaticFooter ? (
           <div className="flex items-center justify-between gap-2 text-[11px] font-mono mt-0.5 px-1">
             <div>
-              {error ? (
-                <span id={errorId} role="alert" className="text-destructive font-medium">
-                  {error}
-                </span>
-              ) : hint ? (
-                <span id={hintId} className="text-muted-foreground">
-                  {hint}
-                </span>
-              ) : null}
+              <AnimatePresence mode="wait">
+                {error ? (
+                  <motion.span
+                    key="error"
+                    id={errorId}
+                    role="alert"
+                    initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                    exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    transition={m.snappy}
+                    className="inline-block text-destructive font-medium"
+                  >
+                    {error}
+                  </motion.span>
+                ) : hint ? (
+                  <span key="hint" id={hintId} className="text-muted-foreground">
+                    {hint}
+                  </span>
+                ) : null}
+              </AnimatePresence>
             </div>
 
             {showCount && maxLength !== undefined && (
@@ -153,6 +167,23 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
               </span>
             )}
           </div>
+        ) : (
+          <AnimatePresence mode="wait">
+            {error && (
+              <motion.div
+                key="error-footer"
+                initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+                exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                transition={m.snappy}
+                className="flex items-center justify-between gap-2 text-[11px] font-mono mt-0.5 px-1"
+              >
+                <span id={errorId} role="alert" className="text-destructive font-medium">
+                  {error}
+                </span>
+              </motion.div>
+            )}
+          </AnimatePresence>
         )}
       </div>
     );

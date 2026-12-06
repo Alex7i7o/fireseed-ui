@@ -1,7 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React, { useId, useRef, useState } from 'react';
+import React, { useEffect, useId, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export interface SliderProps
   extends Omit<
@@ -50,10 +52,24 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
   ) => {
     const generatedId = useId();
     const sliderId = id ?? generatedId;
+    const m = useFireSeedMotion();
 
     const [internalValue, setInternalValue] = useState<number>(() =>
       clampValue(defaultValue ?? min, min, max)
     );
+    const [isHovered, setIsHovered] = useState(false);
+    const [isPressed, setIsPressed] = useState(false);
+
+    useEffect(() => {
+      if (!isPressed) return;
+      const handleRelease = () => setIsPressed(false);
+      window.addEventListener('pointerup', handleRelease);
+      window.addEventListener('pointercancel', handleRelease);
+      return () => {
+        window.removeEventListener('pointerup', handleRelease);
+        window.removeEventListener('pointercancel', handleRelease);
+      };
+    }, [isPressed]);
     const isControlled = controlledValue !== undefined;
     const currentValue = isControlled ? controlledValue : internalValue;
 
@@ -114,7 +130,13 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
           </div>
         )}
 
-        <div className="relative flex items-center w-full h-8 group">
+        <div
+          className="relative flex items-center w-full h-8 group"
+          onPointerEnter={() => !disabled && setIsHovered(true)}
+          onPointerLeave={() => setIsHovered(false)}
+          onPointerDown={() => !disabled && setIsPressed(true)}
+          onPointerUp={() => setIsPressed(false)}
+        >
           {/* Barra de Fondo */}
           <div className="relative w-full h-2 rounded-full bg-surface-sunken border border-border overflow-hidden">
             {/* Barra Activa Iluminada */}
@@ -143,15 +165,17 @@ export const Slider = React.forwardRef<HTMLInputElement, SliderProps>(
             {...props}
           />
 
-          {/* Thumb Visual Estilizado (sin desborde en 0% / 100% y con foco visible WCAG 2.4.7) */}
-          <div
+          {/* Thumb Visual Estilizado (sin desborde en 0% / 100%, 1:1 en drag y spring en escala) */}
+          <motion.div
             aria-hidden="true"
+            animate={{
+              scale: disabled || m.reduced ? 1 : isPressed ? 1.1 : isHovered ? 1.2 : 1
+            }}
+            transition={m.tactile}
             className={cn(
               'absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-5 h-5 rounded-full pointer-events-none z-10',
               'bg-accent border-2 border-background shadow-[0_0_12px_var(--color-accent-glow)]',
-              'transition-transform duration-100 motion-reduce:transition-none',
-              'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background',
-              !disabled && 'group-hover:scale-125 group-active:scale-110'
+              'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background'
             )}
             style={{ left: thumbPosition }}
           />

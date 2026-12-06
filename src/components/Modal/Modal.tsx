@@ -1,12 +1,12 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { lockBodyScroll } from '../../utils/scrollLock';
 import { useMediaQuery } from '../../utils/useMediaQuery';
-import { useFireSeedTheme } from '../Provider';
+import { useFireSeedTheme, useFireSeedMotion } from '../Provider';
 import { Button } from '../Button';
 
 export type ModalSize = 'sm' | 'md' | 'lg' | 'xl';
@@ -53,7 +53,7 @@ export function Modal({
   showCloseButton = true
 }: ModalProps) {
   const isMobile = useMediaQuery('(max-width: 640px)');
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const { cssVariables } = useFireSeedTheme();
   const titleId = useId();
   const descId = useId();
@@ -140,13 +140,7 @@ export function Modal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen, onClose]);
 
-  const panelTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { type: 'spring' as const, bounce: 0, duration: 0.35 };
-
-  const backdropTransition = prefersReducedMotion ? { duration: 0 } : { duration: 0.25 };
-
-  const panelMotion = prefersReducedMotion
+  const panelMotion = m.reduced
     ? {
         initial: { opacity: 0 },
         animate: { opacity: 1 },
@@ -159,9 +153,9 @@ export function Modal({
           exit: { y: '100%', opacity: 1 }
         }
       : {
-          initial: { scale: 0.95, opacity: 0 },
-          animate: { scale: 1, opacity: 1 },
-          exit: { scale: 0.95, opacity: 0 }
+          initial: { scale: 0.96, y: 8, opacity: 0 },
+          animate: { scale: 1, y: 0, opacity: 1 },
+          exit: { scale: 0.96, y: 8, opacity: 0 }
         };
 
   const content = (
@@ -174,8 +168,8 @@ export function Modal({
           {/* Backdrop Scrim */}
           <motion.div
             initial={{ opacity: 0 }}
-            animate={{ opacity: 1, transition: backdropTransition }}
-            exit={{ opacity: 0, transition: backdropTransition }}
+            animate={{ opacity: 1, transition: m.backdrop }}
+            exit={{ opacity: 0, transition: m.backdrop }}
             className={cn(
               'fixed inset-0 bg-background/70 backdrop-blur-md',
               closeOnBackdropClick ? 'cursor-pointer' : 'cursor-default'
@@ -197,7 +191,7 @@ export function Modal({
             initial={panelMotion.initial}
             animate={panelMotion.animate}
             exit={panelMotion.exit}
-            transition={panelTransition}
+            transition={m.smooth}
             className={cn(
               'relative z-10 w-full bg-card text-card-foreground shadow-glass flex flex-col overflow-hidden outline-none',
               isMobile

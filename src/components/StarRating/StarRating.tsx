@@ -1,9 +1,10 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { Star } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export type StarRatingSize = 'sm' | 'md' | 'lg';
 
@@ -47,12 +48,12 @@ export function StarRating({
   'aria-label': ariaLabel,
   ...props
 }: StarRatingProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const [hoverValue, setHoverValue] = useState<number | null>(null);
   const buttonRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const isInteractive = !readOnly && !disabled && Boolean(onChange);
-  const canAnimate = isInteractive && !prefersReducedMotion;
+  const canAnimate = isInteractive && !m.reduced;
   const roundedValue = Math.round(value);
   const activeTabIndexStar = roundedValue >= 1 && roundedValue <= max ? roundedValue : 1;
 
@@ -144,9 +145,9 @@ export function StarRating({
             aria-label={getStarLabel(starNumber, max)}
             disabled={disabled}
             tabIndex={disabled ? -1 : starNumber === activeTabIndexStar ? 0 : -1}
-            whileHover={canAnimate ? { scale: 1.15 } : undefined}
-            whileTap={canAnimate ? { scale: 0.9 } : undefined}
-            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.15 }}
+            whileHover={canAnimate ? { scale: 1.18 } : undefined}
+            whileTap={canAnimate ? { scale: 0.88 } : undefined}
+            transition={m.bouncy}
             onClick={() => handleSelect(starNumber)}
             onKeyDown={(e) => handleKeyDown(e, starNumber)}
             onMouseEnter={() => isInteractive && setHoverValue(starNumber)}

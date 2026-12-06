@@ -1,7 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Separator } from '../Separator';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
@@ -47,7 +48,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
     },
     forwardedRef
   ) => {
-    const prefersReducedMotion = Boolean(useReducedMotion());
+    const m = useFireSeedMotion();
     const menuId = useId();
 
     const [internalOpen, setInternalOpen] = useState(false);
@@ -296,18 +297,14 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
               role="menu"
               aria-orientation="vertical"
               onKeyDown={handleMenuKeyDown}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.15, ease: 'easeOut' }
-              }
+              initial={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+              animate={m.reduced ? { opacity: 1 } : { opacity: 1, scale: 1, y: 0 }}
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.95, y: -4 }}
+              transition={m.snappy}
               className={cn(
                 'absolute top-full mt-1.5 z-50 min-w-[200px] p-1.5 rounded-2xl shadow-2xl',
                 'bg-surface-elevated/95 border border-border backdrop-blur-xl text-foreground',
-                align === 'right' ? 'right-0' : 'left-0'
+                align === 'right' ? 'right-0 origin-top-right' : 'left-0 origin-top-left'
               )}
             >
               {items.map((item, idx) => (
@@ -319,7 +316,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
                       className="my-1 mx-1 w-auto"
                     />
                   )}
-                  <button
+                  <motion.button
                     ref={(el) => {
                       itemRefs.current[idx] = el;
                     }}
@@ -328,6 +325,8 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
                     disabled={item.disabled}
                     aria-disabled={item.disabled || undefined}
                     tabIndex={idx === activeIndex ? 0 : -1}
+                    whileTap={item.disabled || m.reduced ? undefined : { scale: 0.98 }}
+                    transition={m.tactile}
                     onClick={() => handleItemClick(item)}
                     onMouseEnter={() => {
                       if (!item.disabled) setActiveIndex(idx);
@@ -361,7 +360,7 @@ export const DropdownMenu = React.forwardRef<HTMLDivElement, DropdownMenuProps>(
                         {item.shortcut}
                       </kbd>
                     )}
-                  </button>
+                  </motion.button>
                 </React.Fragment>
               ))}
             </motion.div>

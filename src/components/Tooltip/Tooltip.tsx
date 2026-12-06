@@ -1,7 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export type TooltipPosition = 'top' | 'bottom' | 'left' | 'right';
 
@@ -19,20 +20,20 @@ export interface TooltipProps
 const HOVER_CLOSE_GRACE_MS = 100;
 
 const POSITION_CLASSES: Record<TooltipPosition, string> = {
-  top: 'bottom-full left-1/2 -translate-x-1/2 mb-2',
-  bottom: 'top-full left-1/2 -translate-x-1/2 mt-2',
-  left: 'right-full top-1/2 -translate-y-1/2 mr-2',
-  right: 'left-full top-1/2 -translate-y-1/2 ml-2'
+  top: 'bottom-full left-1/2 -translate-x-1/2 mb-2 origin-bottom',
+  bottom: 'top-full left-1/2 -translate-x-1/2 mt-2 origin-top',
+  left: 'right-full top-1/2 -translate-y-1/2 mr-2 origin-right',
+  right: 'left-full top-1/2 -translate-y-1/2 ml-2 origin-left'
 };
 
 const MOTION_VARIANTS: Record<
   TooltipPosition,
   { initial: { opacity: number; x?: number; y?: number; scale: number }; animate: { opacity: number; x?: number; y?: number; scale: number } }
 > = {
-  top: { initial: { opacity: 0, y: 4, scale: 0.95 }, animate: { opacity: 1, y: 0, scale: 1 } },
-  bottom: { initial: { opacity: 0, y: -4, scale: 0.95 }, animate: { opacity: 1, y: 0, scale: 1 } },
-  left: { initial: { opacity: 0, x: 4, scale: 0.95 }, animate: { opacity: 1, x: 0, scale: 1 } },
-  right: { initial: { opacity: 0, x: -4, scale: 0.95 }, animate: { opacity: 1, x: 0, scale: 1 } }
+  top: { initial: { opacity: 0, y: 4, scale: 0.94 }, animate: { opacity: 1, y: 0, scale: 1 } },
+  bottom: { initial: { opacity: 0, y: -4, scale: 0.94 }, animate: { opacity: 1, y: 0, scale: 1 } },
+  left: { initial: { opacity: 0, x: 4, scale: 0.94 }, animate: { opacity: 1, x: 0, scale: 1 } },
+  right: { initial: { opacity: 0, x: -4, scale: 0.94 }, animate: { opacity: 1, x: 0, scale: 1 } }
 };
 
 export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
@@ -55,7 +56,7 @@ export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
     ref
   ) => {
     const tooltipId = useId();
-    const shouldReduceMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const [isVisible, setIsVisible] = useState(false);
 
     const openTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -169,8 +170,8 @@ export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
     const describedBy =
       [ariaDescribedBy, showTooltip ? tooltipId : undefined].filter(Boolean).join(' ') || undefined;
 
-    const initialMotion = shouldReduceMotion ? { opacity: 0 } : MOTION_VARIANTS[position].initial;
-    const animateMotion = shouldReduceMotion ? { opacity: 1 } : MOTION_VARIANTS[position].animate;
+    const initialMotion = m.reduced ? { opacity: 0 } : MOTION_VARIANTS[position].initial;
+    const animateMotion = m.reduced ? { opacity: 1 } : MOTION_VARIANTS[position].animate;
 
     return (
       <div
@@ -195,7 +196,7 @@ export const Tooltip = React.forwardRef<HTMLDivElement, TooltipProps>(
               initial={initialMotion}
               animate={animateMotion}
               exit={initialMotion}
-              transition={{ duration: shouldReduceMotion ? 0.08 : 0.15, ease: 'easeOut' }}
+              transition={m.snappy}
               className={cn(
                 'absolute z-50 whitespace-nowrap px-3 py-1.5 rounded-xl text-xs font-medium',
                 'bg-surface-elevated text-foreground border border-border shadow-lg backdrop-blur-md',

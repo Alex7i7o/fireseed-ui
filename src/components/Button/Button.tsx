@@ -1,8 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export type ButtonVariant =
   | 'solid'
@@ -79,9 +80,9 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const isDisabled = Boolean(disabled || isLoading);
-    const shouldAnimate = !isDisabled && !prefersReducedMotion;
+    const shouldAnimate = !isDisabled && !m.reduced;
 
     const handleClick = (e: React.MouseEvent<HTMLButtonElement>) => {
       if (enableHaptics && !isDisabled) {
@@ -100,11 +101,7 @@ export const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
         aria-busy={isLoading || undefined}
         whileHover={shouldAnimate ? (whileHover ?? { scale: 1.015 }) : undefined}
         whileTap={shouldAnimate ? (whileTap ?? { scale: 0.98 }) : undefined}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : (transition ?? { type: 'spring', stiffness: 400, damping: 25 })
-        }
+        transition={m.reduced ? m.tactile : (transition ?? m.tactile)}
         className={cn(
           BASE_STYLES,
           variant === 'link' ? LINK_SIZES[size] : BUTTON_SIZES[size],

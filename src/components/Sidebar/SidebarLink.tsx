@@ -1,8 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export interface SidebarLinkProps {
   href: string;
@@ -27,7 +28,7 @@ export function SidebarLink({
   onClick,
   className,
 }: SidebarLinkProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const resolvedLinkProp = linkPropName ?? (Component === 'a' ? 'href' : 'to');
   const linkTargetProps = resolvedLinkProp === 'href' ? { href } : { to: href };
   const pillLayoutId = layoutIdPrefix
@@ -35,7 +36,12 @@ export function SidebarLink({
     : 'activeSidebarPill';
 
   return (
-    <li ref={innerRef} className="relative">
+    <motion.li
+      ref={innerRef}
+      whileTap={m.reduced ? undefined : { scale: 0.985 }}
+      transition={m.tactile}
+      className="relative"
+    >
       <Component
         {...linkTargetProps}
         aria-current={isActive ? 'page' : undefined}
@@ -57,17 +63,13 @@ export function SidebarLink({
 
         {isActive && (
           <motion.div
-            layoutId={prefersReducedMotion ? undefined : pillLayoutId}
+            layoutId={m.reduced ? undefined : pillLayoutId}
             aria-hidden="true"
             className="pointer-events-none !absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-accent/15 to-accent/5 border border-accent/30 shadow-glow"
-            transition={
-              prefersReducedMotion
-                ? { duration: 0 }
-                : { type: 'spring', stiffness: 500, damping: 35 }
-            }
+            transition={m.snappy}
           />
         )}
       </Component>
-    </li>
+    </motion.li>
   );
 }

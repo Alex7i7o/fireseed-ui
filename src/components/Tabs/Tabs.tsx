@@ -1,8 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useId, useRef } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 import { Badge } from '../Badge';
 
 export interface TabItem {
@@ -29,7 +30,7 @@ export function Tabs({
   ...props
 }: TabsProps) {
   const tabsId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const tabRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const firstEnabledIndex = items.findIndex((item) => !item.disabled);
@@ -87,7 +88,7 @@ export function Tabs({
         const isFocusable = hasActiveEnabled ? isActive : index === firstEnabledIndex;
 
         return (
-          <button
+          <motion.button
             key={tab.id}
             ref={(el) => {
               tabRefs.current[index] = el;
@@ -99,6 +100,8 @@ export function Tabs({
             aria-controls={`${tabsId}-panel-${tab.id}`}
             disabled={tab.disabled}
             tabIndex={tab.disabled ? -1 : isFocusable ? 0 : -1}
+            whileTap={!tab.disabled && !m.reduced ? { scale: 0.97 } : undefined}
+            transition={m.tactile}
             onClick={() => handleTabClick(tab)}
             onKeyDown={(e) => handleKeyDown(e, index)}
             className={cn(
@@ -132,15 +135,11 @@ export function Tabs({
             {isActive && (
               <motion.div
                 layoutId={`active-tab-pill-${tabsId}`}
-                transition={
-                  prefersReducedMotion
-                    ? { duration: 0 }
-                    : { type: 'spring', stiffness: 500, damping: 35 }
-                }
+                transition={m.snappy}
                 className="absolute inset-0 bg-accent rounded-xl -z-10 shadow-sm"
               />
             )}
-          </button>
+          </motion.button>
         );
       })}
     </div>

@@ -10,9 +10,11 @@ import 'prismjs/components/prism-bash';
 import 'prismjs/components/prism-json';
 import 'prismjs/components/prism-python';
 
+import { motion, AnimatePresence } from 'framer-motion';
 import { Copy, Check, Download, Terminal, FileCode2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export type CodeBlockLanguage =
   | 'tsx'
@@ -87,6 +89,7 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
     const [copied, setCopied] = useState(false);
     const copyTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -190,39 +193,62 @@ export const CodeBlock = React.forwardRef<HTMLDivElement, CodeBlockProps>(
           {/* Acciones: Descargar y Copiar */}
           <div className="flex items-center gap-1.5 shrink-0">
             {allowDownload && (
-              <button
+              <motion.button
                 type="button"
                 onClick={handleDownload}
                 aria-label={downloadLabel}
                 title={downloadLabel}
-                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-sunken hover:bg-card border border-border text-foreground text-xs transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                whileTap={m.reduced ? undefined : { scale: 0.95 }}
+                transition={m.tactile}
+                className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-sunken hover:bg-card border border-border text-foreground text-xs transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <Download className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                 <span className="hidden sm:inline font-sans text-[11px]">{downloadLabel}</span>
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
               type="button"
               onClick={handleCopy}
               aria-label={copied ? copiedLabel : copyLabel}
               title={copied ? copiedLabel : copyLabel}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-sunken hover:bg-card border border-border text-foreground text-xs transition-colors motion-reduce:transition-none active:scale-95 motion-reduce:active:scale-100 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              whileTap={m.reduced ? undefined : { scale: 0.95 }}
+              transition={m.tactile}
+              className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-sunken hover:bg-card border border-border text-foreground text-xs transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
+              <AnimatePresence mode="wait" initial={false}>
+                {copied ? (
+                  <motion.span
+                    key="check"
+                    initial={m.reduced ? false : { opacity: 0, scale: 0.65 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.65 }}
+                    transition={m.bouncy}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <Check className="w-3.5 h-3.5 text-success stroke-[3]" aria-hidden="true" />
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="copy"
+                    initial={m.reduced ? false : { opacity: 0, scale: 0.65 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.65 }}
+                    transition={m.bouncy}
+                    className="inline-flex items-center justify-center"
+                  >
+                    <Copy className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
+                  </motion.span>
+                )}
+              </AnimatePresence>
               {copied ? (
-                <>
-                  <Check className="w-3.5 h-3.5 text-success stroke-[3]" aria-hidden="true" />
-                  <span className="text-success font-semibold font-sans text-[11px]">
-                    {copiedLabel}
-                  </span>
-                </>
+                <span className="text-success font-semibold font-sans text-[11px]">
+                  {copiedLabel}
+                </span>
               ) : (
-                <>
-                  <Copy className="w-3.5 h-3.5 text-muted-foreground" aria-hidden="true" />
-                  <span className="hidden sm:inline font-sans text-[11px]">{copyLabel}</span>
-                </>
+                <span className="hidden sm:inline font-sans text-[11px]">{copyLabel}</span>
               )}
-            </button>
+            </motion.button>
             <span className="sr-only" aria-live="polite">
               {copied ? copiedLabel : ''}
             </span>

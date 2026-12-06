@@ -1,7 +1,9 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useRef, useEffect } from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Paperclip, Loader2, Sparkles } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import { Button } from '../Button';
 
 export interface ChatInputProps
@@ -55,6 +57,7 @@ export const ChatInput = React.forwardRef<HTMLFormElement, ChatInputProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
     const textareaRef = useRef<HTMLTextAreaElement>(null);
     const isBlocked = disabled || isLoading;
     const canSend = Boolean(value.trim()) && !isBlocked;
@@ -99,18 +102,27 @@ export const ChatInput = React.forwardRef<HTMLFormElement, ChatInputProps>(
         {/* Sugerencias Rápidas / Quick Prompts superiores */}
         {quickPrompts && quickPrompts.length > 0 && (
           <div className="flex items-center gap-1.5 overflow-x-auto pb-2 mb-1 hide-scrollbar">
-            {quickPrompts.map((prompt, i) => (
-              <button
-                key={`${prompt}-${i}`}
-                type="button"
-                disabled={isBlocked}
-                onClick={() => (onSelectPrompt ? onSelectPrompt(prompt) : onChange(prompt))}
-                className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium bg-card hover:bg-card/80 text-foreground border border-border hover:border-border-hover whitespace-nowrap transition-colors motion-reduce:transition-none shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-              >
-                <Sparkles aria-hidden="true" className="w-2.5 h-2.5 text-accent shrink-0" />
-                <span>{prompt}</span>
-              </button>
-            ))}
+            <AnimatePresence mode="popLayout" initial={false}>
+              {quickPrompts.map((prompt, i) => (
+                <motion.button
+                  key={`${prompt}-${i}`}
+                  layout={!m.reduced}
+                  type="button"
+                  disabled={isBlocked}
+                  initial={m.reduced ? false : { opacity: 0, scale: 0.92, y: 4 }}
+                  animate={{ opacity: 1, scale: 1, y: 0 }}
+                  exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.92 }}
+                  whileHover={m.reduced || isBlocked ? undefined : { scale: 1.03, y: -1 }}
+                  whileTap={m.reduced || isBlocked ? undefined : { scale: 0.96 }}
+                  transition={m.tactile}
+                  onClick={() => (onSelectPrompt ? onSelectPrompt(prompt) : onChange(prompt))}
+                  className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-[11px] font-medium bg-card hover:bg-card/80 text-foreground border border-border hover:border-border-hover whitespace-nowrap transition-colors motion-reduce:transition-none shrink-0 cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                >
+                  <Sparkles aria-hidden="true" className="w-2.5 h-2.5 text-accent shrink-0" />
+                  <span>{prompt}</span>
+                </motion.button>
+              ))}
+            </AnimatePresence>
           </div>
         )}
 
@@ -159,12 +171,15 @@ export const ChatInput = React.forwardRef<HTMLFormElement, ChatInputProps>(
           </div>
 
           {/* Botón Enviar */}
-          <button
+          <motion.button
             type="submit"
             disabled={!canSend}
             aria-label={sendAriaLabel}
             aria-busy={isLoading || undefined}
             title={`${sendAriaLabel} (Enter)`}
+            whileHover={m.reduced || !canSend ? undefined : { scale: 1.05 }}
+            whileTap={m.reduced || !canSend ? undefined : { scale: 0.94 }}
+            transition={m.tactile}
             className="p-2.5 sm:p-3 rounded-xl bg-accent text-accent-foreground hover:bg-accent-hover font-bold shadow-xs disabled:opacity-40 transition-colors motion-reduce:transition-none shrink-0 cursor-pointer disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
           >
             {isLoading ? (
@@ -175,7 +190,7 @@ export const ChatInput = React.forwardRef<HTMLFormElement, ChatInputProps>(
             ) : (
               <Send aria-hidden="true" className="w-4 h-4" />
             )}
-          </button>
+          </motion.button>
         </div>
       </form>
     );

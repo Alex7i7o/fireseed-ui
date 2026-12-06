@@ -2,7 +2,7 @@
 
 Un componente de `fireseed-ui` **NO es un bloque visual aislado para una sola app**. Es una **pieza de Lego industrial** pensada para encastrarse en múltiples marcas whitelabel (temas oscuros y claros), sobrevivir formularios reales, funcionar al 100% con teclado y lectores de pantalla, y mantenerse estable en producción.
 
-> **Skill hermana:** Una vez implementado y testeado el componente bajo este estándar, documentalo siguiendo [`ui-component-docs`](~/.gemini/config/skills/ui-component-docs/SKILL.md).
+> **Skill hermana:** Una vez implementado y testeado el componente bajo este estándar, documentalo siguiendo [`ui-component-docs`](\~/.gemini/config/skills/ui-component-docs/SKILL.md\).
 
 ---
 
@@ -155,19 +155,34 @@ Siguiendo los estándares de **Radix UI**, **Base UI**, **React Aria** y **shadc
 
 ---
 
-## 5. Motion, Rendimiento, Háptica y SSR
+## 5. Motor Oficial de Físicas Framer Motion, Rendimiento, Háptica y SSR
 
-Siguiendo la filosofía de **Emil Kowalski** y **Apple Design**:
+Siguiendo la filosofía de **Apple HIG**, **Linear** y **Emil Kowalski**, todo componente interactivo o con transición de estado en `fireseed-ui` **DEBE sentirse físico, fluido y de lujo** mediante **Framer Motion** conectado al motor central `src/utils/motion.ts` + `useFireSeedMotion()`.
 
-1. **Propiedades GPU únicamente:** animá `transform` y `opacity` (150ms–350ms, curvas spring o `cubic-bezier(0.16, 1, 0.3, 1)`). Nunca pongas `transition-all` de CSS sobre un `<motion.*>` (pelea con Framer Motion).
-2. **`prefers-reduced-motion` obligatorio en el 100% de los componentes animados:**
-   * En Framer Motion: `const prefersReducedMotion = useReducedMotion();` — desactivar escalas, desplazamientos y loops infinitos (`repeat: Infinity`).
-   * En CSS (`animate-spin`, `animate-pulse`, `shimmer`, `transition-*`): agregar `motion-reduce:animate-none` / `motion-reduce:transition-none`.
-3. **Cero falsa affordance:** nunca agregues `whileHover={{ scale }}` o `whileTap` en elementos puramente informativos (`Badge`, `InlineCode`, `StepBadge`).
-4. **`layoutId` siempre con scope único:** usar `layoutId={`mi-pill-${useId()}`}` para evitar que dos instancias del mismo componente en pantalla (`Tabs`, `Sidebar`) se roben la animación mutuamente.
-5. **`<AnimatePresence>` bien armado:** la condición de visibilidad (`{isOpen && <motion.div />}`) siempre va **dentro** de `<AnimatePresence>`, nunca afuera.
-6. **SSR-safe & Háptica:**
-   * Proteger `window`, `document` y `localStorage` (`typeof window !== 'undefined'`, `useIsomorphicLayoutEffect`, `useSyncExternalStore` para storage).
+### 5.1 Presets Oficiales de Físicas (`src/utils/motion.ts` & `useFireSeedMotion()`)
+**PROHIBIDO** inventar curvas sueltas (`ease: 'easeOut'`, `ease: 'easeInOut'` o `{ duration: 0.2 }` sin curva). Consumí siempre `const m = useFireSeedMotion();` desde `../Provider`, que resuelve automáticamente tanto `<FireSeedProvider motion="default" | "snappy" | "gentle" | "reduced" />` como `prefers-reduced-motion` del SO:
+
+| Token (`useFireSeedMotion()`) | Constante base (`utils/motion.ts`) | Cuándo usarlo obligatoriamente |
+| :--- | :--- | :--- |
+| `m.tactile` | `FS_SPRING_TACTILE` (`stiffness: 480, damping: 28, mass: 0.8`) | Botones (`whileHover`/`whileTap`), switches, sliders, checkboxes, radios, chips, links interactivos. |
+| `m.snappy` | `FS_SPRING_SNAPPY` (`stiffness: 500, damping: 34, mass: 0.9`) | Popovers (`SelectField`, `DropdownMenu`, `DatePicker`, `MultiSelect`, `Tooltip`), indicadores deslizantes `layoutId` (`Tabs`, `Pagination`, `SidebarLink`) y cambios de mes (`Calendar`). |
+| `m.smooth` | `FS_SPRING_SMOOTH` (`stiffness: 340, damping: 30, mass: 1`) | Overlays y superficies grandes (`Modal`, `Drawer`, `ChatWidget`, `Card` hover, `AnimateIn`, `Stepper` barra de progreso). |
+| `m.gentle` | `FS_SPRING_GENTLE` (`stiffness: 260, damping: 28, mass: 1`) | Entradas editoriales suaves (`EmptyState`, `Callout`, `ChatBubble`). |
+| `m.bouncy` | `FS_SPRING_BOUNCY` (`stiffness: 460, damping: 20, mass: 0.85`) | Micro-rebotes elásticos controlados en confirmaciones (`Checkbox`/`Radio`/`PasswordRequirements`/`Stepper`/`CodeBlock` checkmarks, `StarRating`). |
+| `m.backdrop` / `m.collapse` | `FS_EASE_EXPO` (`[0.23, 1, 0.32, 1]`) | Opacidad de backdrops y colapso suave de altura (`Accordion`, `SidebarMenu`, errores en `InputField`/`Textarea`). |
+
+### 5.2 Reglas de Física Real (Obligatorias)
+1. **Propiedades GPU únicamente:** animá `transform` y `opacity`. **Nunca pongas `transition-all` de CSS sobre un `<motion.*>`** (pelea con el resorte de Framer Motion).
+2. **Prohibido `scale: 0` en entradas/salidas:** en el mundo físico nada aparece desde cero. Usá `scale: 0.55–0.85` en micro-íconos/checks y `scale: 0.95–0.98` en popovers/modales/chips junto con `opacity: 0 → 1`.
+3. **`transform-origin` direccional obligatorio en popovers:** `SelectField`, `DropdownMenu`, `DatePicker`, `MultiSelect` y `Tooltip` deben escalar desde su punto de anclaje (`origin-top`, `origin-bottom`, `origin-left`, `origin-right`), nunca desde el centro flotando en el vacío.
+4. **Cobertura por categoría (Física vs Contención):**
+   * **SIEMPRE con Framer Motion + `useFireSeedMotion()`:** controles interactivos, toggles, popovers/dropdowns, overlays, indicadores activos (`layoutId`), listas/chips dinámicos (`AnimatePresence mode="popLayout"`), feedback de estado (`FeedbackButton`, `CodeBlock` copiar, errores en `InputField`/`Textarea`, `PasswordRequirements`, `Stepper`).
+   * **Contención elegante (sin `whileHover`/`whileTap` falsos):** primitivas puramente estáticas/tipográficas (`Badge`, `InlineCode`, `StepBadge`, `Separator`, `Skeleton`, celdas de `Table`) donde simular un botón engaña al usuario o degrada performance.
+5. **`layoutId` siempre con scope único:** usar `layoutId={`mi-pill-${useId()}`}` (`Tabs`, `Pagination`, `SidebarLink`) para que dos instancias simultáneas en pantalla jamás se roben la animación.
+6. **`<AnimatePresence>` bien armado:** la condición de visibilidad (`{isOpen && <motion.div />}`) siempre va **adentro** de `<AnimatePresence>`, nunca afuera.
+7. **`prefers-reduced-motion` al 100%:** cuando `m.reduced === true`, desactivar escalas, desplazamientos y loops infinitos (`repeat: Infinity`) dejando solo fades limpios o cambios instantáneos; y en CSS usar `motion-reduce:animate-none` / `motion-reduce:transition-none`.
+8. **SSR-safe & Háptica:**
+   * Proteger `window`, `document` y `localStorage` (`typeof window !== 'undefined'`, `useIsomorphicLayoutEffect`, `useSyncExternalStore`).
    * Usar `haptics` (`src/utils/haptics.ts`) siempre con prop `enableHaptics = true` para permitir opt-out.
 
 ---

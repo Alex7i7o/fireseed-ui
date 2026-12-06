@@ -4,9 +4,22 @@ import { describe, it, expect, afterEach } from 'vitest';
 import {
   FireSeedProvider,
   useFireSeedTheme,
+  useFireSeedMotion,
   fireseedThemes,
   type PredefinedTheme,
 } from './FireSeedProvider';
+import { fireseedMotionPresets } from '../../utils/motion';
+
+function MotionInspector() {
+  const m = useFireSeedMotion();
+  return (
+    <div data-testid="motion-inspector">
+      <span data-testid="motion-preset">{m.preset ?? 'custom'}</span>
+      <span data-testid="motion-reduced">{String(m.reduced)}</span>
+      <span data-testid="motion-tactile">{JSON.stringify(m.tactile)}</span>
+    </div>
+  );
+}
 
 function ThemeInspector() {
   const { themeName, tokens, cssVariables } = useFireSeedTheme();
@@ -87,5 +100,31 @@ describe('FireSeedProvider Component', () => {
     // Restaura valores previos y elimina los que no existían
     expect(document.documentElement.style.getPropertyValue('--color-accent')).toBe('#111111');
     expect(document.documentElement.style.getPropertyValue('--color-card')).toBe('');
+  });
+
+  it('expone los presets globales de físicas vía useFireSeedMotion() y soporta motion="reduced"', () => {
+    const { rerender } = render(
+      <FireSeedProvider motion="snappy">
+        <MotionInspector />
+      </FireSeedProvider>
+    );
+
+    expect(screen.getByTestId('motion-preset')).toHaveTextContent('snappy');
+    expect(screen.getByTestId('motion-reduced')).toHaveTextContent('false');
+    expect(screen.getByTestId('motion-tactile')).toHaveTextContent(
+      JSON.stringify(fireseedMotionPresets.snappy.tactile)
+    );
+
+    rerender(
+      <FireSeedProvider motion="reduced">
+        <MotionInspector />
+      </FireSeedProvider>
+    );
+
+    expect(screen.getByTestId('motion-preset')).toHaveTextContent('reduced');
+    expect(screen.getByTestId('motion-reduced')).toHaveTextContent('true');
+    expect(screen.getByTestId('motion-tactile')).toHaveTextContent(
+      JSON.stringify({ duration: 0 })
+    );
   });
 });

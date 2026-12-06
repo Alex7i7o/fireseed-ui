@@ -1,5 +1,11 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { createContext, useContext, useMemo, useEffect } from 'react';
+import { MotionConfig, useReducedMotion } from 'framer-motion';
+import {
+  fireseedMotionPresets,
+  type FireSeedMotionPreset,
+  type FireSeedMotionTokens,
+} from '../../utils/motion';
 
 export interface FireSeedThemeTokens {
   /** Superficie principal de la app / canvas */
@@ -164,6 +170,12 @@ export interface FireSeedContextType {
   tokens: FireSeedThemeTokens;
   /** Variables CSS listas para re-inyectar en Portals (Modal, Drawer, Popover) */
   cssVariables: Record<string, string>;
+  /** Preset global de físicas Framer Motion */
+  motionPreset?: FireSeedMotionPreset;
+  /** Tokens de físicas Framer Motion resueltos */
+  motion: FireSeedMotionTokens;
+  /** True si el provider forzó motion="reduced" */
+  forceReducedMotion: boolean;
 }
 
 function buildCssVariables(tokens: FireSeedThemeTokens): Record<string, string> {
@@ -230,14 +242,45 @@ const FireSeedContext = createContext<FireSeedContextType>({
   themeName: 'fireseed',
   tokens: fireseedThemes.fireseed,
   cssVariables: defaultCssVariables,
+  motionPreset: 'default',
+  motion: fireseedMotionPresets.default,
+  forceReducedMotion: false,
 });
 
 export function useFireSeedTheme(): FireSeedContextType {
   return useContext(FireSeedContext);
 }
 
+export interface ResolvedFireSeedMotion extends FireSeedMotionTokens {
+  /** Preset activo en el FireSeedProvider (si aplica) */
+  preset?: FireSeedMotionPreset;
+  /** True cuando el SO prefiere movimiento reducido o FireSeedProvider usa motion="reduced" */
+  reduced: boolean;
+}
+
+/**
+ * Hook oficial de físicas de FireSeed UI.
+ * Combina el preset global de <FireSeedProvider motion="..." /> con prefers-reduced-motion del SO.
+ */
+export function useFireSeedMotion(): ResolvedFireSeedMotion {
+  const { motionPreset, motion, forceReducedMotion } = useContext(FireSeedContext);
+  const systemReduced = Boolean(useReducedMotion());
+  const reduced = forceReducedMotion || systemReduced;
+
+  return useMemo<ResolvedFireSeedMotion>(() => {
+    const resolved = reduced ? fireseedMotionPresets.reduced : motion;
+    return {
+      ...resolved,
+      preset: reduced ? 'reduced' : motionPreset,
+      reduced,
+    };
+  }, [motionPreset, motion, reduced]);
+}
+
 export interface FireSeedProviderProps {
   theme?: PredefinedTheme | FireSeedThemeTokens;
+  /** Preset global o mapa parcial de físicas Framer Motion ('default' | 'snappy' | 'gentle' | 'reduced') */
+  motion?: FireSeedMotionPreset | Partial<FireSeedMotionTokens>;
   children: React.ReactNode;
   /** Inyecta las variables CSS en document.documentElement con limpieza automática al desmontar */
   global?: boolean;
@@ -246,6 +289,7 @@ export interface FireSeedProviderProps {
 
 export function FireSeedProvider({
   theme = 'fireseed',
+  motion = 'default',
   children,
   global = false,
   className,
@@ -256,6 +300,16 @@ export function FireSeedProvider({
     }
     return { ...fireseedThemes.fireseed, ...theme };
   }, [theme]);
+
+  const motionPreset = typeof motion === 'string' ? motion : undefined;
+  const forceReducedMotion = motion === 'reduced';
+
+  const resolvedMotion = useMemo<FireSeedMotionTokens>(() => {
+    if (typeof motion === 'string') {
+      return fireseedMotionPresets[motion] || fireseedMotionPresets.default;
+    }
+    return { ...fireseedMotionPresets.default, ...motion };
+  }, [motion]);
 
   const cssVariables = useMemo(() => buildCssVariables(tokens), [tokens]);
 
@@ -283,23 +337,33 @@ export function FireSeedProvider({
   const themeName = typeof theme === 'string' ? theme : undefined;
 
   const contextValue = useMemo<FireSeedContextType>(
-    () => ({ themeName, tokens, cssVariables }),
-    [themeName, tokens, cssVariables]
+    () => ({
+      themeName,
+      tokens,
+      cssVariables,
+      motionPreset,
+      motion: resolvedMotion,
+      forceReducedMotion,
+    }),
+    [themeName, tokens, cssVariables, motionPreset, resolvedMotion, forceReducedMotion]
   );
 
   return (
-    <FireSeedContext.Provider value={contextValue}>
-      {global ? (
-        children
-      ) : (
-        <div
-          data-fireseed-theme={themeName || 'custom'}
-          style={cssVariables as React.CSSProperties}
-          className={className}
-        >
-          {children}
-        </div>
-      )}
-    </FireSeedContext.Provider>
+    <MotionConfig reducedMotion={forceReducedMotion ? 'always' : 'user'}>
+      <FireSeedContext.Provider value={contextValue}>
+        {global ? (
+          children
+        ) : (
+          <div
+            data-fireseed-theme={themeName || 'custom'}
+            data-fireseed-motion={motionPreset || 'custom'}
+            style={cssVariables as React.CSSProperties}
+            className={className}
+          >
+            {children}
+          </div>
+        )}
+      </FireSeedContext.Provider>
+    </MotionConfig>
   );
 }

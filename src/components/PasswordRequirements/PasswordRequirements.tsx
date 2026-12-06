@@ -1,8 +1,9 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Check, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import { defaultPasswordRules, type PasswordRule } from './passwordRules';
 
 export interface PasswordRequirementsProps extends React.HTMLAttributes<HTMLDivElement> {
@@ -28,12 +29,10 @@ export function PasswordRequirements({
   className,
   ...props
 }: PasswordRequirementsProps) {
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const hasConfirmInput = Boolean(showConfirm && passwordConfirm && passwordConfirm.length > 0);
   const matches = Boolean(showConfirm && password.length > 0 && password === passwordConfirm);
   const shouldShow = isFocused || password.length > 0 || hasConfirmInput;
-
-  const transition = prefersReducedMotion ? { duration: 0 } : { duration: 0.2 };
 
   return (
     <div aria-live="polite" {...props}>
@@ -41,10 +40,10 @@ export function PasswordRequirements({
         {shouldShow && (
           <motion.div
             key="password-requirements"
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, height: 0 }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, height: 0 }}
-            transition={transition}
+            initial={m.reduced ? { opacity: 1 } : { opacity: 0, height: 0 }}
+            animate={m.reduced ? { opacity: 1 } : { opacity: 1, height: 'auto' }}
+            exit={m.reduced ? { opacity: 0 } : { opacity: 0, height: 0 }}
+            transition={m.collapse}
             className={cn(
               'mt-2 p-3.5 rounded-xl bg-surface-sunken border border-border text-xs space-y-2 overflow-hidden',
               className
@@ -74,7 +73,19 @@ export function PasswordRequirements({
                           : 'bg-muted/15 text-muted-foreground'
                       )}
                     >
-                      {passed ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : '•'}
+                      {passed ? (
+                        <motion.span
+                          key="passed"
+                          initial={m.reduced ? false : { scale: 0.6, opacity: 0 }}
+                          animate={{ scale: 1, opacity: 1 }}
+                          transition={m.bouncy}
+                          className="inline-flex items-center justify-center"
+                        >
+                          <Check className="w-2.5 h-2.5 stroke-[3]" />
+                        </motion.span>
+                      ) : (
+                        '•'
+                      )}
                     </span>
                     <span className="sr-only">{passed ? 'Cumplido: ' : 'Pendiente: '}</span>
                     <span>{rule.label}</span>
@@ -98,7 +109,15 @@ export function PasswordRequirements({
                   )}
                 >
                   {matches ? (
-                    <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    <motion.span
+                      key="match"
+                      initial={m.reduced ? false : { scale: 0.6, opacity: 0 }}
+                      animate={{ scale: 1, opacity: 1 }}
+                      transition={m.bouncy}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Check className="w-2.5 h-2.5 stroke-[3]" />
+                    </motion.span>
                   ) : (
                     <X className="w-2.5 h-2.5 stroke-[3]" />
                   )}

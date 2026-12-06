@@ -1,7 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { User } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import {
   useAvatarGroup,
   type AvatarShape,
@@ -72,6 +74,7 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
     ref
   ) => {
     const group = useAvatarGroup();
+    const m = useFireSeedMotion();
     const size: AvatarSize = propSize ?? group?.size ?? 'md';
     const shape: AvatarShape = propShape ?? group?.shape ?? 'circle';
 
@@ -106,9 +109,13 @@ export const Avatar = React.forwardRef<HTMLDivElement, AvatarProps>(
           )}
         >
           {showImage ? (
-            <img
+            <motion.img
+              key={src}
               src={src}
               alt={resolvedAlt}
+              initial={m.reduced ? { opacity: 1 } : { opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={m.backdrop}
               onError={() => setHasError(true)}
               className="w-full h-full object-cover"
             />

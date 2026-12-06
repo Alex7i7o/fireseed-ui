@@ -1,9 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useRef, useEffect, useLayoutEffect, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Check, Loader2 } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 import { Button, type ButtonProps } from '../Button';
 
 const useIsomorphicLayoutEffect =
@@ -49,7 +50,7 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const [internalStatus, setInternalStatus] = useState<FeedbackButtonStatus>('idle');
     const internalRef = useRef<HTMLButtonElement | null>(null);
     const idleWidthRef = useRef<number | undefined>(undefined);
@@ -185,21 +186,17 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
       }
     };
 
-    const motionVariants = prefersReducedMotion
+    const motionVariants = m.reduced
       ? {
           initial: { opacity: 1 },
           animate: { opacity: 1 },
           exit: { opacity: 1 }
         }
       : {
-          initial: { opacity: 0, scale: 0.95 },
-          animate: { opacity: 1, scale: 1 },
-          exit: { opacity: 0, scale: 0.95 }
+          initial: { opacity: 0, y: 6, scale: 0.94 },
+          animate: { opacity: 1, y: 0, scale: 1 },
+          exit: { opacity: 0, y: -6, scale: 0.94 }
         };
-
-    const motionTransition = prefersReducedMotion
-      ? { duration: 0 }
-      : { duration: 0.2, ease: 'easeOut' as const };
 
     const idleContent = initialText !== undefined ? initialText : children;
 
@@ -221,15 +218,15 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
         )}
         {...props}
       >
-        <span aria-live="polite" className="inline-flex items-center justify-center">
-          <AnimatePresence mode="wait" initial={false}>
+        <span aria-live="polite" className="relative inline-flex items-center justify-center">
+          <AnimatePresence mode="popLayout" initial={false}>
             {currentStatus === 'idle' && (
               <motion.span
                 key="idle"
                 initial={motionVariants.initial}
                 animate={motionVariants.animate}
                 exit={motionVariants.exit}
-                transition={motionTransition}
+                transition={m.snappy}
                 className="inline-flex items-center justify-center gap-2"
               >
                 {leftIcon && (
@@ -252,7 +249,7 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
                 initial={motionVariants.initial}
                 animate={motionVariants.animate}
                 exit={motionVariants.exit}
-                transition={motionTransition}
+                transition={m.snappy}
                 className="inline-flex items-center justify-center gap-2"
               >
                 <Loader2
@@ -269,15 +266,29 @@ export const FeedbackButton = React.forwardRef<HTMLButtonElement, FeedbackButton
                 initial={motionVariants.initial}
                 animate={motionVariants.animate}
                 exit={motionVariants.exit}
-                transition={motionTransition}
+                transition={m.snappy}
                 className="inline-flex items-center justify-center gap-1.5 font-bold"
               >
                 {successIcon ? (
-                  <span aria-hidden="true" className="shrink-0">
+                  <motion.span
+                    aria-hidden="true"
+                    initial={m.reduced ? false : { scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={m.bouncy}
+                    className="inline-flex shrink-0"
+                  >
                     {successIcon}
-                  </span>
+                  </motion.span>
                 ) : (
-                  <Check aria-hidden="true" className="w-4 h-4 stroke-[3] shrink-0" />
+                  <motion.span
+                    aria-hidden="true"
+                    initial={m.reduced ? false : { scale: 0.6, opacity: 0 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={m.bouncy}
+                    className="inline-flex shrink-0"
+                  >
+                    <Check aria-hidden="true" className="w-4 h-4 stroke-[3] shrink-0" />
+                  </motion.span>
                 )}
                 {size !== 'icon' && <span>{successText}</span>}
               </motion.span>

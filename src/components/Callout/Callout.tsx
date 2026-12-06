@@ -1,8 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { Info, CheckCircle2, AlertTriangle, AlertCircle, Sparkles } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export type CalloutVariant = 'default' | 'info' | 'success' | 'warning' | 'error' | 'glow';
 
@@ -73,7 +74,7 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
 
     const resolvedIcon = icon !== undefined ? icon : renderDefaultIcon(variant);
     const defaultRole = variant === 'error' || variant === 'warning' ? 'alert' : 'note';
@@ -83,15 +84,11 @@ export const Callout = React.forwardRef<HTMLDivElement, CalloutProps>(
       <motion.div
         ref={ref}
         role={role ?? defaultRole}
-        initial={initial !== undefined ? initial : prefersReducedMotion ? false : { opacity: 0, y: 4 }}
-        animate={animate !== undefined ? animate : { opacity: 1, y: 0 }}
-        transition={
-          transition !== undefined
-            ? transition
-            : prefersReducedMotion
-              ? { duration: 0 }
-              : { duration: 0.25 }
+        initial={
+          initial !== undefined ? initial : m.reduced ? false : { opacity: 0, y: 6, scale: 0.99 }
         }
+        animate={animate !== undefined ? animate : { opacity: 1, y: 0, scale: 1 }}
+        transition={transition !== undefined ? transition : m.gentle}
         className={cn(
           'rounded-xl p-4 border transition-colors motion-reduce:transition-none flex gap-3 text-sm',
           CALLOUT_VARIANTS[variant],

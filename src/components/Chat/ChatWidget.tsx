@@ -1,11 +1,11 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useEffect, useCallback, useId, useRef } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { MessageSquare, X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { Badge } from '../Badge';
-import { useFireSeedTheme } from '../Provider';
+import { useFireSeedMotion, useFireSeedTheme } from '../Provider';
 import { ChatView } from './ChatView';
 import type { ChatWidgetProps } from './Chat.types';
 
@@ -25,7 +25,7 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const { cssVariables } = useFireSeedTheme();
     const dialogId = useId();
     const triggerBtnRef = useRef<HTMLButtonElement>(null);
@@ -71,6 +71,8 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
 
     const posClasses =
       position === 'bottom-right' ? 'right-4 sm:right-6' : 'left-4 sm:left-6';
+    const originClass =
+      position === 'bottom-right' ? 'origin-bottom-right' : 'origin-bottom-left';
 
     const widgetContent = (
       <div
@@ -87,20 +89,13 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
               id={dialogId}
               role="dialog"
               aria-label={chatProps.title}
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 20, scale: 0.94 }}
+              initial={m.reduced ? false : { opacity: 0, y: 20, scale: 0.94 }}
               animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={
-                prefersReducedMotion
-                  ? { opacity: 0 }
-                  : { opacity: 0, y: 16, scale: 0.94 }
-              }
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', damping: 25, stiffness: 320 }
-              }
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: 16, scale: 0.94 }}
+              transition={m.smooth}
               className={cn(
                 'fixed z-50 inset-0 sm:inset-auto sm:bottom-22 sm:w-[400px] sm:h-[580px] sm:max-h-[85vh] sm:rounded-2xl shadow-2xl flex flex-col overflow-hidden bg-surface-sunken sm:border sm:border-border',
+                originClass,
                 posClasses
               )}
             >
@@ -129,9 +124,9 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
           <motion.button
             ref={triggerBtnRef}
             type="button"
-            whileHover={prefersReducedMotion ? undefined : { scale: 1.05 }}
-            whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-            transition={prefersReducedMotion ? { duration: 0 } : undefined}
+            whileHover={m.reduced ? undefined : { scale: 1.05 }}
+            whileTap={m.reduced ? undefined : { scale: 0.95 }}
+            transition={m.tactile}
             onClick={() => handleToggle(!isOpen)}
             aria-expanded={isOpen}
             aria-haspopup="dialog"
@@ -140,24 +135,24 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
             title={activeTriggerLabel}
             className="relative w-14 h-14 rounded-full bg-accent text-accent-foreground hover:bg-accent-hover shadow-glow flex items-center justify-center cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
           >
-            <AnimatePresence mode="wait">
+            <AnimatePresence mode="wait" initial={false}>
               {isOpen ? (
                 <motion.span
                   key="close"
-                  initial={prefersReducedMotion ? false : { rotate: -90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { rotate: 90, opacity: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.15 }}
+                  initial={m.reduced ? false : { rotate: -90, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={m.reduced ? { opacity: 0 } : { rotate: 90, opacity: 0, scale: 0.7 }}
+                  transition={m.bouncy}
                 >
                   <X aria-hidden="true" className="w-6 h-6 stroke-[2.5]" />
                 </motion.span>
               ) : (
                 <motion.span
                   key="chat"
-                  initial={prefersReducedMotion ? false : { rotate: 90, opacity: 0 }}
-                  animate={{ rotate: 0, opacity: 1 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { rotate: -90, opacity: 0 }}
-                  transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.15 }}
+                  initial={m.reduced ? false : { rotate: 90, opacity: 0, scale: 0.7 }}
+                  animate={{ rotate: 0, opacity: 1, scale: 1 }}
+                  exit={m.reduced ? { opacity: 0 } : { rotate: -90, opacity: 0, scale: 0.7 }}
+                  transition={m.bouncy}
                 >
                   {triggerIcon || (
                     <MessageSquare aria-hidden="true" className="w-6 h-6 stroke-[2.5]" />
@@ -169,9 +164,9 @@ export const ChatWidget = React.forwardRef<HTMLDivElement, ChatWidgetProps>(
             {/* Badge de mensajes no leídos */}
             {!isOpen && badgeCount > 0 && (
               <motion.span
-                initial={prefersReducedMotion ? false : { scale: 0 }}
-                animate={{ scale: 1 }}
-                transition={prefersReducedMotion ? { duration: 0 } : undefined}
+                initial={m.reduced ? false : { scale: 0.65, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                transition={m.bouncy}
                 className="absolute -top-1 -right-1"
               >
                 <Badge

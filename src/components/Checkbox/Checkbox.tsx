@@ -1,9 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Check, Minus } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export type CheckboxSize = 'sm' | 'md' | 'lg';
 
@@ -67,7 +68,7 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
     const descriptionId = `${inputId}-description`;
     const errorId = `${inputId}-error`;
 
-    const shouldReduceMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const internalRef = useRef<HTMLInputElement | null>(null);
     const [internalChecked, setInternalChecked] = useState(defaultChecked);
 
@@ -133,10 +134,12 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
           />
 
           {/* Caja visual del Checkbox */}
-          <span
+          <motion.div
             aria-hidden="true"
+            whileTap={disabled || m.reduced ? undefined : { scale: 0.92 }}
+            transition={m.tactile}
             className={cn(
-              'relative shrink-0 mt-0.5 flex items-center justify-center border select-none transition-all duration-200 motion-reduce:transition-none',
+              'relative shrink-0 mt-0.5 flex items-center justify-center border select-none transition-colors duration-200 motion-reduce:transition-none',
               'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background',
               BOX_SIZES[size],
               isVisualActive
@@ -150,14 +153,10 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               {indeterminate ? (
                 <motion.span
                   key="indeterminate"
-                  initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                  animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0.08 }
-                      : { type: 'spring', stiffness: 500, damping: 30 }
-                  }
+                  initial={m.reduced ? { opacity: 0 } : { scale: 0.55, opacity: 0 }}
+                  animate={m.reduced ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                  exit={m.reduced ? { opacity: 0 } : { scale: 0.55, opacity: 0 }}
+                  transition={m.bouncy}
                   className="flex items-center justify-center"
                 >
                   <Minus size={ICON_SIZES[size]} strokeWidth={3} />
@@ -165,25 +164,17 @@ export const Checkbox = React.forwardRef<HTMLInputElement, CheckboxProps>(
               ) : isChecked ? (
                 <motion.span
                   key="checked"
-                  initial={
-                    shouldReduceMotion ? { opacity: 0 } : { scale: 0, rotate: -15, opacity: 0 }
-                  }
-                  animate={
-                    shouldReduceMotion ? { opacity: 1 } : { scale: 1, rotate: 0, opacity: 1 }
-                  }
-                  exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                  transition={
-                    shouldReduceMotion
-                      ? { duration: 0.08 }
-                      : { type: 'spring', stiffness: 500, damping: 25 }
-                  }
+                  initial={m.reduced ? { opacity: 0 } : { scale: 0.55, rotate: -12, opacity: 0 }}
+                  animate={m.reduced ? { opacity: 1 } : { scale: 1, rotate: 0, opacity: 1 }}
+                  exit={m.reduced ? { opacity: 0 } : { scale: 0.55, opacity: 0 }}
+                  transition={m.bouncy}
                   className="flex items-center justify-center"
                 >
                   <Check size={ICON_SIZES[size]} strokeWidth={3} />
                 </motion.span>
               ) : null}
             </AnimatePresence>
-          </span>
+          </motion.div>
 
           {/* Textos: Label y Descripción */}
           {(label || description) && (

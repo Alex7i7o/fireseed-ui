@@ -1,7 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useId } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import { useRadioGroup } from './RadioContext';
 
 export interface RadioProps
@@ -35,7 +36,7 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
     const generatedId = useId();
     const inputId = id ?? generatedId;
     const descriptionId = `${inputId}-description`;
-    const shouldReduceMotion = useReducedMotion();
+    const m = useFireSeedMotion();
 
     const resolvedName = propName ?? group?.name;
     const isChecked = propChecked !== undefined ? propChecked : group ? group.value === value : false;
@@ -75,10 +76,12 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
         />
 
         {/* Círculo Exterior */}
-        <span
+        <motion.div
           aria-hidden="true"
+          whileTap={isDisabled || m.reduced ? undefined : { scale: 0.92 }}
+          transition={m.tactile}
           className={cn(
-            'relative shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border select-none transition-all duration-200 motion-reduce:transition-none',
+            'relative shrink-0 mt-0.5 w-5 h-5 rounded-full flex items-center justify-center border select-none transition-colors duration-200 motion-reduce:transition-none',
             'peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-background',
             isChecked
               ? 'border-accent bg-accent shadow-sm'
@@ -91,19 +94,15 @@ export const Radio = React.forwardRef<HTMLInputElement, RadioProps>(
             {isChecked && (
               <motion.span
                 key="dot"
-                initial={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                animate={shouldReduceMotion ? { opacity: 1 } : { scale: 1, opacity: 1 }}
-                exit={shouldReduceMotion ? { opacity: 0 } : { scale: 0, opacity: 0 }}
-                transition={
-                  shouldReduceMotion
-                    ? { duration: 0.08 }
-                    : { type: 'spring', stiffness: 500, damping: 30 }
-                }
+                initial={m.reduced ? { opacity: 0 } : { scale: 0.55, opacity: 0 }}
+                animate={m.reduced ? { opacity: 1 } : { scale: 1, opacity: 1 }}
+                exit={m.reduced ? { opacity: 0 } : { scale: 0.55, opacity: 0 }}
+                transition={m.bouncy}
                 className="w-2 h-2 rounded-full bg-accent-foreground"
               />
             )}
           </AnimatePresence>
-        </span>
+        </motion.div>
 
         {/* Textos */}
         {(label || description) && (

@@ -1,6 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useId } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export interface InputFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
   label?: string;
@@ -33,6 +35,7 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
     const inputId = id ?? generatedId;
     const errorId = `${inputId}-error`;
     const helperId = `${inputId}-helper`;
+    const m = useFireSeedMotion();
 
     const describedBy =
       [ariaDescribedBy, error ? errorId : helperText ? helperId : undefined]
@@ -85,16 +88,26 @@ export const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           )}
         </div>
 
-        {error && (
-          <p id={errorId} role="alert" className="text-xs font-medium text-destructive mt-1">
-            {error}
-          </p>
-        )}
-        {!error && helperText && (
-          <p id={helperId} className="text-xs text-muted-foreground mt-1">
-            {helperText}
-          </p>
-        )}
+        <AnimatePresence mode="wait">
+          {error ? (
+            <motion.p
+              key="error"
+              id={errorId}
+              role="alert"
+              initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={m.snappy}
+              className="text-xs font-medium text-destructive mt-1"
+            >
+              {error}
+            </motion.p>
+          ) : helperText ? (
+            <p key="helper" id={helperId} className="text-xs text-muted-foreground mt-1">
+              {helperText}
+            </p>
+          ) : null}
+        </AnimatePresence>
       </div>
     );
   }

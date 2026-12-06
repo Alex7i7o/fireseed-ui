@@ -1,9 +1,11 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
+import { motion } from 'framer-motion';
 import { TrendingUp, TrendingDown, Minus } from 'lucide-react';
 import { Card, type CardProps } from '../Card';
 import { Badge, type BadgeVariant } from '../Badge';
 import { Skeleton } from '../Skeleton';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 
 export type StatCardTrend = 'up' | 'down' | 'neutral';
@@ -45,8 +47,13 @@ export function StatCard({
   footer,
   children,
   className,
+  initial,
+  animate,
+  transition,
   ...props
 }: StatCardProps) {
+  const m = useFireSeedMotion();
+
   if (isLoading) {
     return (
       <Card
@@ -73,6 +80,9 @@ export function StatCard({
   return (
     <Card
       hoverEffect={hoverEffect}
+      initial={initial ?? (m.reduced ? false : { opacity: 0, y: 6 })}
+      animate={animate ?? { opacity: 1, y: 0 }}
+      transition={transition ?? m.smooth}
       className={cn('p-6 space-y-3 relative overflow-hidden', className)}
       {...props}
     >
@@ -98,7 +108,13 @@ export function StatCard({
 
       {change !== undefined && (
         <div className="space-y-1.5 pt-1 text-xs">
-          <div className="flex items-center gap-1.5">
+          <motion.div
+            key={`${trend}-${String(change)}`}
+            initial={m.reduced ? false : { opacity: 0, scale: 0.85 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={m.bouncy}
+            className="flex items-center gap-1.5"
+          >
             <Badge
               variant={TREND_BADGE_VARIANT[trend]}
               size="sm"
@@ -108,7 +124,7 @@ export function StatCard({
               <span className="sr-only">{TREND_SR_LABEL[trend]}</span>
               <span>{change}</span>
             </Badge>
-          </div>
+          </motion.div>
           {changePeriod && (
             <p className="text-muted-foreground text-xs leading-snug line-clamp-2">
               {changePeriod}

@@ -1,7 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps, type Transition } from 'framer-motion';
+import { motion, type HTMLMotionProps, type Transition } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { FS_EASE_EXPO } from '../../utils/motion';
+import { useFireSeedMotion } from '../Provider';
 
 export type AnimateInVariant = 'solid' | 'glow' | 'inset' | 'bare';
 
@@ -71,14 +73,14 @@ export const AnimateIn = React.forwardRef<HTMLDivElement, AnimateInProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const offset = DIRECTION_OFFSETS[direction];
 
     const computedInitial =
       initial !== undefined
         ? initial
-        : prefersReducedMotion
-          ? { opacity: 0 }
+        : m.reduced
+          ? false
           : {
               opacity: 0,
               x: offset.x,
@@ -86,18 +88,20 @@ export const AnimateIn = React.forwardRef<HTMLDivElement, AnimateInProps>(
               scale: direction === 'none' ? 1 : 0.98,
             };
 
-    const targetState = prefersReducedMotion
+    const targetState = m.reduced
       ? { opacity: 1 }
       : { opacity: 1, x: 0, y: 0, scale: 1 };
 
     const computedTransition: Transition =
       transition !== undefined
         ? transition
-        : prefersReducedMotion
-          ? { duration: 0.01, delay: 0 }
+        : m.reduced
+          ? m.smooth
           : duration !== undefined
-            ? { duration, delay, ease: [0.23, 1, 0.32, 1] }
-            : { type: 'spring', stiffness: 350, damping: 25, delay };
+            ? { duration, delay, ease: FS_EASE_EXPO }
+            : delay > 0
+              ? { ...m.smooth, delay }
+              : m.smooth;
 
     const useViewportTrigger = once !== undefined || whileInView !== undefined;
 

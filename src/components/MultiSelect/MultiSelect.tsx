@@ -1,9 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useRef, useEffect, useId } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence, useIsPresent } from 'framer-motion';
 import { X, Check, Search, ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 import { Badge } from '../Badge';
 
 export interface MultiSelectOption {
@@ -53,6 +54,51 @@ function defaultGetDescription<T>(item: T): string | undefined {
   return undefined;
 }
 
+interface MultiSelectChipProps {
+  label: string;
+  disabled: boolean;
+  onRemove: (e: React.MouseEvent) => void;
+}
+
+const MultiSelectChip = React.forwardRef<HTMLSpanElement, MultiSelectChipProps>(
+  ({ label, disabled, onRemove }, ref) => {
+    const m = useFireSeedMotion();
+    const isPresent = useIsPresent();
+
+    return (
+      <motion.span
+        ref={ref}
+        layout={!m.reduced}
+        aria-hidden={!isPresent || undefined}
+        initial={m.reduced ? false : { opacity: 0, scale: 0.82 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.82 }}
+        transition={m.tactile}
+        className={cn('inline-flex', !isPresent && 'pointer-events-none')}
+      >
+        <Badge
+          variant="outline"
+          size="md"
+          className="bg-accent/15 text-accent border-accent/25 rounded-lg gap-1.5 pr-1.5"
+        >
+          <span>{label}</span>
+          <button
+            type="button"
+            disabled={disabled || !isPresent}
+            tabIndex={isPresent ? undefined : -1}
+            onClick={onRemove}
+            aria-label={`Quitar ${label}`}
+            className="hover:text-destructive p-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:pointer-events-none"
+          >
+            <X className="w-3 h-3" aria-hidden="true" />
+          </button>
+        </Badge>
+      </motion.span>
+    );
+  }
+);
+MultiSelectChip.displayName = 'MultiSelectChip';
+
 export function MultiSelect<T = MultiSelectOption>({
   items,
   selectedValues = [],
@@ -68,7 +114,7 @@ export function MultiSelect<T = MultiSelectOption>({
   className,
   enableHaptics = true
 }: MultiSelectProps<T>) {
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const baseId = useId();
   const inputId = `${baseId}-input`;
   const listboxId = `${baseId}-listbox`;
@@ -196,10 +242,6 @@ export function MultiSelect<T = MultiSelectOption>({
     }
   };
 
-  const dropdownTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { duration: 0.15, ease: 'easeOut' as const };
-
   return (
     <div className={cn('relative w-full space-y-1.5', className)} ref={wrapperRef}>
       {label && (
@@ -225,30 +267,21 @@ export function MultiSelect<T = MultiSelectOption>({
           inputRef.current?.focus();
         }}
       >
-        {selectedValues.map((val) => {
-          const item = items.find((i) => getValue(i) === val);
-          if (!item) return null;
-          const itemLabel = getLabel(item);
-          return (
-            <Badge
-              key={val}
-              variant="outline"
-              size="md"
-              className="bg-accent/15 text-accent border-accent/25 rounded-lg gap-1.5 pr-1.5"
-            >
-              <span>{itemLabel}</span>
-              <button
-                type="button"
+        <AnimatePresence mode="popLayout" initial={false}>
+          {selectedValues.map((val) => {
+            const item = items.find((i) => getValue(i) === val);
+            if (!item) return null;
+            const itemLabel = getLabel(item);
+            return (
+              <MultiSelectChip
+                key={val}
+                label={itemLabel}
                 disabled={disabled}
-                onClick={(e) => removeItem(e, val)}
-                aria-label={`Quitar ${itemLabel}`}
-                className="hover:text-destructive p-0.5 rounded transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer disabled:pointer-events-none"
-              >
-                <X className="w-3 h-3" aria-hidden="true" />
-              </button>
-            </Badge>
-          );
-        })}
+                onRemove={(e) => removeItem(e, val)}
+              />
+            );
+          })}
+        </AnimatePresence>
 
         <div className="flex-1 flex items-center min-w-[120px]">
           <input
@@ -284,13 +317,14 @@ export function MultiSelect<T = MultiSelectOption>({
           aria-label={isOpen ? 'Cerrar opciones' : 'Abrir opciones'}
           className="p-1 rounded-md text-muted-foreground hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring shrink-0 ml-auto cursor-pointer disabled:pointer-events-none"
         >
-          <ChevronDown
+          <motion.span
             aria-hidden="true"
-            className={cn(
-              'w-4 h-4 transition-transform duration-200 motion-reduce:transition-none',
-              isOpen && 'rotate-180'
-            )}
-          />
+            animate={{ rotate: isOpen ? 180 : 0 }}
+            transition={m.tactile}
+            className="inline-flex"
+          >
+            <ChevronDown className="w-4 h-4" />
+          </motion.span>
         </button>
       </div>
 
@@ -301,11 +335,11 @@ export function MultiSelect<T = MultiSelectOption>({
             role="listbox"
             aria-multiselectable="true"
             aria-label={label || 'Opciones disponibles'}
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -4 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
-            transition={dropdownTransition}
-            className="absolute z-50 w-full mt-1.5 max-h-60 overflow-y-auto bg-surface-elevated border border-border rounded-xl shadow-glass custom-scrollbar overscroll-contain"
+            initial={m.reduced ? { opacity: 1 } : { opacity: 0, y: -4, scale: 0.96 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+            transition={m.snappy}
+            className="origin-top absolute z-50 w-full mt-1.5 max-h-60 overflow-y-auto bg-surface-elevated border border-border rounded-xl shadow-glass custom-scrollbar overscroll-contain"
           >
             {filteredItems.length > 0 ? (
               filteredItems.map((item, index) => {

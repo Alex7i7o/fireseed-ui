@@ -1,6 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
+import { motion } from 'framer-motion';
 import { ChevronRight } from 'lucide-react';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 
 export interface BreadcrumbItem {
@@ -38,6 +40,8 @@ export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
+
     if (items.length === 0) {
       return null;
     }
@@ -84,8 +88,10 @@ export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                 ) : renderLink && item.href ? (
                   renderLink(item, idx, itemContent, INTERACTIVE_ITEM_CLASSES)
                 ) : item.href ? (
-                  <a
+                  <motion.a
                     href={item.href}
+                    whileTap={m.reduced ? undefined : { scale: 0.96 }}
+                    transition={m.tactile}
                     onClick={(e) => {
                       if (item.onClick) {
                         if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) {
@@ -97,15 +103,17 @@ export const Breadcrumb = React.forwardRef<HTMLElement, BreadcrumbProps>(
                     className={INTERACTIVE_ITEM_CLASSES}
                   >
                     {itemContent}
-                  </a>
+                  </motion.a>
                 ) : item.onClick ? (
-                  <button
+                  <motion.button
                     type="button"
+                    whileTap={m.reduced ? undefined : { scale: 0.96 }}
+                    transition={m.tactile}
                     onClick={item.onClick}
                     className={cn(INTERACTIVE_ITEM_CLASSES, 'cursor-pointer')}
                   >
                     {itemContent}
-                  </button>
+                  </motion.button>
                 ) : (
                   <span className="inline-flex items-center gap-1.5 text-muted">
                     {itemContent}

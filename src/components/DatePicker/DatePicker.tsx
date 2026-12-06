@@ -1,8 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Calendar as CalendarIcon, X } from 'lucide-react';
 import { Calendar, type CalendarEvent, type CalendarProps } from '../Calendar';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
@@ -57,7 +58,7 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
     },
     forwardedRef
   ) => {
-    const prefersReducedMotion = Boolean(useReducedMotion());
+    const m = useFireSeedMotion();
     const generatedId = useId();
     const pickerId = idProp ?? `${generatedId}-trigger`;
     const popoverId = `${generatedId}-popover`;
@@ -197,22 +198,36 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
           </button>
 
           {showClearButton && (
-            <button
-              type="button"
-              onClick={handleClear}
-              aria-label={resolvedClearLabel}
-              className="absolute right-2 top-1/2 -translate-y-1/2 p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-card/80 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
-            >
-              <X aria-hidden="true" className="w-3.5 h-3.5" />
-            </button>
+            <span className="absolute right-2 inset-y-0 flex items-center">
+              <motion.button
+                type="button"
+                whileTap={m.reduced ? undefined : { scale: 0.9 }}
+                transition={m.tactile}
+                onClick={handleClear}
+                aria-label={resolvedClearLabel}
+                className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-card/80 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              >
+                <X aria-hidden="true" className="w-3.5 h-3.5" />
+              </motion.button>
+            </span>
           )}
         </div>
 
-        {error && (
-          <span id={errorId} role="alert" className="text-[11px] font-mono text-destructive mt-0.5">
-            {error}
-          </span>
-        )}
+        <AnimatePresence>
+          {error && (
+            <motion.span
+              id={errorId}
+              role="alert"
+              initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0 }}
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4 }}
+              transition={m.snappy}
+              className="text-[11px] font-mono text-destructive mt-0.5"
+            >
+              {error}
+            </motion.span>
+          )}
+        </AnimatePresence>
 
         {/* Popover Flotante con Calendar */}
         <AnimatePresence>
@@ -222,15 +237,11 @@ export const DatePicker = React.forwardRef<HTMLDivElement, DatePickerProps>(
               role="dialog"
               aria-modal="false"
               aria-label={resolvedDialogLabel}
-              initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
-              animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.96 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { duration: 0.16, ease: 'easeOut' }
-              }
-              className="absolute top-full left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-0 z-50 mt-2 shadow-2xl"
+              initial={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+              animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+              transition={m.snappy}
+              className="absolute top-full left-1/2 -translate-x-1/2 sm:translate-x-0 sm:left-0 z-50 mt-2 shadow-2xl origin-top"
             >
               <Calendar
                 mode="single"

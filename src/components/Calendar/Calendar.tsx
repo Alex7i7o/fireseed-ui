@@ -1,7 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Calendar as CalendarIcon, RotateCcw } from 'lucide-react';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
@@ -167,7 +168,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = Boolean(useReducedMotion());
+    const m = useFireSeedMotion();
     const headingId = useId();
     const gridRef = useRef<HTMLDivElement>(null);
     const shouldFocusDayRef = useRef(false);
@@ -466,18 +467,18 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
       }
     };
 
-    const motionVariants = prefersReducedMotion
+    const motionVariants = m.reduced
       ? {
           initial: { opacity: 0 },
           animate: { opacity: 1 },
           exit: { opacity: 0 },
-          transition: { duration: 0 }
+          transition: m.snappy
         }
       : {
           initial: { opacity: 0, x: direction * 20 },
           animate: { opacity: 1, x: 0 },
           exit: { opacity: 0, x: -direction * 20 },
-          transition: { duration: 0.18, ease: 'easeOut' as const }
+          transition: m.snappy
         };
 
     return (
@@ -508,35 +509,41 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
 
           <div className="flex items-center gap-1.5">
             {showTodayButton && (
-              <button
+              <motion.button
                 type="button"
+                whileTap={m.reduced ? undefined : { scale: 0.92 }}
+                transition={m.tactile}
                 onClick={handleGoToday}
                 title={resolvedLabels.goToToday}
                 aria-label={resolvedLabels.goToToday}
-                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-card text-accent border border-accent/30 hover:bg-accent hover:text-accent-foreground transition-all motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold rounded-lg bg-card text-accent border border-accent/30 hover:bg-accent hover:text-accent-foreground transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <RotateCcw aria-hidden="true" className="w-3 h-3" />
                 <span className="hidden sm:inline">{resolvedLabels.today}</span>
-              </button>
+              </motion.button>
             )}
 
-            <button
+            <motion.button
               type="button"
+              whileTap={m.reduced ? undefined : { scale: 0.92 }}
+              transition={m.tactile}
               onClick={handlePrevMonth}
               aria-label={resolvedLabels.previousMonth}
-              className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-card/80 active:scale-95 transition-all motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-card/80 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronLeft aria-hidden="true" className="w-5 h-5" />
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={m.reduced ? undefined : { scale: 0.92 }}
+              transition={m.tactile}
               onClick={handleNextMonth}
               aria-label={resolvedLabels.nextMonth}
-              className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-card/80 active:scale-95 transition-all motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+              className="p-1.5 rounded-lg text-muted hover:text-foreground hover:bg-card/80 transition-colors motion-reduce:transition-none cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
             >
               <ChevronRight aria-hidden="true" className="w-5 h-5" />
-            </button>
+            </motion.button>
           </div>
         </div>
 
@@ -646,10 +653,12 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                               />
                             )}
 
-                          <button
+                          <motion.button
                             type="button"
                             data-date={key}
                             tabIndex={disabled ? -1 : isTabTarget ? 0 : -1}
+                            whileTap={disabled || m.reduced ? undefined : { scale: 0.92 }}
+                            transition={m.tactile}
                             onClick={() => handleDayClick(date)}
                             onKeyDown={(e) => handleDayKeyDown(e, date)}
                             onFocus={() => setFocusedDate(date)}
@@ -658,16 +667,14 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                             aria-label={ariaLabelText}
                             title={eventTitles.length > 0 ? eventTitles.join(' · ') : undefined}
                             className={cn(
-                              'relative z-10 w-9 h-9 sm:w-10 sm:h-10 flex flex-col items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-all duration-150 motion-reduce:transition-none cursor-pointer',
+                              'relative z-10 w-9 h-9 sm:w-10 sm:h-10 flex flex-col items-center justify-center rounded-xl text-xs sm:text-sm font-semibold transition-colors duration-150 motion-reduce:transition-none cursor-pointer',
                               'min-w-[36px] min-h-[36px] sm:min-w-[40px] sm:min-h-[40px]',
                               'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                               !isCurrentMonth && 'text-muted/30',
                               isCurrentMonth && !isSelected && 'text-foreground hover:bg-card/80',
                               disabled && 'opacity-20 cursor-not-allowed line-through hover:bg-transparent',
-                              isSelected && [
+                              isSelected &&
                                 'bg-accent text-accent-foreground font-bold shadow-lg shadow-accent/30',
-                                'scale-100 active:scale-95'
-                              ],
                               isTodayDate && !isSelected && 'border border-accent/60 font-bold text-accent'
                             )}
                           >
@@ -695,7 +702,7 @@ export const Calendar = React.forwardRef<HTMLDivElement, CalendarProps>(
                                 ))}
                               </div>
                             )}
-                          </button>
+                          </motion.button>
                         </div>
                       );
                     })}

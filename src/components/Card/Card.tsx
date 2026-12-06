@@ -1,7 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export type CardVariant = 'default' | 'glass' | 'elevated' | 'glow' | 'inset' | 'ghost';
 
@@ -34,16 +35,18 @@ const CARD_VARIANTS: Record<CardVariant, string> = {
 };
 
 export const Card = React.forwardRef<HTMLDivElement, CardProps>(
-  ({ children, className, variant = 'default', hoverEffect = false, whileHover, ...props }, ref) => {
-    const prefersReducedMotion = useReducedMotion();
-    const shouldHover = hoverEffect && !prefersReducedMotion;
+  (
+    { children, className, variant = 'default', hoverEffect = false, whileHover, transition, ...props },
+    ref
+  ) => {
+    const m = useFireSeedMotion();
+    const shouldHover = hoverEffect && !m.reduced;
 
     return (
       <motion.div
         ref={ref}
-        whileHover={
-          whileHover ?? (shouldHover ? { y: -3, transition: { duration: 0.2 } } : undefined)
-        }
+        whileHover={whileHover ?? (shouldHover ? { y: -3, transition: m.smooth } : undefined)}
+        transition={transition ?? (shouldHover ? m.smooth : undefined)}
         className={cn(
           'rounded-2xl border transition-colors motion-reduce:transition-none',
           variant !== 'glow' && 'overflow-hidden',

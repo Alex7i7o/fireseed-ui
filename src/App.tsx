@@ -7,6 +7,7 @@ import { OverviewDocs } from './docs/OverviewDocs';
 import { InstallationDocs } from './docs/InstallationDocs';
 import { UsageDocs } from './docs/UsageDocs';
 import { ThemeDocs } from './docs/ThemeDocs';
+import { MotionDocs } from './docs/MotionDocs';
 
 // Átomos
 import { ButtonDocs } from './docs/ButtonDocs';
@@ -75,6 +76,7 @@ function App() {
                 <Route path="installation" element={<InstallationDocs />} />
                 <Route path="usage" element={<UsageDocs />} />
                 <Route path="theme" element={<ThemeDocs />} />
+                <Route path="motion" element={<MotionDocs />} />
 
                 {/* Átomos */}
                 <Route path="button" element={<ButtonDocs />} />

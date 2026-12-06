@@ -1,6 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useMemo } from 'react';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import {
   AvatarGroupContext,
   type AvatarGroupContextValue,
@@ -36,6 +38,7 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
     const childrenArray = React.Children.toArray(children);
     const total = childrenArray.length;
     const showCount = max !== undefined && total > max;
@@ -59,15 +62,17 @@ export const AvatarGroup = React.forwardRef<HTMLDivElement, AvatarGroupProps>(
           {...props}
         >
           {visibleChildren.map((child, idx) => (
-            <div
+            <motion.div
               key={React.isValidElement(child) && child.key !== null ? child.key : idx}
+              whileHover={m.reduced ? undefined : { scale: 1.08, y: -2 }}
+              transition={m.tactile}
               className={cn(
-                'relative ring-2 ring-background transition-transform motion-reduce:transition-none hover:z-20 hover:scale-105 motion-reduce:hover:scale-100',
+                'relative ring-2 ring-background hover:z-20',
                 shapeClass
               )}
             >
               {child}
-            </div>
+            </motion.div>
           ))}
 
           {showCount && remaining > 0 && (

@@ -1,10 +1,11 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useEffect, useRef, useId, useMemo } from 'react';
 import { Search, X, ChevronDown } from 'lucide-react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { SidebarLink } from './SidebarLink';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export interface SidebarItem {
   label: string;
@@ -50,7 +51,7 @@ export function SidebarMenu({
   className,
 }: SidebarMenuProps) {
   const menuId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const [filter, setFilter] = useState('');
   const activeItemRef = useRef<HTMLLIElement>(null);
 
@@ -86,13 +87,13 @@ export function SidebarMenu({
     const timer = window.setTimeout(() => {
       if (activeItemRef.current) {
         activeItemRef.current.scrollIntoView({
-          behavior: prefersReducedMotion ? 'auto' : 'smooth',
+          behavior: m.reduced ? 'auto' : 'smooth',
           block: 'center',
         });
       }
     }, 250);
     return () => window.clearTimeout(timer);
-  }, [currentPath, autoScrollActive, prefersReducedMotion]);
+  }, [currentPath, autoScrollActive, m.reduced]);
 
   const toggleSection = (title: string) => {
     haptics.light();
@@ -177,11 +178,7 @@ export function SidebarMenu({
                   <div className="flex items-center gap-2">
                     <motion.div
                       animate={{ rotate: isOpen ? 0 : -90 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.2, ease: 'easeInOut' }
-                      }
+                      transition={m.tactile}
                       aria-hidden="true"
                       className="text-muted-foreground group-hover:text-accent transition-colors"
                     >
@@ -202,14 +199,10 @@ export function SidebarMenu({
                   {isOpen && (
                     <motion.div
                       id={sectionPanelId}
-                      initial={prefersReducedMotion ? false : { height: 0, opacity: 0 }}
+                      initial={m.reduced ? false : { height: 0, opacity: 0 }}
                       animate={{ height: 'auto', opacity: 1 }}
-                      exit={prefersReducedMotion ? undefined : { height: 0, opacity: 0 }}
-                      transition={
-                        prefersReducedMotion
-                          ? { duration: 0 }
-                          : { duration: 0.2, ease: 'easeInOut' }
-                      }
+                      exit={m.reduced ? undefined : { height: 0, opacity: 0 }}
+                      transition={m.collapse}
                       className="overflow-hidden"
                     >
                       <ul className="space-y-0.5 pt-0.5 pl-3 border-l border-border ml-3">

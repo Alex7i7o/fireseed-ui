@@ -1,9 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useId, useRef } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export interface AccordionItem {
   id: string;
@@ -33,7 +34,7 @@ export function Accordion({
   ...props
 }: AccordionProps) {
   const accordionId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const triggerRefs = useRef<Array<HTMLButtonElement | null>>([]);
 
   const [internalExpanded, setInternalExpanded] = useState<string[]>(() =>
@@ -91,11 +92,6 @@ export function Accordion({
     }
   };
 
-  const chevronTransition = prefersReducedMotion ? { duration: 0 } : { duration: 0.2 };
-  const panelTransition = prefersReducedMotion
-    ? { duration: 0 }
-    : { duration: 0.25, ease: 'easeInOut' as const };
-
   return (
     <div className={cn('space-y-2.5 w-full', className)} {...props}>
       {items.map((item, index) => {
@@ -135,7 +131,7 @@ export function Accordion({
               <motion.span
                 aria-hidden="true"
                 animate={{ rotate: isExpanded ? 180 : 0 }}
-                transition={chevronTransition}
+                transition={m.tactile}
                 className="text-muted-foreground shrink-0 inline-flex"
               >
                 <ChevronDown className="w-4 h-4" />
@@ -148,10 +144,10 @@ export function Accordion({
                   id={panelId}
                   role="region"
                   aria-labelledby={triggerId}
-                  initial={prefersReducedMotion ? { opacity: 1 } : { height: 0, opacity: 0 }}
-                  animate={prefersReducedMotion ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
-                  exit={prefersReducedMotion ? { opacity: 0 } : { height: 0, opacity: 0 }}
-                  transition={panelTransition}
+                  initial={m.reduced ? { opacity: 1 } : { height: 0, opacity: 0 }}
+                  animate={m.reduced ? { opacity: 1 } : { height: 'auto', opacity: 1 }}
+                  exit={m.reduced ? { opacity: 0 } : { height: 0, opacity: 0 }}
+                  transition={m.collapse}
                   className="overflow-hidden"
                 >
                   <div className="px-4 sm:px-5 pt-3 pb-4 sm:pb-5 text-sm text-muted-foreground leading-relaxed border-t border-border">

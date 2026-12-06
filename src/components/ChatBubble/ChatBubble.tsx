@@ -1,8 +1,9 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion, type HTMLMotionProps } from 'framer-motion';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { Check, CheckCheck, User, Sparkles } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import { Badge } from '../Badge';
 import { Button } from '../Button';
 
@@ -145,7 +146,7 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const isUser = sender === 'user';
     const isHuman = sender === 'human';
 
@@ -240,14 +241,14 @@ export const ChatBubble = React.forwardRef<HTMLDivElement, ChatBubbleProps>(
     return (
       <motion.div
         ref={ref}
-        initial={prefersReducedMotion ? false : (initial ?? { opacity: 0, y: 8, scale: 0.98 })}
+        initial={m.reduced ? false : (initial ?? { opacity: 0, y: 8, scale: 0.97 })}
         animate={animate ?? { opacity: 1, y: 0, scale: 1 }}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : (transition ?? { duration: 0.22, ease: [0.16, 1, 0.3, 1] })
-        }
-        className={cn('flex flex-col', isUser ? 'items-end' : 'items-start', className)}
+        transition={m.reduced ? m.gentle : (transition ?? m.gentle)}
+        className={cn(
+          'flex flex-col',
+          isUser ? 'items-end origin-bottom-right' : 'items-start origin-bottom-left',
+          className
+        )}
         {...props}
       >
         <div

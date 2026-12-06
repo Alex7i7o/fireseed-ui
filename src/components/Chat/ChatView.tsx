@@ -1,6 +1,6 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useRef, useEffect, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import {
   Bot,
   Sparkles,
@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 import { ChatBubble } from '../ChatBubble';
 import { ChatInput } from '../ChatInput';
 import { TypingIndicator } from '../TypingIndicator';
@@ -69,7 +70,7 @@ export const ChatView = React.forwardRef<HTMLDivElement, ChatViewProps>(
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const [inputText, setInputText] = useState('');
     const [showScrollBottom, setShowScrollBottom] = useState(false);
 
@@ -89,10 +90,10 @@ export const ChatView = React.forwardRef<HTMLDivElement, ChatViewProps>(
         if (!containerRef.current) return;
         containerRef.current.scrollTo({
           top: containerRef.current.scrollHeight,
-          behavior: smooth && !prefersReducedMotion ? 'smooth' : 'auto',
+          behavior: smooth && !m.reduced ? 'smooth' : 'auto',
         });
       },
-      [prefersReducedMotion]
+      [m.reduced]
     );
 
     const scheduleScrollToBottom = useCallback(() => {
@@ -355,10 +356,12 @@ export const ChatView = React.forwardRef<HTMLDivElement, ChatViewProps>(
           <AnimatePresence>
             {showScrollBottom && (
               <motion.button
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 10, scale: 0.9 }}
+                initial={m.reduced ? false : { opacity: 0, y: 10, scale: 0.92 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.9 }}
-                transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.18 }}
+                exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: 10, scale: 0.92 }}
+                whileHover={m.reduced ? undefined : { scale: 1.03, y: -1 }}
+                whileTap={m.reduced ? undefined : { scale: 0.95, transition: m.tactile }}
+                transition={m.snappy}
                 type="button"
                 onClick={handleJumpToBottom}
                 className="absolute bottom-3 right-4 bg-card/95 text-foreground hover:text-accent border border-border hover:border-border-hover px-3 py-1.5 rounded-full text-xs font-bold shadow-xl backdrop-blur-md flex items-center gap-1.5 z-20 cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"

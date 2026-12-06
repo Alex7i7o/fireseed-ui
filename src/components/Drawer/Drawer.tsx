@@ -1,12 +1,12 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useEffect, useRef, useId } from 'react';
 import { createPortal } from 'react-dom';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 import { lockBodyScroll } from '../../utils/scrollLock';
-import { useFireSeedTheme } from '../Provider';
+import { useFireSeedMotion, useFireSeedTheme } from '../Provider';
 import { Button } from '../Button';
 
 export type DrawerPosition = 'left' | 'right';
@@ -56,7 +56,7 @@ export function Drawer({
 }: DrawerProps) {
   const titleId = useId();
   const descId = useId();
-  const prefersReducedMotion = useReducedMotion();
+  const m = useFireSeedMotion();
   const { cssVariables } = useFireSeedTheme();
   const drawerRef = useRef<HTMLDivElement>(null);
   const previousActiveElementRef = useRef<HTMLElement | null>(null);
@@ -165,10 +165,10 @@ export function Drawer({
         >
           {/* Backdrop */}
           <motion.div
-            initial={{ opacity: 0 }}
+            initial={m.reduced ? false : { opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.2 }}
+            transition={m.backdrop}
             onClick={onClose}
             aria-hidden="true"
             className="fixed inset-0 bg-background/75 backdrop-blur-sm pointer-events-auto"
@@ -183,14 +183,10 @@ export function Drawer({
             aria-label={!title ? ariaLabel : undefined}
             aria-describedby={description ? descId : undefined}
             tabIndex={-1}
-            initial={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
-            animate={prefersReducedMotion ? { opacity: 1 } : { x: 0 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0.01 }
-                : { type: 'spring', damping: 30, stiffness: 350 }
-            }
+            initial={m.reduced ? { opacity: 0 } : { x: hiddenX }}
+            animate={m.reduced ? { opacity: 1 } : { x: 0 }}
+            exit={m.reduced ? { opacity: 0 } : { x: hiddenX }}
+            transition={m.smooth}
             className={cn(
               'relative z-50 w-full h-full bg-primary border-border text-foreground shadow-glass flex flex-col pointer-events-auto overflow-hidden custom-scrollbar outline-none',
               isRight ? 'ml-auto border-l' : 'mr-auto border-r',

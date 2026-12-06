@@ -10,7 +10,8 @@ export const docsMenu: MenuSection[] = [
       { label: '¿Qué es FireSeed UI?', href: '/docs/overview' },
       { label: 'Instalación', href: '/docs/installation' },
       { label: 'Modo de Uso', href: '/docs/usage' },
-      { label: 'Temas & Tokens', href: '/docs/theme' }
+      { label: 'Temas & Tokens', href: '/docs/theme' },
+      { label: 'Animaciones & Físicas', href: '/docs/motion' }
     ]
   },
   {

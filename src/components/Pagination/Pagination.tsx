@@ -1,6 +1,8 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import React from 'react';
+import React, { useId } from 'react';
+import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, MoreHorizontal } from 'lucide-react';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
@@ -42,6 +44,9 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
+    const paginationId = useId();
+
     const resolvedLabels = {
       navigation: labels?.navigation ?? DEFAULT_LABELS.navigation,
       previous: labels?.previous ?? DEFAULT_LABELS.previous,
@@ -104,7 +109,7 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
     const isLastPage = currentPage >= totalPages;
 
     const navButtonClasses =
-      'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-all motion-reduce:transition-none cursor-pointer border bg-primary border-border text-foreground hover:border-border-hover hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:bg-primary';
+      'w-9 h-9 rounded-xl flex items-center justify-center text-xs font-semibold transition-colors motion-reduce:transition-none cursor-pointer border bg-primary border-border text-foreground hover:border-border-hover hover:bg-card focus:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-30 disabled:cursor-not-allowed disabled:hover:border-border disabled:hover:bg-primary';
 
     return (
       <nav
@@ -114,15 +119,17 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
         {...props}
       >
         {/* Botón Anterior */}
-        <button
+        <motion.button
           type="button"
+          whileTap={isFirstPage || m.reduced ? undefined : { scale: 0.92 }}
+          transition={m.tactile}
           onClick={() => handlePage(currentPage - 1)}
           disabled={isFirstPage}
           aria-label={resolvedLabels.previous}
           className={navButtonClasses}
         >
           <ChevronLeft aria-hidden="true" className="w-4 h-4" />
-        </button>
+        </motion.button>
 
         {/* Páginas y Puntos */}
         {paginationRange.map((pageNumber, idx) => {
@@ -141,34 +148,46 @@ export const Pagination = React.forwardRef<HTMLElement, PaginationProps>(
           const isCurrent = pageNumber === currentPage;
 
           return (
-            <button
+            <motion.button
               key={pageNumber}
               type="button"
+              whileTap={m.reduced ? undefined : { scale: 0.92 }}
+              transition={m.tactile}
               onClick={() => handlePage(pageNumber)}
               aria-current={isCurrent ? 'page' : undefined}
               aria-label={resolvedLabels.page(pageNumber)}
               className={cn(
-                'min-w-[36px] h-9 px-2 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-all motion-reduce:transition-none cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
+                'relative z-0 min-w-[36px] h-9 px-2 rounded-xl flex items-center justify-center text-xs font-mono font-bold transition-colors motion-reduce:transition-none cursor-pointer border focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
                 isCurrent
-                  ? 'bg-accent border-accent text-accent-foreground shadow-md shadow-accent/30'
+                  ? 'border-accent text-accent-foreground'
                   : 'bg-primary border-border text-foreground hover:border-border-hover hover:bg-card'
               )}
             >
+              {isCurrent && (
+                <motion.span
+                  layoutId={m.reduced ? undefined : `pagination-active-${paginationId}`}
+                  transition={m.snappy}
+                  aria-hidden="true"
+                  className="absolute inset-0 rounded-xl bg-accent shadow-glow -z-10"
+                />
+              )}
               {pageNumber}
-            </button>
+            </motion.button>
           );
         })}
 
         {/* Botón Siguiente */}
-        <button
+        <motion.button
           type="button"
+          whileTap={isLastPage || m.reduced ? undefined : { scale: 0.92 }}
+          transition={m.tactile}
           onClick={() => handlePage(currentPage + 1)}
           disabled={isLastPage}
           aria-label={resolvedLabels.next}
           className={navButtonClasses}
         >
           <ChevronRight aria-hidden="true" className="w-4 h-4" />
-        </button>
+        </motion.button>
       </nav>
     );
   }

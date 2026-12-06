@@ -1,7 +1,8 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion, type HTMLMotionProps } from 'framer-motion';
 import { cn } from '../../utils/cn';
+import { useFireSeedMotion } from '../Provider';
 
 export type TypingIndicatorVariant =
   | 'accent'
@@ -50,24 +51,27 @@ export const TypingIndicator = React.forwardRef<HTMLDivElement, TypingIndicatorP
     },
     ref
   ) => {
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const dotColor = DOT_COLOR_MAP[variant] ?? DOT_COLOR_MAP.accent;
     const hasVisibleLabel = Boolean(label && label.trim().length > 0);
 
     return (
-      <div
+      <motion.div
         ref={ref}
         role={role}
         aria-live={ariaLive}
+        initial={m.reduced ? false : { opacity: 0, y: 6, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={m.gentle}
         className={cn(
           'inline-flex items-center gap-2 px-3 py-2 rounded-2xl bg-card/85 border border-border backdrop-blur-xs text-xs text-foreground shadow-2xs',
           className
         )}
-        {...props}
+        {...(props as HTMLMotionProps<'div'>)}
       >
         <div className="flex items-center gap-1.5 py-0.5" aria-hidden="true">
           {DOTS.map((i) =>
-            prefersReducedMotion ? (
+            m.reduced ? (
               <span
                 key={i}
                 aria-hidden="true"
@@ -81,12 +85,13 @@ export const TypingIndicator = React.forwardRef<HTMLDivElement, TypingIndicatorP
                 animate={{
                   y: [0, -4, 0],
                   opacity: [0.4, 1, 0.4],
+                  scale: [0.92, 1.08, 0.92],
                 }}
                 transition={{
-                  duration: 0.8,
+                  duration: 0.9,
                   repeat: Infinity,
-                  delay: i * 0.18,
-                  ease: 'easeInOut',
+                  delay: i * 0.16,
+                  ease: [0.37, 0, 0.63, 1],
                 }}
               />
             )
@@ -99,7 +104,7 @@ export const TypingIndicator = React.forwardRef<HTMLDivElement, TypingIndicatorP
         ) : (
           <span className="sr-only">{srLabel}</span>
         )}
-      </div>
+      </motion.div>
     );
   }
 );

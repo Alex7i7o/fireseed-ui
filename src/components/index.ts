@@ -58,3 +58,4 @@ export * from './Provider';
 // Utilidades
 export * from '../utils/cn';
 export * from '../utils/haptics';
+export * from '../utils/motion';

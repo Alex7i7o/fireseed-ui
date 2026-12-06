@@ -1,7 +1,9 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
+import { motion, AnimatePresence } from 'framer-motion';
 import { AlertCircle, Check } from 'lucide-react';
 import { StepBadge, type StepBadgeVariant } from '../StepBadge';
+import { useFireSeedMotion } from '../Provider';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
 
@@ -50,6 +52,7 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
     },
     ref
   ) => {
+    const m = useFireSeedMotion();
     const isVertical = orientation === 'vertical';
 
     const handleStep = (idx: number, disabled?: boolean) => {
@@ -78,6 +81,14 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
           const isLast = idx === steps.length - 1;
           const isInteractive = Boolean(onStepClick);
 
+          const indicatorKey = isCompleted
+            ? 'completed'
+            : isError && !step.icon
+              ? 'error'
+              : step.icon
+                ? 'icon'
+                : 'number';
+
           const indicatorContent = isCompleted ? (
             <Check aria-hidden="true" className="w-4 h-4 stroke-[3]" />
           ) : isError && !step.icon ? (
@@ -97,7 +108,7 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                 size="lg"
                 aria-hidden="true"
                 className={cn(
-                  'w-9 h-9 rounded-xl text-xs transition-all duration-200 motion-reduce:transition-none border',
+                  'w-9 h-9 rounded-xl text-xs transition-colors duration-200 motion-reduce:transition-none border',
                   isCompleted &&
                     'bg-accent border-accent text-accent-foreground shadow-md shadow-accent/20',
                   isCurrent &&
@@ -108,7 +119,18 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                     'bg-surface-sunken border-border text-muted-foreground'
                 )}
               >
-                {indicatorContent}
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={indicatorKey}
+                    initial={m.reduced ? false : { opacity: 0, scale: 0.6 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    exit={m.reduced ? { opacity: 0 } : { opacity: 0, scale: 0.6 }}
+                    transition={m.bouncy}
+                    className="inline-flex items-center justify-center"
+                  >
+                    {indicatorContent}
+                  </motion.span>
+                </AnimatePresence>
               </StepBadge>
 
               <div className="flex flex-col text-left">
@@ -148,10 +170,12 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
               )}
             >
               {isInteractive ? (
-                <button
+                <motion.button
                   type="button"
                   disabled={step.disabled}
                   aria-disabled={step.disabled || undefined}
+                  whileTap={step.disabled || m.reduced ? undefined : { scale: 0.96 }}
+                  transition={m.tactile}
                   onClick={() => handleStep(idx, step.disabled)}
                   className={cn(
                     'flex items-center gap-3 rounded-xl text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity motion-reduce:transition-none',
@@ -161,7 +185,7 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                   )}
                 >
                   {stepBody}
-                </button>
+                </motion.button>
               ) : (
                 <div
                   className={cn(
@@ -179,9 +203,11 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                   aria-hidden="true"
                   className="flex-1 mx-3 h-0.5 bg-border relative overflow-hidden rounded-full"
                 >
-                  <div
-                    className="h-full bg-accent transition-all duration-300 motion-reduce:transition-none"
-                    style={{ width: isCompleted ? '100%' : '0%' }}
+                  <motion.div
+                    className="h-full bg-accent"
+                    initial={false}
+                    animate={{ width: isCompleted ? '100%' : '0%' }}
+                    transition={m.smooth}
                   />
                 </div>
               )}
@@ -192,9 +218,11 @@ export const Stepper = React.forwardRef<HTMLOListElement, StepperProps>(
                   aria-hidden="true"
                   className="ml-[17px] my-1.5 w-0.5 h-6 bg-border relative overflow-hidden rounded-full"
                 >
-                  <div
-                    className="w-full bg-accent transition-all duration-300 motion-reduce:transition-none"
-                    style={{ height: isCompleted ? '100%' : '0%' }}
+                  <motion.div
+                    className="w-full bg-accent"
+                    initial={false}
+                    animate={{ height: isCompleted ? '100%' : '0%' }}
+                    transition={m.smooth}
                   />
                 </div>
               )}

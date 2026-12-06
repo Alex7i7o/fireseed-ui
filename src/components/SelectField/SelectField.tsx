@@ -1,9 +1,10 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useRef, useEffect, useId, useCallback } from 'react';
-import { motion, AnimatePresence, useReducedMotion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { ChevronDown, Check } from 'lucide-react';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 
 export interface SelectOption {
   value: string;
@@ -85,7 +86,7 @@ export const SelectField = React.forwardRef<HTMLDivElement, SelectFieldProps>(
     const triggerRef = useRef<HTMLButtonElement | null>(null);
     const optionRefs = useRef<Array<HTMLDivElement | null>>([]);
 
-    const prefersReducedMotion = useReducedMotion();
+    const m = useFireSeedMotion();
     const generatedId = useId();
     const selectId = id ?? generatedId;
     const listboxId = `${selectId}-listbox`;
@@ -341,7 +342,7 @@ export const SelectField = React.forwardRef<HTMLDivElement, SelectFieldProps>(
           <motion.span
             aria-hidden="true"
             animate={{ rotate: isOpen ? 180 : 0 }}
-            transition={prefersReducedMotion ? { duration: 0 } : { duration: 0.2, ease: 'easeInOut' }}
+            transition={m.tactile}
             className="text-muted-foreground shrink-0 ml-2 inline-flex"
           >
             <ChevronDown className="w-4 h-4" />
@@ -357,15 +358,11 @@ export const SelectField = React.forwardRef<HTMLDivElement, SelectFieldProps>(
               role="listbox"
               aria-labelledby={label ? labelId : undefined}
               aria-label={!label ? (ariaLabel ?? placeholder) : undefined}
-              initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: -6, scale: 0.98 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, y: -6, scale: 0.98 }}
-              transition={
-                prefersReducedMotion
-                  ? { duration: 0 }
-                  : { type: 'spring', duration: 0.22, bounce: 0 }
-              }
-              className="absolute z-50 w-full mt-2 p-1.5 rounded-2xl border border-border bg-card/95 backdrop-blur-2xl shadow-glass max-h-60 overflow-y-auto custom-scrollbar space-y-0.5"
+              initial={m.reduced ? { opacity: 1 } : { opacity: 0, y: -4, scale: 0.96 }}
+              animate={m.reduced ? { opacity: 1 } : { opacity: 1, y: 0, scale: 1 }}
+              exit={m.reduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.96 }}
+              transition={m.snappy}
+              className="origin-top absolute z-50 w-full mt-2 p-1.5 rounded-2xl border border-border bg-card/95 backdrop-blur-2xl shadow-glass max-h-60 overflow-y-auto custom-scrollbar space-y-0.5"
             >
               {options.length === 0 ? (
                 <div className="px-3.5 py-3 text-center text-xs text-muted-foreground select-none">
