@@ -34,7 +34,8 @@ describe('Sidebar Components', () => {
 
     const aside = screen.getByLabelText('Navegación principal');
     expect(aside.tagName).toBe('ASIDE');
-    expect(aside).toHaveClass('shadow-glow');
+    expect(aside).toHaveClass('border-accent/30');
+    expect(aside).toHaveClass('shadow-[inset_-1px_0_0_0_var(--color-accent-glow)]');
     expect(aside).toHaveClass('w-76');
     expect(ref.current).toBe(aside);
   });

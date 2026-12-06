@@ -15,7 +15,7 @@ export interface SidebarProps extends HTMLMotionProps<'aside'> {
 
 const SIDEBAR_VARIANTS: Record<SidebarVariant, string> = {
   solid: 'border-border bg-primary/75 text-foreground',
-  glow: 'border-accent/30 bg-primary/75 text-foreground shadow-glow',
+  glow: 'border-accent/30 bg-primary/75 text-foreground shadow-[inset_-1px_0_0_0_var(--color-accent-glow)]',
   inset: 'border-border bg-surface-sunken/90 text-foreground',
 };
 

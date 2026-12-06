@@ -173,23 +173,23 @@ export function SidebarMenu({
                   aria-expanded={isOpen}
                   aria-controls={sectionPanelId}
                   onClick={() => toggleSection(section.title)}
-                  className="w-full flex items-center justify-between px-2.5 py-2 text-[11px] font-display font-bold uppercase tracking-wider text-muted hover:text-foreground rounded-xl hover:bg-card/40 transition-colors motion-reduce:transition-none cursor-pointer select-none group min-h-[38px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  className="w-full flex items-center justify-between gap-2 text-left px-2.5 py-2 text-[11px] font-display font-bold uppercase tracking-wider text-muted hover:text-foreground rounded-xl hover:bg-card/40 transition-colors motion-reduce:transition-none cursor-pointer select-none group min-h-[38px] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
                     <motion.div
                       animate={{ rotate: isOpen ? 0 : -90 }}
                       transition={m.tactile}
                       aria-hidden="true"
-                      className="text-muted-foreground group-hover:text-accent transition-colors"
+                      className="shrink-0 text-muted-foreground group-hover:text-accent transition-colors"
                     >
                       <ChevronDown className="w-3.5 h-3.5" />
                     </motion.div>
-                    <span className="group-hover:text-foreground transition-colors">
+                    <span className="group-hover:text-foreground transition-colors leading-snug">
                       {section.title}
                     </span>
                   </div>
 
-                  <span className="text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-card/80 text-muted-foreground border border-border group-hover:text-accent group-hover:border-accent/40 transition-colors">
+                  <span className="shrink-0 text-[10px] font-mono px-1.5 py-0.5 rounded-full bg-card/80 text-muted-foreground border border-border group-hover:text-accent group-hover:border-accent/40 transition-colors">
                     {section.items.length}
                   </span>
                 </button>
@@ -205,7 +205,7 @@ export function SidebarMenu({
                       transition={m.collapse}
                       className="overflow-hidden"
                     >
-                      <ul className="space-y-0.5 pt-0.5 pl-3 border-l border-border ml-3">
+                      <ul className="space-y-1 py-1 pl-3 pr-1 border-l border-border ml-3">
                         {section.items.map((item) => {
                           const isActive = currentPath === item.href;
                           return (

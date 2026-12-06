@@ -55,19 +55,21 @@ export function SidebarLink({
           'relative flex items-center justify-between rounded-xl px-3 py-2 text-xs sm:text-sm font-medium transition-colors motion-reduce:transition-none select-none z-10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           isActive
             ? 'text-accent font-semibold'
-            : 'text-foreground/70 hover:text-foreground hover:bg-card/40',
+            : 'text-foreground/70 hover:text-foreground hover:bg-card/50',
           className
         )}
       >
-        <span>{label}</span>
+        <span className="truncate">{label}</span>
 
         {isActive && (
           <motion.div
             layoutId={m.reduced ? undefined : pillLayoutId}
             aria-hidden="true"
-            className="pointer-events-none !absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-accent/15 to-accent/5 border border-accent/30 shadow-glow"
+            className="pointer-events-none !absolute inset-0 -z-10 rounded-xl bg-gradient-to-r from-accent/14 via-accent/7 to-transparent border border-accent/25 shadow-[0_2px_10px_-3px_var(--color-accent-glow)]"
             transition={m.snappy}
-          />
+          >
+            <span className="absolute left-0 top-1/2 -translate-y-1/2 h-4 w-[2.5px] rounded-r-full bg-accent" />
+          </motion.div>
         )}
       </Component>
     </motion.li>
