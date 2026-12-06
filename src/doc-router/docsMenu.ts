@@ -56,7 +56,7 @@ export const docsMenu: MenuSection[] = [
       { label: 'Accordion', href: '/docs/accordion' },
       { label: 'StatCard (Métricas)', href: '/docs/stat-card' },
       { label: 'EmptyState', href: '/docs/empty-state' },
-      { label: 'PrivacySpoiler (Privacidad)', href: '/docs/privacy-spoiler' }
+      { label: 'PrivacySpoiler', href: '/docs/privacy-spoiler' }
     ]
   },
   {

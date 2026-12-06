@@ -1,5 +1,5 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import { Inlinecode } from '../components/InlineCode';
+import { InlineCode } from '../components/InlineCode';
 import { Badge } from '../components/Badge';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
 import { ComponentPlayground } from './ComponentPlayground';
@@ -25,69 +25,69 @@ npm install fireseed-ui`;
 const codigoQuickStart = `// 1. En el punto de entrada de tu app (main.tsx / App.tsx), importá los estilos una sola vez:
 import 'fireseed-ui/style.css';
 
-// 2. Resaltá comandos, variables o archivos dentro de párrafos usando Inlinecode:
-import { Inlinecode } from 'fireseed-ui';
+// 2. Resaltá comandos, variables o archivos dentro de párrafos usando InlineCode:
+import { InlineCode } from 'fireseed-ui';
 
 export function InstruccionRapida() {
   return (
     <p className="text-sm text-[#FFF6DF]/85 leading-relaxed">
-      Abrí <Inlinecode>src/App.tsx</Inlinecode> y agregá el import de estilos antes de ejecutar{' '}
-      <Inlinecode variant="terminal">npm run dev</Inlinecode>.
+      Abrí <InlineCode>src/App.tsx</InlineCode> y agregá el import de estilos antes de ejecutar{' '}
+      <InlineCode variant="terminal">npm run dev</InlineCode>.
     </p>
   );
 }`;
 
-const codigoVariantes = `import { Inlinecode } from 'fireseed-ui';
+const codigoVariantes = `import { InlineCode } from 'fireseed-ui';
 
-export function VariantesInlinecode() {
+export function VariantesInlineCode() {
   return (
     <div className="space-y-3 text-sm leading-relaxed">
       {/* 1. solid (default): fondo sutil con texto en acento FireSeed */}
       <p>
-        Configurá la variable <Inlinecode variant="solid">VITE_API_URL</Inlinecode> en tu archivo{' '}
-        <Inlinecode variant="solid">.env.local</Inlinecode>.
+        Configurá la variable <InlineCode variant="solid">VITE_API_URL</InlineCode> en tu archivo{' '}
+        <InlineCode variant="solid">.env.local</InlineCode>.
       </p>
 
       {/* 2. terminal: estética consola clásica en verde esmeralda */}
       <p>
-        Ejecutá <Inlinecode variant="terminal">npm install fireseed-ui</Inlinecode> y verificá el
-        compilado con <Inlinecode variant="terminal">npx tsc --noEmit</Inlinecode>.
+        Ejecutá <InlineCode variant="terminal">npm install fireseed-ui</InlineCode> y verificá el
+        compilado con <InlineCode variant="terminal">npx tsc --noEmit</InlineCode>.
       </p>
     </div>
   );
 }`;
 
-const codigoTailwind = `import { Inlinecode } from 'fireseed-ui';
+const codigoTailwind = `import { InlineCode } from 'fireseed-ui';
 
-export function InlinecodeConTailwind() {
+export function InlineCodeConTailwind() {
   return (
     <div className="space-y-3 text-sm leading-relaxed">
       {/* Tamaño, borde y padding ajustados con Tailwind */}
       <p>
         Endpoint activo:{' '}
-        <Inlinecode className="text-sm px-2.5 py-1 rounded-lg border border-[#FBBF24]/30 bg-[#1A0B2E]">
+        <InlineCode className="text-sm px-2.5 py-1 rounded-lg border border-[#FBBF24]/30 bg-[#1A0B2E]">
           POST /api/v1/reservas
-        </Inlinecode>
+        </InlineCode>
       </p>
 
       {/* Paleta semántica personalizada */}
       <p>
         Estado de error:{' '}
-        <Inlinecode className="text-xs px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
+        <InlineCode className="text-xs px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
           ERR_SESSION_EXPIRED
-        </Inlinecode>
+        </InlineCode>
       </p>
     </div>
   );
 }`;
 
 const codigoTipos = `import type { ComponentProps } from 'react';
-import { Inlinecode } from 'fireseed-ui';
+import { InlineCode } from 'fireseed-ui';
 
 // Inferencia directa de las props públicas del componente:
-type InlinecodeProps = ComponentProps<typeof Inlinecode>;
-type InlinecodeVariant = NonNullable<InlinecodeProps['variant']>; // 'solid' | 'terminal'
-type InlinecodeSize = NonNullable<InlinecodeProps['size']>;       // 'sm' | 'md' | 'lg'`;
+type InlineCodeProps = ComponentProps<typeof InlineCode>;
+type InlineCodeVariant = NonNullable<InlineCodeProps['variant']>; // 'solid' | 'terminal'
+type InlineCodeSize = NonNullable<InlineCodeProps['size']>;       // 'sm' | 'md' | 'lg'`;
 
 const QUICK_NAV_ITEMS = [
   { id: 'ic-quickstart', label: 'Quick Start' },
@@ -120,7 +120,7 @@ export function InlineCodeDocs() {
           InlineCode
         </h1>
         <p className="text-lg text-[#FFF6DF]/75 leading-relaxed font-sans">
-          Etiqueta monoespaciada <code className="text-[#FBBF24]">&lt;motion.code&gt;</code> para resaltar comandos, rutas de archivos, variables de entorno o identificadores de API directamente dentro de párrafos sin romper el interlineado. Exportada como <code className="text-[#9EA2E2]">Inlinecode</code>.
+          Etiqueta monoespaciada <code className="text-[#FBBF24]">&lt;motion.code&gt;</code> para resaltar comandos, rutas de archivos, variables de entorno o identificadores de API directamente dentro de párrafos sin romper el interlineado. Exportada como <code className="text-[#9EA2E2]">InlineCode</code>.
         </p>
 
         <nav aria-label="En esta página" className="flex flex-wrap items-center gap-1.5 pt-2">
@@ -151,8 +151,8 @@ export function InlineCodeDocs() {
         previewClassName="p-8 sm:p-12 bg-[#0B0217]"
       >
         <p className="text-sm sm:text-base text-[#FFF6DF]/85 leading-relaxed max-w-xl text-center">
-          Abrí <Inlinecode>src/App.tsx</Inlinecode> y agregá el import de estilos antes de ejecutar{' '}
-          <Inlinecode variant="terminal">npm run dev</Inlinecode>.
+          Abrí <InlineCode>src/App.tsx</InlineCode> y agregá el import de estilos antes de ejecutar{' '}
+          <InlineCode variant="terminal">npm run dev</InlineCode>.
         </p>
       </ComponentPlayground>
 
@@ -164,7 +164,7 @@ export function InlineCodeDocs() {
             Instalación y Quick Start
           </h2>
           <p className="text-sm text-[#FFF6DF]/75">
-            Importá exactamente <code className="text-[#FBBF24]">Inlinecode</code> desde <code className="text-[#9EA2E2]">fireseed-ui</code> para que TypeScript y el bundler resuelvan el símbolo sin errores.
+            Importá exactamente <code className="text-[#FBBF24]">InlineCode</code> desde <code className="text-[#9EA2E2]">fireseed-ui</code> para que TypeScript y el bundler resuelvan el símbolo sin errores.
           </p>
         </div>
 
@@ -177,7 +177,7 @@ export function InlineCodeDocs() {
 
         <div className="space-y-3">
           <p className="text-xs font-mono uppercase tracking-wider text-[#9EA2E2]">
-            Paso 2 — Importá los estilos globales y usá Inlinecode en tu texto
+            Paso 2 — Importá los estilos globales y usá InlineCode en tu texto
           </p>
           <CodeBlock code={codigoQuickStart} language="tsx" filename="InstruccionRapida.tsx" />
         </div>
@@ -199,7 +199,7 @@ export function InlineCodeDocs() {
           title="Comparativa de Variantes en Superficies"
           description="Abrí la pestaña Código para copiar el ejemplo."
           code={codigoVariantes}
-          filename="VariantesInlinecode.tsx"
+          filename="VariantesInlineCode.tsx"
           previewClassName="p-5 sm:p-7 bg-[#0B0217]"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 w-full">
@@ -208,12 +208,12 @@ export function InlineCodeDocs() {
                 <Moon className="w-3.5 h-3.5" /> Modo Oscuro
               </span>
               <p>
-                Configurá <Inlinecode variant="solid">VITE_API_URL</Inlinecode> en{' '}
-                <Inlinecode variant="solid">.env.local</Inlinecode>.
+                Configurá <InlineCode variant="solid">VITE_API_URL</InlineCode> en{' '}
+                <InlineCode variant="solid">.env.local</InlineCode>.
               </p>
               <p>
-                Ejecutá <Inlinecode variant="terminal">npm install fireseed-ui</Inlinecode> y validá con{' '}
-                <Inlinecode variant="terminal">npx tsc --noEmit</Inlinecode>.
+                Ejecutá <InlineCode variant="terminal">npm install fireseed-ui</InlineCode> y validá con{' '}
+                <InlineCode variant="terminal">npx tsc --noEmit</InlineCode>.
               </p>
             </div>
 
@@ -223,23 +223,23 @@ export function InlineCodeDocs() {
               </span>
               <p>
                 Configurá{' '}
-                <Inlinecode
+                <InlineCode
                   variant="solid"
                   className="bg-slate-100 text-amber-800 border border-slate-200"
                 >
                   VITE_API_URL
-                </Inlinecode>{' '}
+                </InlineCode>{' '}
                 en{' '}
-                <Inlinecode
+                <InlineCode
                   variant="solid"
                   className="bg-slate-100 text-amber-800 border border-slate-200"
                 >
                   .env.local
-                </Inlinecode>
+                </InlineCode>
                 .
               </p>
               <p>
-                Ejecutá <Inlinecode variant="terminal">npm install fireseed-ui</Inlinecode> en tu
+                Ejecutá <InlineCode variant="terminal">npm install fireseed-ui</InlineCode> en tu
                 terminal local.
               </p>
             </div>
@@ -263,20 +263,20 @@ export function InlineCodeDocs() {
           title="Recetas con className"
           description="Personalización de rutas HTTP y códigos de error con Tailwind."
           code={codigoTailwind}
-          filename="InlinecodeConTailwind.tsx"
+          filename="InlineCodeConTailwind.tsx"
           previewClassName="flex-col items-start gap-3 p-6 sm:p-8 bg-[#0B0217]"
         >
           <p className="text-sm text-[#FFF6DF]/85 leading-relaxed">
             Endpoint activo:{' '}
-            <Inlinecode className="text-sm px-2.5 py-1 rounded-lg border border-[#FBBF24]/30 bg-[#1A0B2E]">
+            <InlineCode className="text-sm px-2.5 py-1 rounded-lg border border-[#FBBF24]/30 bg-[#1A0B2E]">
               POST /api/v1/reservas
-            </Inlinecode>
+            </InlineCode>
           </p>
           <p className="text-sm text-[#FFF6DF]/85 leading-relaxed">
             Estado de error:{' '}
-            <Inlinecode className="text-xs px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
+            <InlineCode className="text-xs px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-300 border border-rose-500/30">
               ERR_SESSION_EXPIRED
-            </Inlinecode>
+            </InlineCode>
           </p>
         </ComponentPlayground>
       </section>
@@ -346,7 +346,7 @@ export function InlineCodeDocs() {
       <section id="ic-api" className="space-y-8 scroll-mt-24">
         <div className="space-y-4">
           <h2 className="text-2xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
-            Referencia de API — Inlinecode
+            Referencia de API — InlineCode
           </h2>
           <div className="overflow-x-auto rounded-xl border border-[#9EA2E2]/20 bg-[#120524]/60">
             <table className="w-full text-left text-xs">
@@ -398,7 +398,7 @@ export function InlineCodeDocs() {
           <h3 className="text-xl font-bold text-[#FFF6DF] font-['PosteramaCustom',sans-serif]">
             Tipos TypeScript
           </h3>
-          <CodeBlock code={codigoTipos} language="tsx" filename="InlinecodeTypes.ts" />
+          <CodeBlock code={codigoTipos} language="tsx" filename="InlineCodeTypes.ts" />
         </div>
       </section>
     </div>

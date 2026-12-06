@@ -1,8 +1,10 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { motion, useReducedMotion } from 'framer-motion';
+import { motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { FS_EASE_EXPO } from '../../utils/motion';
+import { useFireSeedMotion } from '../Provider';
 import { useOptionalPrivacyContext } from './usePrivacyMode';
 import type {
   PrivacySpoilerAnimation,
@@ -232,7 +234,8 @@ export function PrivacySpoiler({
 }: PrivacySpoilerProps) {
   const privacyCtx = useOptionalPrivacyContext();
   const isControlled = revealed !== undefined;
-  const prefersReducedMotion = Boolean(useReducedMotion());
+  const m = useFireSeedMotion();
+  const prefersReducedMotion = m.reduced;
 
   const fallbackAnimation: PrivacySpoilerAnimation =
     animation ?? resolveDefaultAnimation(variant);
@@ -914,28 +917,28 @@ export function PrivacySpoiler({
   const condenseSec = currentTimings.condenseMs / 1000;
 
   const contentTransition = prefersReducedMotion
-    ? { duration: 0.18, ease: 'easeOut' as const }
+    ? m.backdrop
     : isRevealed
       ? isMaskedWave
         ? {
-            opacity: { duration: 0.08, ease: 'easeOut' as const },
-            filter: { duration: Math.min(0.45, revealSec * 0.45), ease: 'easeOut' as const },
+            opacity: { duration: 0.08, ease: FS_EASE_EXPO },
+            filter: { duration: Math.min(0.45, revealSec * 0.45), ease: FS_EASE_EXPO },
             scale: { type: 'spring' as const, duration: Math.max(0.28, Math.min(0.65, revealSec * 0.65)), bounce: 0.12 }
           }
         : {
-            opacity: { duration: Math.max(0.14, revealSec * 0.65), ease: 'easeOut' as const },
-            filter: { duration: Math.max(0.16, revealSec * 0.7), ease: 'easeOut' as const },
+            opacity: { duration: Math.max(0.14, revealSec * 0.65), ease: FS_EASE_EXPO },
+            filter: { duration: Math.max(0.16, revealSec * 0.7), ease: FS_EASE_EXPO },
             scale: { type: 'spring' as const, duration: Math.max(0.24, Math.min(0.7, revealSec * 0.9)), bounce: 0.16 }
           }
       : isMaskedWave
         ? {
-            opacity: { delay: Math.max(0.08, condenseSec - 0.14), duration: 0.14, ease: 'easeOut' as const },
-            filter: { duration: Math.min(0.35, condenseSec * 0.5), ease: 'easeOut' as const },
+            opacity: { delay: Math.max(0.08, condenseSec - 0.14), duration: 0.14, ease: FS_EASE_EXPO },
+            filter: { duration: Math.min(0.35, condenseSec * 0.5), ease: FS_EASE_EXPO },
             scale: { type: 'spring' as const, duration: Math.max(0.22, Math.min(0.55, condenseSec * 0.65)), bounce: 0.05 }
           }
         : {
-            opacity: { duration: Math.max(0.14, condenseSec * 0.65), ease: 'easeOut' as const },
-            filter: { duration: Math.max(0.14, condenseSec * 0.65), ease: 'easeOut' as const },
+            opacity: { duration: Math.max(0.14, condenseSec * 0.65), ease: FS_EASE_EXPO },
+            filter: { duration: Math.max(0.14, condenseSec * 0.65), ease: FS_EASE_EXPO },
             scale: { type: 'spring' as const, duration: Math.max(0.2, condenseSec * 0.75), bounce: 0.05 }
           };
 

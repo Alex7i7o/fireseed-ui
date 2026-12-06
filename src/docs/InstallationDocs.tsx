@@ -1,5 +1,5 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
-import { Inlinecode } from "../components/InlineCode/InlineCode";
+import { InlineCode } from "../components/InlineCode/InlineCode";
 import { StepBadge } from "../components/StepBadge";
 import { Callout } from "../components/Callout";
 import { CodeBlock } from "../components/CodeBlock/CodeBlock";
@@ -150,7 +150,7 @@ export function InstallationDocs() {
               <CheckCircle2 className="w-4 h-4" /> Opcional: Personalización Whitelabel en Tailwind v4
             </p>
             <p>
-              Si querés sobrescribir los colores por defecto de marca para tu app o cliente, podés redefinir las variables CSS en tu <Inlinecode variant="solid">src/theme.css</Inlinecode> (o usar <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> desde <Link to="/docs/theme" className="text-[#FBBF24] underline">Temas &amp; Tokens</Link>), o ajustar cualquier componente al vuelo con <Inlinecode variant="solid">className="bg-..."</Inlinecode>.
+              Si querés sobrescribir los colores por defecto de marca para tu app o cliente, podés redefinir las variables CSS en tu <InlineCode variant="solid">src/theme.css</InlineCode> (o usar <InlineCode variant="solid">&lt;FireSeedProvider /&gt;</InlineCode> desde <Link to="/docs/theme" className="text-[#FBBF24] underline">Temas &amp; Tokens</Link>), o ajustar cualquier componente al vuelo con <InlineCode variant="solid">className="bg-..."</InlineCode>.
             </p>
           </div>
         </Callout>
@@ -197,7 +197,7 @@ export function InstallationDocs() {
           <span className="text-xs font-mono font-bold text-[#FBBF24] uppercase">¿Listo para personalizar?</span>
           <h3 className="text-lg font-bold text-[#FFF6DF]">Aprende a cambiar colores con Tailwind y Props</h3>
           <p className="text-xs text-[#9EA2E2]/80 max-w-lg">
-            Mirá la nueva guía interactiva donde mostramos ejemplos prácticos de cómo cambiar colores sobre la marcha usando <Inlinecode variant="solid">className</Inlinecode>.
+            Mirá la nueva guía interactiva donde mostramos ejemplos prácticos de cómo cambiar colores sobre la marcha usando <InlineCode variant="solid">className</InlineCode>.
           </p>
         </div>
 

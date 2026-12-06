@@ -6,7 +6,7 @@ import { Switch } from '../components/Switch';
 import { Card, CardHeader, CardTitle, CardContent } from '../components/Card';
 import { Callout } from '../components/Callout';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
-import { Inlinecode } from '../components/InlineCode/InlineCode';
+import { InlineCode } from '../components/InlineCode/InlineCode';
 import {
   Sparkles,
   Palette,
@@ -222,7 +222,7 @@ export function MiBoton() {
           </div>
           <h3 className="font-bold text-base text-[#FFF6DF]">1. Por Tailwind CSS</h3>
           <p className="text-xs text-[#FFF6DF]/70 leading-relaxed">
-            Usá <Inlinecode variant="solid">className</Inlinecode> para cambiar fondos, bordes, tamaños o sombras en un componente específico.
+            Usá <InlineCode variant="solid">className</InlineCode> para cambiar fondos, bordes, tamaños o sombras en un componente específico.
           </p>
         </div>
 
@@ -232,7 +232,7 @@ export function MiBoton() {
           </div>
           <h3 className="font-bold text-base text-[#FFF6DF]">2. Por Props Nativas</h3>
           <p className="text-xs text-[#FFF6DF]/70 leading-relaxed">
-            Alterná entre variantes ya diseñadas: <Inlinecode variant="solid">variant="glow"</Inlinecode>, <Inlinecode variant="solid">variant="destructive"</Inlinecode>, etc.
+            Alterná entre variantes ya diseñadas: <InlineCode variant="solid">variant="glow"</InlineCode>, <InlineCode variant="solid">variant="destructive"</InlineCode>, etc.
           </p>
         </div>
 
@@ -242,7 +242,7 @@ export function MiBoton() {
           </div>
           <h3 className="font-bold text-base text-[#FFF6DF]">3. Por Variables Globales</h3>
           <p className="text-xs text-[#FFF6DF]/70 leading-relaxed">
-            Cambiá los colores en tu archivo <Inlinecode variant="solid">theme.css</Inlinecode> para transformar toda tu aplicación de una sola vez.
+            Cambiá los colores en tu archivo <InlineCode variant="solid">theme.css</InlineCode> para transformar toda tu aplicación de una sola vez.
           </p>
         </div>
       </div>
@@ -373,17 +373,18 @@ export function MiBoton() {
                   3. Borde Redondeado
                 </label>
                 <div className="grid grid-cols-2 gap-1.5">
-                  {[
+                  {([
                     { id: 'rounded-xl', label: '12px (xl)' },
                     { id: 'rounded-2xl', label: '16px (2xl)' },
                     { id: 'rounded-full', label: 'Píldora' },
                     { id: 'rounded-md', label: '8px (md)' }
-                  ].map((r) => (
+                  ] as const).map((r) => (
                     <button
                       key={r.id}
+                      type="button"
                       onClick={() => {
                         haptics.light();
-                        setSelectedRadius(r.id as any);
+                        setSelectedRadius(r.id);
                       }}
                       className={`py-1.5 px-2 text-[11px] font-mono font-semibold rounded-lg border transition-colors cursor-pointer ${
                         selectedRadius === r.id
@@ -405,7 +406,9 @@ export function MiBoton() {
                 <div className="flex gap-2">
                   <select
                     value={hasIcon}
-                    onChange={(e) => setHasIcon(e.target.value as any)}
+                    onChange={(e) =>
+                      setHasIcon(e.target.value as 'none' | 'arrow' | 'sparkles' | 'send')
+                    }
                     className="flex-1 px-3 py-1.5 rounded-xl bg-[#241142]/60 border border-[#9EA2E2]/20 text-[#FFF6DF] text-xs font-mono focus:outline-none focus:border-[#FBBF24]"
                   >
                     <option value="none">Sin Ícono</option>
@@ -455,7 +458,7 @@ export function MiBoton() {
             Sobrescribir Colores con Tailwind (`className`)
           </h2>
           <p className="text-sm text-[#FFF6DF]/70 leading-relaxed">
-            Todos los componentes de la librería están construidos internamente con la utilidad <Inlinecode variant="solid">cn()</Inlinecode>, que combina <Inlinecode variant="solid">clsx</Inlinecode> y <Inlinecode variant="solid">tailwind-merge</Inlinecode>. Esto significa que cualquier clase que pases en <Inlinecode variant="solid">className</Inlinecode> <strong>reemplaza automáticamente</strong> la clase por defecto sin generar conflictos CSS.
+            Todos los componentes de la librería están construidos internamente con la utilidad <InlineCode variant="solid">cn()</InlineCode>, que combina <InlineCode variant="solid">clsx</InlineCode> y <InlineCode variant="solid">tailwind-merge</InlineCode>. Esto significa que cualquier clase que pases en <InlineCode variant="solid">className</InlineCode> <strong>reemplaza automáticamente</strong> la clase por defecto sin generar conflictos CSS.
           </p>
         </div>
 
@@ -541,13 +544,13 @@ export function MiBoton() {
             Personalización Global desde `theme.css`
           </h2>
           <p className="text-sm text-[#FFF6DF]/70 leading-relaxed">
-            Si estás construyendo una aplicación completa con tu propia paleta de marca (por ejemplo, colores corporativos de tu empresa), podés cambiar las variables semánticas en <Inlinecode variant="solid">src/theme.css</Inlinecode>. Esto adaptará <strong>todos los botones, selecciones, focos y tarjetas</strong> de forma automática:
+            Si estás construyendo una aplicación completa con tu propia paleta de marca (por ejemplo, colores corporativos de tu empresa), podés cambiar las variables semánticas en <InlineCode variant="solid">src/theme.css</InlineCode>. Esto adaptará <strong>todos los botones, selecciones, focos y tarjetas</strong> de forma automática:
           </p>
         </div>
 
         <Callout variant="glow">
           <p className="text-xs leading-relaxed text-[#FFF6DF]/85">
-            💡 <strong>Regla clave de Tailwind CSS v4:</strong> La directiva <Inlinecode variant="solid">@theme</Inlinecode> compila directamente en variables CSS estándar en tiempo de compilación. No requiere proveedores de contexto pesados ni genera impacto en el rendimiento de React.
+            💡 <strong>Regla clave de Tailwind CSS v4:</strong> La directiva <InlineCode variant="solid">@theme</InlineCode> compila directamente en variables CSS estándar en tiempo de compilación. No requiere proveedores de contexto pesados ni genera impacto en el rendimiento de React.
           </p>
         </Callout>
 

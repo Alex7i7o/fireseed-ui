@@ -1,9 +1,10 @@
 /* Developed by FireSeed - Fueling Innovation */
 import React from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion } from 'framer-motion';
 import { cn } from '../../utils/cn';
 import { haptics } from '../../utils/haptics';
+import { useFireSeedMotion } from '../Provider';
 import { useOptionalPrivacyContext } from './usePrivacyMode';
 import type { PrivacyToggleProps } from './PrivacySpoiler.types';
 
@@ -33,7 +34,8 @@ export const PrivacyToggle = React.forwardRef<HTMLButtonElement, PrivacyTogglePr
     ref
   ) => {
     const privacyCtx = useOptionalPrivacyContext();
-    const prefersReducedMotion = Boolean(useReducedMotion());
+    const m = useFireSeedMotion();
+    const prefersReducedMotion = m.reduced;
 
     const isRevealed = revealed !== undefined ? revealed : (privacyCtx?.isRevealed ?? false);
     const currentLabel = isRevealed ? labelVisible : labelHidden;
@@ -79,11 +81,7 @@ export const PrivacyToggle = React.forwardRef<HTMLButtonElement, PrivacyTogglePr
         aria-label={ariaLabelProp ?? currentLabel}
         title={titleProp ?? currentLabel}
         whileTap={prefersReducedMotion ? undefined : (whileTap ?? { scale: 0.94 })}
-        transition={
-          prefersReducedMotion
-            ? { duration: 0 }
-            : (transition ?? { type: 'spring', duration: 0.22, bounce: 0.15 })
-        }
+        transition={prefersReducedMotion ? m.tactile : (transition ?? m.tactile)}
         className={cn(
           'inline-flex items-center justify-center font-medium transition-colors duration-200 motion-reduce:transition-none cursor-pointer select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-ring',
           sizeClasses,
@@ -98,11 +96,7 @@ export const PrivacyToggle = React.forwardRef<HTMLButtonElement, PrivacyTogglePr
             initial={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78, rotate: -14 }}
             animate={prefersReducedMotion ? { opacity: 1 } : { opacity: 1, scale: 1, rotate: 0 }}
             exit={prefersReducedMotion ? { opacity: 0 } : { opacity: 0, scale: 0.78, rotate: 14 }}
-            transition={
-              prefersReducedMotion
-                ? { duration: 0.14, ease: 'easeOut' }
-                : { type: 'spring', duration: 0.26, bounce: 0.2 }
-            }
+            transition={prefersReducedMotion ? m.backdrop : m.bouncy}
             className="inline-flex items-center justify-center shrink-0"
           >
             <Icon

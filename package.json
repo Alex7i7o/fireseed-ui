@@ -1,6 +1,31 @@
 {
   "name": "fireseed-ui",
-  "version": "0.1.1",
+  "version": "0.2.0",
+  "description": "Librería de 43 componentes React atómicos, 100% whitelabel (Tailwind CSS v4), accesibles (WAI-ARIA) y con motor físico de animaciones Framer Motion.",
+  "keywords": [
+    "react",
+    "react-19",
+    "ui",
+    "components",
+    "design-system",
+    "tailwindcss",
+    "tailwind-v4",
+    "framer-motion",
+    "whitelabel",
+    "typescript",
+    "accessibility",
+    "atomic-design",
+    "fireseed"
+  ],
+  "homepage": "https://alex7i7o.github.io/fireseed-ui/",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Alex7i7o/fireseed-ui.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Alex7i7o/fireseed-ui/issues"
+  },
+  "license": "MIT",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",

@@ -257,11 +257,11 @@ function PhysicsRaceTrack({ preset }: { preset: FireSeedMotionPreset }) {
               <span className="font-mono font-bold text-[#FFF6DF]">{track.name}</span>
               <span className="text-[#9EA2E2]/75">{track.usage}</span>
             </div>
-            <div className="relative h-8 rounded-lg bg-[#241142]/70 border border-[#9EA2E2]/15 overflow-hidden px-1.5 flex items-center">
+            <div className="relative h-8 rounded-lg bg-[#241142]/70 border border-[#9EA2E2]/15 overflow-hidden">
               <motion.div
-                animate={{ x: pushed ? 'calc(100% + 160px)' : '0%' }}
+                animate={{ left: pushed ? 'calc(100% - 62px)' : '6px' }}
                 transition={m[track.key]}
-                className={`h-5 w-14 rounded-md shadow-md ${track.accent}`}
+                className={`absolute top-1.5 h-5 w-14 rounded-md shadow-md ${track.accent}`}
               />
             </div>
           </div>
@@ -282,7 +282,7 @@ export function MotionDocs() {
 </FireSeedProvider>`;
 
   return (
-    <div className="space-y-12 pb-16">
+    <div className="space-y-12 pb-16 min-w-0 max-w-full overflow-x-hidden">
       {/* 1. ENCABEZADO + ÍNDICE RÁPIDO */}
       <div className="space-y-5">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#FBBF24]/15 border border-[#FBBF24]/30 text-[11px] font-mono font-bold uppercase tracking-widest text-[#FBBF24]">
@@ -493,8 +493,8 @@ export function MotionDocs() {
           Referencia de API y Tipos Exportados
         </h2>
 
-        <div className="overflow-x-auto rounded-2xl border border-[#9EA2E2]/20 bg-[#120524]/80">
-          <table className="w-full text-left border-collapse text-xs text-[#FFF6DF]/85">
+        <div className="w-full max-w-full overflow-x-auto rounded-2xl border border-[#9EA2E2]/20 bg-[#120524]/80 custom-scrollbar">
+          <table className="w-full min-w-[600px] text-left border-collapse text-xs text-[#FFF6DF]/85">
             <thead className="bg-[#241142]/60 font-semibold text-[#FBBF24] uppercase tracking-wider font-mono text-[10px] border-b border-[#9EA2E2]/20">
               <tr>
                 <th className="p-3">Export / Token</th>

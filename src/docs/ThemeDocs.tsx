@@ -1,6 +1,6 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import { Callout } from '../components/Callout';
-import { Inlinecode } from '../components/InlineCode/InlineCode';
+import { InlineCode } from '../components/InlineCode/InlineCode';
 import { CodeBlock } from '../components/CodeBlock/CodeBlock';
 
 const codigoFireSeedProvider = `import 'fireseed-ui/style.css';
@@ -68,14 +68,6 @@ const codigoThemeMaster = `@import "tailwindcss";
   --color-success: #10B981;
   --color-warning: #F59E0B;
   --color-destructive: #EF4444;
-
-  /* Retrocompatibilidad con nombres literales de marca */
-  --color-accent: var(--color-accent);
-  --color-primary: var(--color-primary);
-  --color-card: var(--color-card);
-  --color-muted: var(--color-muted);
-  --color-accent-active: var(--color-accent-active);
-  --color-silk-cream: var(--color-foreground);
 }
 
 @theme {
@@ -204,7 +196,7 @@ export function ThemeDocs() {
         </h1>
         
         <p className="text-lg text-[#FFF6DF]/75 leading-relaxed font-sans">
-          <strong>fireseed-ui</strong> adopta el estándar de diseño de las librerías modernas más prestigiosas (como <em>Tailwind v4, Shadcn y Radix</em>): organizar el color por <strong>función semántica</strong> (<Inlinecode variant="solid">--color-accent</Inlinecode>, <Inlinecode variant="solid">--color-primary</Inlinecode>, <Inlinecode variant="solid">--color-border</Inlinecode>) y no por nombres de colores literales.
+          <strong>fireseed-ui</strong> adopta el estándar de diseño de las librerías modernas más prestigiosas (como <em>Tailwind v4, Shadcn y Radix</em>): organizar el color por <strong>función semántica</strong> (<InlineCode variant="solid">--color-accent</InlineCode>, <InlineCode variant="solid">--color-primary</InlineCode>, <InlineCode variant="solid">--color-border</InlineCode>) y no por nombres de colores literales.
         </p>
       </div>
 
@@ -217,10 +209,10 @@ export function ThemeDocs() {
             <span>🎯</span> ¿Por qué usamos --color-accent en vez de nombres de colores literales?
           </h3>
           <p className="text-sm leading-relaxed text-[#FFF6DF]/85">
-            Si definiéramos el botón como <Inlinecode variant="solid">bg-accent</Inlinecode>, cuando un cliente como <strong>Violett Pilates</strong> quiera usar la librería con su propia paleta morada/rosa, se vería obligado a redefinir <Inlinecode variant="solid">--color-accent: #C084FC</Inlinecode>, lo cual resulta confuso y anti-patrón en código profesional.
+            Si definiéramos el botón como <InlineCode variant="solid">bg-solar-gold</InlineCode>, cuando un cliente quiera vestir la librería con su propia paleta púrpura o esmeralda se vería obligado a redefinir <InlineCode variant="solid">--color-solar-gold: #C084FC</InlineCode>, lo cual resulta confuso y anti-patrón en ingeniería de sistemas de diseño.
           </p>
           <p className="text-sm leading-relaxed text-[#FFF6DF]/85">
-            Al utilizar <strong>tokens semánticos</strong>, cualquier aplicación externa cambia todo el tema de la librería modificando únicamente <Inlinecode variant="solid">--color-accent</Inlinecode> y <Inlinecode variant="solid">--color-primary</Inlinecode>. Además, dentro de Tailwind v4 se generan automáticamente clases directas como <Inlinecode variant="solid">bg-accent</Inlinecode>, <Inlinecode variant="solid">text-accent</Inlinecode>, <Inlinecode variant="solid">border-border</Inlinecode> y <Inlinecode variant="solid">ring-accent</Inlinecode>.
+            Al utilizar <strong>tokens semánticos</strong>, cualquier aplicación externa cambia todo el tema de la librería modificando únicamente <InlineCode variant="solid">--color-accent</InlineCode> y <InlineCode variant="solid">--color-primary</InlineCode>. Además, dentro de Tailwind v4 se generan automáticamente clases directas como <InlineCode variant="solid">bg-accent</InlineCode>, <InlineCode variant="solid">text-accent</InlineCode>, <InlineCode variant="solid">border-border</InlineCode> y <InlineCode variant="solid">ring-accent</InlineCode>.
           </p>
         </div>
       </Callout>
@@ -307,7 +299,7 @@ export function ThemeDocs() {
               DISPLAY UI
             </div>
             <p className="text-xs text-[#FFF6DF]/65 leading-relaxed">
-              Reservada para cabeceras de sección en <Inlinecode variant="solid">SidebarMenu</Inlinecode>, títulos principales y destacados modulares.
+              Reservada para cabeceras de sección en <InlineCode variant="solid">SidebarMenu</InlineCode>, títulos principales y destacados modulares.
             </p>
             <div className="text-[11px] font-mono bg-[#120524]/70 p-2 rounded text-[#9EA2E2]/80">
               var(--font-display)
@@ -333,7 +325,7 @@ export function ThemeDocs() {
               60 FPS / v0.1.1
             </div>
             <p className="text-xs text-[#FFF6DF]/65 leading-relaxed">
-              Utilizada en <Inlinecode variant="solid">InlineCode</Inlinecode>, contadores, atajos de teclado (<Inlinecode variant="solid">⌘K</Inlinecode>) y etiquetas técnicas.
+              Utilizada en <InlineCode variant="solid">InlineCode</InlineCode>, contadores, atajos de teclado (<InlineCode variant="solid">⌘K</InlineCode>) y etiquetas técnicas.
             </p>
             <div className="text-[11px] font-mono bg-[#120524]/70 p-2 rounded text-[#9EA2E2]/80">
               var(--font-mono)
@@ -348,7 +340,7 @@ export function ThemeDocs() {
           Utilidades de Iluminación (@utility)
         </h2>
         <p className="text-sm text-[#FFF6DF]/70">
-          Componentes como <Inlinecode variant="solid">Button</Inlinecode>, <Inlinecode variant="solid">Badge</Inlinecode>, <Inlinecode variant="solid">Callout</Inlinecode> y <Inlinecode variant="solid">StepBadge</Inlinecode> incluyen la variante <Inlinecode variant="solid">variant="glow"</Inlinecode>, que proyecta una luz difusa heredando automáticamente el color del elemento mediante pseudo-elementos <Inlinecode variant="solid">::before</Inlinecode>:
+          Componentes como <InlineCode variant="solid">Button</InlineCode>, <InlineCode variant="solid">Badge</InlineCode>, <InlineCode variant="solid">Callout</InlineCode> y <InlineCode variant="solid">StepBadge</InlineCode> incluyen la variante <InlineCode variant="solid">variant="glow"</InlineCode>, que proyecta una luz difusa heredando automáticamente el color del elemento mediante pseudo-elementos <InlineCode variant="solid">::before</InlineCode>:
         </p>
 
         <div className="overflow-x-auto rounded-2xl border border-[#9EA2E2]/20 bg-[#120524]/80">
@@ -387,7 +379,7 @@ export function ThemeDocs() {
           FireSeedProvider &amp; useFireSeedTheme()
         </h2>
         <p className="text-sm text-[#FFF6DF]/75 leading-relaxed">
-          Además de importar <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode> o sobreescribir variables en CSS, podés cambiar de marca dinámicamente en React usando <Inlinecode variant="solid">&lt;FireSeedProvider /&gt;</Inlinecode> con presets agnósticos (<Inlinecode variant="solid">&apos;fireseed&apos; | &apos;dark&apos; | &apos;light&apos;</Inlinecode>) o un objeto <Inlinecode variant="solid">FireSeedThemeTokens</Inlinecode> cargado desde tu configuración de cliente.
+          Además de importar <InlineCode variant="solid">import &apos;fireseed-ui/style.css&apos;;</InlineCode> o sobreescribir variables en CSS, podés cambiar de marca dinámicamente en React usando <InlineCode variant="solid">&lt;FireSeedProvider /&gt;</InlineCode> con presets agnósticos (<InlineCode variant="solid">&apos;fireseed&apos; | &apos;dark&apos; | &apos;light&apos;</InlineCode>) o un objeto <InlineCode variant="solid">FireSeedThemeTokens</InlineCode> cargado desde tu configuración de cliente.
         </p>
 
         <CodeBlock
@@ -442,7 +434,7 @@ export function ThemeDocs() {
           Configuración Completa de `theme.css`
         </h2>
         <p className="text-sm text-[#FFF6DF]/70">
-          Ya viene incluida al hacer <Inlinecode variant="solid">import &apos;fireseed-ui/style.css&apos;;</Inlinecode>. Si preferís copiar y personalizar manualmente cada token en tu hoja de estilos raíz:
+          Ya viene incluida al hacer <InlineCode variant="solid">import &apos;fireseed-ui/style.css&apos;;</InlineCode>. Si preferís copiar y personalizar manualmente cada token en tu hoja de estilos raíz:
         </p>
 
         <CodeBlock

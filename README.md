@@ -1,94 +1,85 @@
-# 🚀 Fireseed UI
+# FireSeed UI
 
-Una librería de componentes interactivos, modulares y de alto rendimiento, diseñada bajo un enfoque estricto de componentes reutilizables tipo **"Lego"** y el estándar **Native-First** para aplicaciones móviles y de escritorio.
+[![npm version](https://img.shields.io/npm/v/fireseed-ui?color=FBBF24&labelColor=120524&style=flat-square)](https://www.npmjs.com/package/fireseed-ui)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Strict-3178C6?labelColor=120524&style=flat-square)](https://www.typescriptlang.org/)
+[![React](https://img.shields.io/badge/React-18%20%7C%2019-61DAFB?labelColor=120524&style=flat-square)](https://react.dev/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind%20CSS-v4-38BDF8?labelColor=120524&style=flat-square)](https://tailwindcss.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-10B981?labelColor=120524&style=flat-square)](https://github.com/Alex7i7o/fireseed-ui)
 
----
+> **43 componentes React atómicos ("Legos")**, **100% whitelabel** con tokens semánticos de Tailwind CSS v4, **accesibilidad WAI-ARIA completa** y un **motor físico centralizado en Framer Motion**.
 
-## 🛠️ Stack Tecnológico
-
-- **Framework:** React 19 + TypeScript (Strict mode, sin `any`).
-- **Estilos:** Tailwind CSS v4 (Design Tokens semánticos y CSS variables dinámicas).
-- **Animaciones:** Framer Motion (Física de resortes elásticos con amortiguación natural de 200ms a 400ms).
-- **Iconografía:** Lucide React.
-- **Utilidades:** `clsx` + `tailwind-merge` (`cn`), `haptics` (vibración táctil segura para móviles).
-
----
-
-## 🧱 Catálogo de Legos
-
-### 🔹 Átomos
-- **`Button`:** Botón interactivo con variantes (`solid`, `glow`, `inset`, `outline`, `ghost`, `destructive`, `link`), tamaños accesibles (`min-h-[44px]`), soporte háptico y estado `isLoading`.
-- **`Badge`:** Etiquetas de estado (`solid`, `secondary`, `outline`, `success`, `warning`, `error`, `glow`) con indicador de pulso luminoso (`dot`).
-- **`InputField`:** Campo de texto con etiquetas accesibles, iconos izquierdo/derecho y mensajes de error con `aria-invalid`.
-- **`SelectField`:** Selector desplegable flotante estilizado con esquinas redondeadas y microanimación.
-- **`Checkbox`:** Casilla de verificación con estado indeterminado y microanimación elástica.
-- **`Radio` & `RadioGroup`:** Selector radial con indicador de selección animado por resorte.
-- **`Avatar` & `AvatarGroup`:** Avatares con iniciales automáticas, fallback, propagación por contexto e indicadores de estado.
-- **`Textarea`:** Área de texto con auto-resize, contador controlado/no controlado y soporte accesible de errores.
-- **`Tooltip`:** Indicador flotante direccional WCAG 1.4.13 con retardo configurable y cierre con `Escape`.
-- **`Slider`:** Control de rango con posicionamiento geométrico exacto 1:1 y sincronización en tiempo real.
-- **`Separator`:** Divisores sutiles con soporte para gradientes técnicos y etiquetas intermedias.
-- **`Skeleton`:** Efecto de carga shimmer para evitar saltos de pantalla (CLS).
-- **`Switch`:** Interruptor ergonómico con transición física de resorte y feedback háptico.
-- **`InlineCode` & `StepBadge`:** Decoradores de código y pasos numerados.
-
-### 🔸 Moléculas
-- **`FeedbackButton`:** Botón con máquina de estados asíncrona (`idle` → `loading` → `success` con ancho bloqueado y vibración).
-- **`Modal`:** Diálogo híbrido inteligente: centrado en PC y **Bottom Sheet** deslizable con tirador táctil en celular (`< 640px`).
-- **`ConfirmModal`:** Diálogo de confirmación rápida con advertencia háptica y acciones destructivas/positivas.
-- **`Calendar`:** Cuadrícula mensual interactiva con modo individual, rango de fechas, indicadores de eventos y feedback háptico.
-- **`DatePicker`:** Selector de fecha con popover flotante y navegación mensual elástica.
-- **`DropdownMenu`:** Menú contextual flotante con soporte para atajos de teclado y acciones destructivas.
-- **`MultiSelect<T>` (Combobox):** Selector múltiple genérico desacoplado con búsqueda en tiempo real, chips y click-outside.
-- **`Tabs`:** Pestañas segmentadas con pastilla de fondo deslizante mediante `layoutId` de Framer Motion.
-- **`Breadcrumb`:** Migas de pan navegables con separadores configurables.
-- **`Pagination`:** Barra numérica con cálculo inteligente de elipsis y navegación ergonómica.
-- **`Stepper & Timeline`:** Guía secuencial de pasos con indicadores de progreso dinámico.
-- **`PasswordRequirements`:** Indicador dinámico en tiempo real de seguridad de contraseñas.
-- **`StarRating`:** Calificador de estrellas interactivo y modo solo lectura.
-- **`Accordion`:** Secciones desplegables animadas con cálculo elástico de altura.
-- **`StatCard`:** Tarjeta de métricas ejecutivas componiendo `Card`, `Badge` y `Skeleton`, con soporte para `PrivacySpoiler` en `value`.
-- **`EmptyState`:** Estado visual guiado para listas o grillas vacías.
-- **`PrivacySpoiler` & `PrivacyToggle`:** Enmascarador interactivo de datos sensibles con motor Canvas 2D, 3 animaciones (`burst`, `ripple`, `sweep`) y estado global `PrivacyProvider`.
-
-### 🔷 Organismos & Utilidades
-- **`Table & DataTable`:** Tablas técnicas con 8 subcomponentes modulares y contenedor con scroll horizontal seguro.
-- **`Drawer`:** Panel lateral deslizante con preservación de tema en portal, scroll-lock ref-counted y focus trap.
-- **`Card Modular`:** Conjunto modular (`Card`, `CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`).
-- **`Callout`:** Alertas y notas destacadas accesibles (`role="note"` / `role="alert"`).
-- **`Sidebar`:** Barra lateral desacoplada y agnóstica de router con buscador y acordeones colapsables.
-- **`AnimateIn`:** Envoltorio de entrada acelerado por GPU con variante `bare` y física de desaceleración.
-- **`CodeBlock`:** Bloque de código estilo IDE con syntax highlighting Prism, escape anti-XSS, números de línea y descarga.
-- **`Chat` (`ChatView`, `ChatWidget`, `ChatBubble`, `ChatInput`, `TypingIndicator`):** Ecosistema modular de chat whitelabel para asistentes IA y atención humana.
-- **`FireSeedProvider`:** Proveedor de temas multi-marca con presets agnósticos (`'fireseed' | 'dark' | 'light'`) e inyección dinámica de tokens semánticos.
+- **[Documentación interactiva y playgrounds en vivo](https://alex7i7o.github.io/fireseed-ui/)**
+- **[Código fuente y issues en GitHub](https://github.com/Alex7i7o/fireseed-ui)**
 
 ---
 
-## 📦 Instalación
+## Por qué FireSeed UI
+
+- **100% Whitelabel con tokens semánticos:** ningún componente hardcodea colores de marca ni paletas fijas. Cambiá el tema completo de tu aplicación (modo oscuro, modo claro o paleta corporativa propia) con `<FireSeedProvider />` o redefiniendo variables CSS — incluyendo `Modal`, `Drawer` y `ChatWidget` dentro de `createPortal`.
+- **Motor físico de movimiento (`Framer Motion`):** 5 resortes físicos calibrados (`tactile`, `snappy`, `smooth`, `gentle`, `bouncy`) controlables globalmente desde `<FireSeedProvider motion="default" | "snappy" | "gentle" | "reduced" />` y vía `useFireSeedMotion()`. Respeta automáticamente `prefers-reduced-motion`.
+- **Accesibilidad WAI-ARIA real:** roles semánticos, `useId()` SSR-safe, focus trap con `lockBodyScroll()` ref-counted, navegación por teclado (`Arrow*`, `Home`, `End`, `Escape`), anillos `focus-visible:ring-ring` y soporte nativo de formularios.
+- **Arquitectura "Legos" & TypeScript estricto:** `React.forwardRef`, `cn()` (`clsx` + `tailwind-merge`), modo controlado + no controlado, `0` tipos `any`, ESM + CJS y 100% de cobertura de tests unitarios (**44 suites · 240 tests**).
+
+---
+
+## Instalación
 
 ```bash
 npm install fireseed-ui framer-motion lucide-react
 ```
 
-### 1. Importar los Estilos
-En el punto de entrada de tu aplicación (`main.tsx` o `App.tsx`):
+### Peer Dependencies
+
+| Paquete | Versiones soportadas |
+| :--- | :--- |
+| `react` / `react-dom` | `^18.0.0 \|\| ^19.0.0` |
+| `framer-motion` | `^11.0.0 \|\| ^12.0.0 \|\| ^13.0.0` |
+| `lucide-react` | `^0.300.0 \|\| ^1.0.0` |
+
+---
+
+## Inicio Rápido (10 segundos)
+
+Importá la hoja de estilos una sola vez en la entrada de tu app (`main.tsx` o `App.tsx`) y empezá a componer Legos:
 
 ```tsx
 import 'fireseed-ui/style.css';
-```
-
-### 2. Configuración de Temas (Multi-Empresa)
-Envuelve tu aplicación en el `<FireSeedProvider>` para activar tokens dinámicos:
-
-```tsx
-import { FireSeedProvider, Button } from 'fireseed-ui';
-import 'fireseed-ui/style.css';
+import { useState } from 'react';
+import {
+  FireSeedProvider,
+  Button,
+  Modal,
+  FeedbackButton,
+  PrivacySpoiler,
+} from 'fireseed-ui';
 
 export default function App() {
+  const [open, setOpen] = useState(false);
+
   return (
-    // Presets agnósticos incluidos: 'fireseed' | 'dark' | 'light' o un objeto FireSeedThemeTokens propio
-    <FireSeedProvider theme="fireseed">
-      <Button variant="solid">Explorar Catálogo</Button>
+    <FireSeedProvider theme="fireseed" motion="default">
+      <div className="p-8 space-y-4">
+        <p>
+          Saldo disponible: <PrivacySpoiler>$ 1.840.000</PrivacySpoiler>
+        </p>
+
+        <Button variant="glow" onClick={() => setOpen(true)}>
+          Abrir confirmación
+        </Button>
+
+        <Modal isOpen={open} onClose={() => setOpen(false)} title="Confirmar operación">
+          <p className="text-muted-foreground mb-4">
+            Todos los estilos y físicas se heredan incluso dentro del Portal.
+          </p>
+          <FeedbackButton
+            initialText="Procesar ahora"
+            successText="¡Listo!"
+            onClick={async () => {
+              await new Promise((r) => setTimeout(r, 900));
+            }}
+          />
+        </Modal>
+      </div>
     </FireSeedProvider>
   );
 }
@@ -96,41 +87,163 @@ export default function App() {
 
 ---
 
-## 📐 Estándar de Desarrollo de Componentes
+## Theming Whitelabel (`FireSeedProvider`)
 
-Todo componente nuevo o modificado debe cumplir el estándar oficial en [COMPONENT_STANDARD.md](./COMPONENT_STANDARD.md) (arquitectura Lego, 100% tokens semánticos whitelabel, WAI-ARIA, `prefers-reduced-motion` y tests en Vitest).
-
----
-
-## 💻 Ejemplo de Uso
+Elegí uno de los presets agnósticos incluidos (`'fireseed' | 'dark' | 'light'`) o inyectá tu propia paleta de marca en runtime:
 
 ```tsx
-import { useState } from 'react';
-import { Button, Modal, FeedbackButton } from 'fireseed-ui';
+import 'fireseed-ui/style.css';
+import { FireSeedProvider, Button } from 'fireseed-ui';
 
-export default function MiApp() {
-  const [isOpen, setIsOpen] = useState(false);
-
+// 1. Preset incluido ('fireseed' | 'dark' | 'light')
+export function AppLight() {
   return (
-    <div>
-      <Button variant="glow" onClick={() => setIsOpen(true)}>
-        Abrir Ventana
-      </Button>
+    <FireSeedProvider theme="light" global>
+      <Button variant="solid">Interfaz en modo claro</Button>
+    </FireSeedProvider>
+  );
+}
 
-      <Modal isOpen={isOpen} onClose={() => setIsOpen(false)} title="Mi Ventana">
-        <p className="text-muted-foreground">Contenido totalmente modular.</p>
-        <FeedbackButton
-          initialText="Confirmar Acción"
-          onClick={async () => {
-            await new Promise((r) => setTimeout(r, 1000));
-          }}
-        />
-      </Modal>
-    </div>
+// 2. Paleta corporativa personalizada (whitelabel)
+export function AppCustomBrand() {
+  return (
+    <FireSeedProvider
+      theme={{
+        background: '#0F172A',
+        card: '#1E293B',
+        foreground: '#F8FAFC',
+        accent: '#06B6D4',
+        accentForeground: '#083344',
+        border: 'rgba(148, 163, 184, 0.22)',
+      }}
+      global
+    >
+      <Button variant="glow">Tema de tu marca</Button>
+    </FireSeedProvider>
   );
 }
 ```
 
 ---
 
-*Developed by FireSeed - Fueling Innovation*
+## Sistema de Animaciones y Físicas
+
+Controlá la personalidad táctil de toda tu aplicación desde `FireSeedProvider` o reutilizá las mismas físicas en tus componentes propios con `useFireSeedMotion()`:
+
+```tsx
+import { motion } from 'framer-motion';
+import { FireSeedProvider, useFireSeedMotion } from 'fireseed-ui';
+
+function CustomCard() {
+  const m = useFireSeedMotion(); // { tactile, snappy, smooth, gentle, bouncy, backdrop, collapse, reduced }
+
+  return (
+    <motion.div
+      initial={m.reduced ? false : { opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      whileHover={m.reduced ? undefined : { y: -3 }}
+      transition={m.smooth}
+      className="rounded-2xl border border-border bg-card p-6"
+    >
+      Misma física de resorte que toda la librería.
+    </motion.div>
+  );
+}
+
+export function App() {
+  // Presets disponibles: 'default' | 'snappy' | 'gentle' | 'reduced'
+  return (
+    <FireSeedProvider motion="snappy">
+      <CustomCard />
+    </FireSeedProvider>
+  );
+}
+```
+
+También podés importar directamente las constantes físicas (`FS_SPRING_TACTILE`, `FS_SPRING_SNAPPY`, `FS_SPRING_SMOOTH`, `FS_SPRING_GENTLE`, `FS_SPRING_BOUNCY`, `FS_EASE_EXPO`, `FS_EASE_DRAWER`).
+
+---
+
+## Catálogo de los 43 Componentes
+
+### Átomos (15)
+| Componente | Descripción |
+| :--- | :--- |
+| `Avatar` & `AvatarGroup` | Avatares con iniciales automáticas, fallback, estados semánticos y propagación por contexto. |
+| `Badge` | Insignias semánticas (`solid`, `secondary`, `outline`, `success`, `warning`, `error`, `glow`) con punto de pulso. |
+| `Button` | Botón táctil con 7 variantes, loading accesible (`aria-busy`), íconos y háptica. |
+| `Checkbox` | Casilla nativa accesible (`peer sr-only`) con estado `indeterminate` y check elástico. |
+| `InlineCode` | Resaltado inline semántico para comandos, variables y rutas (`solid`, `terminal`, `accent`). |
+| `InputField` | Campo de texto con `useId()`, `aria-describedby`, slots interactivos y errores animados. |
+| `Radio` & `RadioGroup` | Grupo radial accesible con navegación nativa por flechas y roving `tabIndex`. |
+| `SelectField` | Selector desplegable con combobox/listbox WAI-ARIA, teclado completo y popover spring. |
+| `Separator` | Divisor horizontal/vertical con gradiente, etiqueta central y modo `decorative`. |
+| `Skeleton` | Placeholder de carga con `@keyframes shimmer` GPU y soporte `motion-reduce`. |
+| `Slider` | Control de rango nativo con foco WCAG 2.4.7, `formatValue` y thumb spring. |
+| `StepBadge` | Insignia numérica modular para indicadores de pasos y listas secuenciales. |
+| `Switch` | Interruptor controlado/no controlado con desplazamiento spring GPU y háptica. |
+| `Textarea` | Área de texto con `autoResize`, contador controlado/no controlado y errores animados. |
+| `Tooltip` | Globo direccional WCAG 1.4.13 hoverable con cierre por `Escape` y `origin` direccional. |
+
+### Moléculas (17)
+| Componente | Descripción |
+| :--- | :--- |
+| `Accordion` | Paneles colapsables WAI-ARIA (`allowMultiple`, controlado/no controlado) con curva Expo. |
+| `Breadcrumb` | Navegación jerárquica semántica con `aria-current="page"` y soporte `Ctrl/Cmd+Click`. |
+| `Calendar` | Grilla mensual `role="grid"` con modos `single`, `range` y `multiple`, eventos e i18n (`es`/`en`). |
+| `ConfirmModal` | Diálogo `role="alertdialog"` componiendo `Modal`, `Button` y `FeedbackButton` con bloqueo en curso. |
+| `DatePicker` | Selector de fecha componiendo `Calendar`, botón limpiar (`onChange(null)`) y teclado completo. |
+| `DropdownMenu` | Menú contextual WAI-ARIA con flechas, `Escape`, `Separator`, atajos y acciones destructivas. |
+| `EmptyState` | Estado vacío componible con entrada suave, slots `icon`, `action` y `children`. |
+| `FeedbackButton` | Botón asíncrono (`idle → loading → success`) componiendo `Button` con bloqueo de ancho. |
+| `Modal` | Diálogo responsivo (modal en desktop, *Bottom Sheet* en mobile), focus trap y Portal whitelabel. |
+| `MultiSelect<T>` | Combobox genérico tipado con búsqueda, chips `Badge` animados y borrado con `Backspace`. |
+| `Pagination` | Paginación con elipsis inteligente y pastilla activa deslizante `layoutId`. |
+| `PasswordRequirements` | Checklist reactivo de seguridad de contraseña con reglas custom y confirmación. |
+| `PrivacySpoiler` & `PrivacyToggle` | Enmascarador de datos sensibles con partículas Canvas 2D (`burst`, `ripple`, `sweep`) y `PrivacyProvider`. |
+| `StarRating` | Calificador accesible (`radiogroup`/`radio` + modo `readOnly`) con rebote spring. |
+| `StatCard` | Tarjeta KPI componiendo `Card`, `Badge` y `Skeleton`, con `value: ReactNode` (admite `PrivacySpoiler`). |
+| `Stepper` | Guía secuencial horizontal/vertical componiendo `StepBadge` con barras conectoras spring. |
+| `Tabs` | Pestañas con roving `tabIndex`, teclado `Arrow*` y pastilla `layoutId` con scope `useId()`. |
+
+### Organismos & Utilidades (11 + Core)
+| Componente | Descripción |
+| :--- | :--- |
+| `AnimateIn` | Wrapper de entrada GPU con variante `bare`, dirección, delay y `triggerKey`. |
+| `Callout` | Avisos y notas semánticas (`role="note"` / `role="alert"`) con íconos `lucide-react` ocultables. |
+| `Card` | Tarjeta compuesta (`CardHeader`, `CardTitle`, `CardDescription`, `CardContent`, `CardFooter`). |
+| `Chat` (`ChatView`, `ChatWidget`, `ChatBubble`, `ChatInput`, `TypingIndicator`) | Ecosistema modular de chat whitelabel para asistentes IA y atención humana. |
+| `CodeBlock` | Bloque de código con Prism, escape anti-XSS, números de línea, copia animada y descarga. |
+| `Drawer` | Panel lateral deslizante con Portal whitelabel, `lockBodyScroll()` y focus trap. |
+| `Sidebar` (`Sidebar`, `SidebarMenu`, `SidebarLink`) | Barra lateral agnóstica de router con buscador, acordeones y `layoutId`. |
+| `Table` | Tabla modular de 8 subcomponentes (`TableHeader`, `TableBody`, `TableRow`, `TableHead`, etc.). |
+| `FireSeedProvider` | Contexto global de tema (`useFireSeedTheme`) y físicas (`useFireSeedMotion`). |
+| Utilidades | `cn`, `haptics`, `FS_SPRING_*`, `FS_EASE_*`, `fireseedMotionPresets`, `fireseedThemes`. |
+
+---
+
+## Novedades en v0.2.0
+
+- **Nuevo componente estrella `PrivacySpoiler` + `PrivacyProvider` + `PrivacyToggle`** con motor Canvas 2D, 3 animaciones (`burst`, `ripple`, `sweep`), `animationDuration`, `0 layout shift` y soporte completo de `prefers-reduced-motion`.
+- **Motor central de físicas Framer Motion (`motion.ts`)** integrado en `<FireSeedProvider motion="default" | "snappy" | "gentle" | "reduced" />` y en 36 componentes de la librería.
+- **Migración completa a Whitelabel 100% semántico** en los 43 componentes (incluyendo re-inyección automática de tema dentro de Portals en `Modal`, `Drawer` y `ChatWidget`).
+- **Accesibilidad WAI-ARIA + teclado completo**, `React.forwardRef` generalizado, `lockBodyScroll()` ref-counted, `0` tipos `any` y **100% de cobertura de tests (44 suites · 240 tests)**.
+
+---
+
+## Estándar de Desarrollo y Contribución
+
+Revisá la guía técnica oficial de arquitectura de componentes en [COMPONENT_STANDARD.md](./COMPONENT_STANDARD.md).
+
+```bash
+npm run test        # Ejecuta las 44 suites de Vitest (240 tests)
+npm run lint        # Verificación estricta con ESLint
+npm run build:lib   # Compila dist/index.js, dist/index.cjs, dist/style.css y tipos .d.ts
+npm run build:docs  # Compila la web de documentación con code-splitting
+```
+
+---
+
+## Licencia
+
+MIT © [FireSeed](https://github.com/Alex7i7o/fireseed-ui) — *Fueling Innovation*.

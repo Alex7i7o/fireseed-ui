@@ -89,9 +89,9 @@ export function OverviewDocs() {
       <div className="relative pt-2 sm:pt-6 space-y-6 sm:space-y-8">
         {/* Etiqueta Superior */}
         <div className="inline-flex flex-wrap items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#241142]/90 border border-[#9EA2E2]/30 shadow-[0_0_25px_rgba(251,191,36,0.12)]">
-          <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse" />
+          <span className="w-2 h-2 rounded-full bg-[#FBBF24] animate-pulse motion-reduce:animate-none" aria-hidden="true" />
           <span className="text-[11px] sm:text-xs font-mono font-bold tracking-wider uppercase text-[#FBBF24]">
-            ● FIRESEED UI v{packageJson.version} // SISTEMA DE DISEÑO ATÓMICO
+            FIRESEED UI v{packageJson.version} // SISTEMA DE DISEÑO ATÓMICO
           </span>
           <span className="hidden sm:inline text-[#9EA2E2]/40">•</span>
           <span className="hidden sm:inline text-[11px] font-mono font-semibold text-[#FFF6DF]">
@@ -137,13 +137,14 @@ export function OverviewDocs() {
           {/* Comando NPM en terminal limpia */}
           <div>
             <button
+              type="button"
               onClick={handleCopyInstall}
-              className="group inline-flex items-center justify-between gap-6 px-4 py-3 rounded-2xl bg-[#120524] hover:bg-[#241142]/90 border border-[#9EA2E2]/25 hover:border-[#FBBF24]/50 transition-all font-mono text-xs sm:text-sm text-[#FFF6DF]/90 cursor-pointer shadow-lg w-full sm:w-auto min-w-[300px] max-w-md"
+              className="group inline-flex items-center justify-between gap-4 sm:gap-6 px-4 py-3 rounded-2xl bg-[#120524] hover:bg-[#241142]/90 border border-[#9EA2E2]/25 hover:border-[#FBBF24]/50 transition-all font-mono text-xs sm:text-sm text-[#FFF6DF]/90 cursor-pointer shadow-lg w-full sm:w-auto max-w-full"
             >
-              <span className="flex items-center gap-2.5 truncate">
-                <Terminal className="w-4 h-4 text-[#FBBF24] shrink-0" />
+              <span className="flex items-center gap-2.5 min-w-0">
+                <Terminal className="w-4 h-4 text-[#FBBF24] shrink-0" aria-hidden="true" />
                 <span className="text-[#9EA2E2]/50 select-none">$</span>
-                <span className="truncate">npm i fireseed-ui framer-motion lucide-react</span>
+                <span className="truncate sm:overflow-visible sm:whitespace-nowrap">npm i fireseed-ui framer-motion lucide-react</span>
               </span>
               <span className="flex items-center gap-1.5 text-xs text-[#9EA2E2]/60 group-hover:text-[#FBBF24] transition-colors shrink-0">
                 {copiedInstall ? (
@@ -254,7 +255,9 @@ export function OverviewDocs() {
               Probá la Física y Respuesta de los Componentes
             </h3>
           </div>
-          <Badge variant="glow">Interactivo • 60fps</Badge>
+          <Badge variant="glow" className="self-start sm:self-auto w-fit shrink-0">
+            Interactivo • 60fps
+          </Badge>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
@@ -311,7 +314,7 @@ export function OverviewDocs() {
               Indicadores de telemetría de alto contraste sobre superficies oscuras:
             </p>
             <div className="flex flex-wrap gap-2 pt-1">
-              <Badge variant="glow">v0.1.0 Stable</Badge>
+              <Badge variant="glow">v{packageJson.version} Stable</Badge>
               <Badge variant="success">Tree-Shaking</Badge>
               <Badge variant="warning">Strict TS</Badge>
               <Badge variant="solid">SSR Safe</Badge>
@@ -348,7 +351,7 @@ export function OverviewDocs() {
                 01
               </div>
               <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-[#FFF6DF]/10 text-[#FFF6DF]">
-                8 Componentes Base
+                15 Componentes Base
               </span>
             </div>
             <div>
@@ -371,19 +374,19 @@ export function OverviewDocs() {
                 02
               </div>
               <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-[#FBBF24] text-[#120524]">
-                10 Módulos Interactivos
+                17 Módulos Interactivos
               </span>
             </div>
             <div>
               <CardTitle>Moléculas — Piezas Inteligentes</CardTitle>
               <p className="text-xs text-[#FBBF24] font-mono mt-0.5">
-                Modal • MultiSelect • Tabs • Accordion • StatCard
+                Modal • MultiSelect • Tabs • PrivacySpoiler • Calendar
               </p>
             </div>
             <p className="text-sm text-[#FFF6DF]/85 leading-relaxed">
               Combinan varios átomos para resolver una tarea completa. Por ejemplo, un selector
               múltiple con buscador integrado o una ventana modal que en celulares se convierte sola en
-              una hoja deslizable desde abajo (*Bottom Sheet*).
+              una hoja deslizable desde abajo (<em>Bottom Sheet</em>).
             </p>
           </Card>
 
@@ -394,13 +397,13 @@ export function OverviewDocs() {
                 03
               </div>
               <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded bg-[#9EA2E2]/20 text-[#9EA2E2]">
-                4 Estructuras Maestras
+                11 Estructuras Maestras
               </span>
             </div>
             <div>
               <CardTitle>Organismos — Estructuras Completas</CardTitle>
               <p className="text-xs text-[#9EA2E2] font-mono mt-0.5">
-                Card Modular • Sidebar • Callout • AnimateIn
+                Card • Table • Drawer • Sidebar • Chat • CodeBlock
               </p>
             </div>
             <p className="text-sm text-[#FFF6DF]/75 leading-relaxed">

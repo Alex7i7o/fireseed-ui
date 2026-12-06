@@ -7,7 +7,7 @@ import {
   useFireSeedMotion,
   fireseedThemes,
   type PredefinedTheme,
-} from './FireSeedProvider';
+} from './index';
 import { fireseedMotionPresets } from '../../utils/motion';
 
 function MotionInspector() {

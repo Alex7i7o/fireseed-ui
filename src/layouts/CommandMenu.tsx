@@ -32,12 +32,19 @@ export function CommandMenu({ isOpen, onClose, onToggle, className }: CommandMen
   );
 
   const filtered = useMemo(() => {
-    const q = query.trim().toLowerCase();
+    const normalize = (value: string) =>
+      value
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase();
+
+    const q = normalize(query.trim());
     if (!q) return allItems;
     return allItems.filter(
       (item) =>
-        item.label.toLowerCase().includes(q) ||
-        item.category.toLowerCase().includes(q)
+        normalize(item.label).includes(q) ||
+        normalize(item.category).includes(q) ||
+        normalize(item.href).includes(q)
     );
   }, [allItems, query]);
 
