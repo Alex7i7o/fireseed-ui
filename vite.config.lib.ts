@@ -8,13 +8,25 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
-    dts({ 
+    dts({
       tsconfigPath: './tsconfig.app.json',
+      entryRoot: 'src',
+      include: ['src/components', 'src/utils'],
+      exclude: [
+        '**/*.test.ts',
+        '**/*.test.tsx',
+        'src/docs/**',
+        'src/layouts/**',
+        'src/doc-router/**',
+        'src/test/**',
+        'src/App.tsx',
+        'src/main.tsx',
+      ],
       compilerOptions: {
-        noEmit: false
+        noEmit: false,
       },
-      rollupTypes: true 
-    })
+      rollupTypes: true,
+    }),
   ],
   publicDir: false,
   build: {
@@ -25,15 +37,15 @@ export default defineConfig({
       entry: resolve(__dirname, 'src/components/index.ts'),
       name: 'FireseedUI',
       fileName: (format) => `index.${format === 'es' ? 'js' : 'cjs'}`,
-      formats: ['es', 'cjs']
+      formats: ['es', 'cjs'],
     },
     rollupOptions: {
       external: [
-        'react', 
-        'react-dom', 
-        'react/jsx-runtime', 
+        'react',
+        'react-dom',
+        'react/jsx-runtime',
         'framer-motion',
-        'lucide-react'
+        'lucide-react',
       ],
       output: {
         assetFileNames: (assetInfo) => {
@@ -46,9 +58,9 @@ export default defineConfig({
           react: 'React',
           'react-dom': 'ReactDOM',
           'framer-motion': 'motion',
-          'lucide-react': 'LucideReact'
-        }
-      }
-    }
-  }
+          'lucide-react': 'LucideReact',
+        },
+      },
+    },
+  },
 });
