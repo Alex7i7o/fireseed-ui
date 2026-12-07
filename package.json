@@ -17,7 +17,7 @@
     "atomic-design",
     "fireseed"
   ],
-  "homepage": "https://alex7i7o.github.io/fireseed-ui/",
+  "homepage": "https://github.com/Alex7i7o/fireseed-ui#readme",
   "repository": {
     "type": "git",
     "url": "https://github.com/Alex7i7o/fireseed-ui.git"
@@ -62,8 +62,6 @@
     "lint": "eslint .",
     "preview": "vite preview --outDir dist-docs",
     "init-tailwind": "tailwindcss init -p",
-    "predeploy": "npm run build:docs",
-    "deploy": "gh-pages -d dist-docs",
     "prepublishOnly": "npm run build:lib"
   },
   "dependencies": {
@@ -92,7 +90,6 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.2",
     "framer-motion": "^11.0.0 || ^12.0.0",
-    "gh-pages": "^6.3.0",
     "globals": "^17.6.0",
     "jsdom": "^29.1.1",
     "lucide-react": "^1.73.0",

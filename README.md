@@ -8,8 +8,8 @@
 
 > **43 componentes React atómicos ("Legos")**, **100% whitelabel** con tokens semánticos de Tailwind CSS v4, **accesibilidad WAI-ARIA completa** y un **motor físico centralizado en Framer Motion**.
 
-- **[Documentación interactiva y playgrounds en vivo](https://alex7i7o.github.io/fireseed-ui/)**
-- **[Código fuente y issues en GitHub](https://github.com/Alex7i7o/fireseed-ui)**
+- **[Código fuente, guías e issues en GitHub](https://github.com/Alex7i7o/fireseed-ui)**
+- **[Paquete oficial en npm](https://www.npmjs.com/package/fireseed-ui)**
 
 ---
 
