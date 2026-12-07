@@ -1,6 +1,6 @@
 ﻿/* Developed by FireSeed - Fueling Innovation */
 import React, { useState, useMemo, useRef, useEffect } from 'react';
-import Prism from 'prismjs';
+import { Prism } from './prismSetup';
 import 'prismjs/components/prism-javascript';
 import 'prismjs/components/prism-typescript';
 import 'prismjs/components/prism-jsx';
